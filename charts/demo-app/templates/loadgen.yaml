@@ -22,7 +22,9 @@ spec:
           args:
             - |
               import time, httpx
-              c = httpx.Client(base_url="http://frontend:8000", timeout=10)
+              # Connection: close -> each request may hit a different pod (Services balance per connection),
+              # like many real users would; otherwise a canary pod gets no traffic at all.
+              c = httpx.Client(base_url="http://frontend:8000", timeout=10, headers={"Connection": "close"})
               while True:
                   for method, path in (("GET", "/"), ("POST", "/order")):
                       try:

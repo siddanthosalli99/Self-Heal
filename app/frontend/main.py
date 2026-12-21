@@ -10,7 +10,9 @@ from fastapi.responses import HTMLResponse, RedirectResponse
 from app_common import create_app, log_event
 
 API_URL = os.getenv("API_URL", "http://localhost:8000")
-api = httpx.Client(base_url=API_URL, timeout=5)
+# Connection: close so calls spread over all api pods (Services balance per connection, not
+# per request); with keep-alive, an api canary pod would never see traffic.
+api = httpx.Client(base_url=API_URL, timeout=5, headers={"Connection": "close"})
 
 app = create_app()
 
