@@ -176,7 +176,7 @@
 - Restart downtime measured: ~7 s per restart with 1 replica (`docs/results.md`).
 
 ### Open / next
-- **Slack webhook not set up yet**: notifications only go to the engine log (including approval links with their token). To add it, the user seals it themselves:
-  `kubectl create secret generic slack-webhook -n remediation --from-literal=url='<webhook>' --dry-run=client -o yaml | kubeseal -o yaml > charts/runbook-engine/templates/slack-sealed-secret.yaml`
+- **Slack webhook not set up yet**: notifications only go to the engine log (including approval links with their token). To add it, the user runs:
+  `make slack-seal` (asks for the URL hidden, writes `charts/runbook-engine/templates/slack-sealed-secret.yaml`).
 - `scale-up` is tested in unit tests only (no rule maps to it); the Phase 7 agent can choose it.
 - Phase 7: AI triage agent. Add an engine endpoint around `Engine.propose()` so the agent only sends a runbook ID + service and gets the same checks.

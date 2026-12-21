@@ -1,8 +1,9 @@
+SHELL      := /bin/bash   # for `read -s` in slack-seal
 CLUSTER    := self-heal
 # Pinned: default node image for kind v0.33.0 (see docs/versions.md)
 NODE_IMAGE := kindest/node:v1.37.0@sha256:a1ed56cfb0e7b93589bdf97c8cd566405a265939e3620fc4f5de89adff580ae5
 
-.PHONY: up down reset status build test lint gitops argocd-ui seal-backup approvals audit
+.PHONY: up down reset status build test lint gitops argocd-ui seal-backup approvals audit slack-seal
 
 up: ## Create the local kind cluster (no-op if it exists)
 	@kind get clusters | grep -qx $(CLUSTER) || \
@@ -61,3 +62,11 @@ approvals: ## Approval page for risky fixes: open the link from Slack (or the en
 
 audit: ## Last 30 audit log entries
 	kubectl $(KCTX) -n remediation exec deploy/runbook-engine -- tail -n 30 /data/audit.jsonl
+
+slack-seal: ## Seal your Slack webhook URL into the engine chart (asked for, never shown or put on a command line)
+	@read -rsp "Paste Slack webhook URL (hidden): " url; echo; \
+	  case "$$url" in https://hooks.slack.com/*) ;; *) echo "That doesn't look like a Slack webhook URL"; exit 1;; esac; \
+	  printf %s "$$url" | kubectl $(KCTX) create secret generic slack-webhook -n remediation --from-file=url=/dev/stdin --dry-run=client -o yaml \
+	  | kubeseal --context kind-$(CLUSTER) --controller-namespace kube-system --controller-name sealed-secrets-controller -o yaml \
+	  > charts/runbook-engine/templates/slack-sealed-secret.yaml
+	@echo "Sealed: charts/runbook-engine/templates/slack-sealed-secret.yaml (encrypted, safe to commit)"
