@@ -6,7 +6,7 @@ Recorded at install time (2026-12-21). Bump deliberately and note why.
 
 | Tool | Version | Install method |
 |---|---|---|
-| Docker CLI | 29.10.2 | apt (docker-ce-cli) |
+| Docker Engine + CLI | 29.10.2 | apt, official Docker repo (docker-ce, containerd.io); Docker Desktop not used |
 | kubectl | v1.36.3 | preinstalled |
 | kind | v0.33.0 | official binary → `~/.local/bin`, sha256 verified |
 | Helm | v3.21.3 | preinstalled |
