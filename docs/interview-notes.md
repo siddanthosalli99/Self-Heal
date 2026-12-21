@@ -46,3 +46,30 @@
 
 **Limitations**
 - Only CRITICAL fails the build; HIGH is visible in the log but doesn't block. No image signing or SBOM yet (listed as a later extension).
+
+## Phase 3: GitOps with Argo CD and Sealed Secrets
+
+**What I built**
+- Argo CD with the app-of-apps pattern: one hand-applied `root` Application points at `platform/argocd/apps/`, and each file there is a child Application (Argo CD itself, Sealed Secrets, the demo app).
+- `make gitops` is the only manual step: it installs Argo CD with Helm and applies `root`. From then on Argo CD upgrades itself from Git too.
+- The Postgres password lives in Git as a SealedSecret, encrypted with the cluster's public key.
+
+**Talking points**
+- **Pull, not push.** CI never gets cluster credentials. It only commits a new image tag; Argo CD, inside the cluster, pulls Git every 60 s and applies the change. A leaked CI token can't touch the cluster.
+- **Self-heal against drift.** With `selfHeal: true`, a manual `kubectl scale deploy/api --replicas=3` was reverted to 1 within seconds. Git is the single source of truth, so "what's running" always equals "what's committed", and every change has a commit, an author and a revert.
+- **Sealed Secrets.** `kubeseal` encrypts with the controller's public key; only the controller's private key in the cluster can decrypt. So the encrypted file is safe in a public repo. Scope is strict: the ciphertext only works for a Secret named `postgres` in namespace `demo`.
+- **Key backup is the catch.** A fresh cluster makes a new key and can't read old SealedSecrets. `make seal-backup` saves the private key outside the repo, and `make gitops` restores it before anything else starts.
+- **Why Helm `lookup` had to go.** Argo CD renders charts with `helm template`, which has no cluster access, so `lookup` returns nothing. The old random-password trick would have made a new password on every sync and broken Postgres, whose data dir keeps the first password.
+
+**Likely questions**
+- Q: How do you roll back a bad deploy now?
+  A: `git revert` the tag-bump commit. Argo CD syncs the old SHA. (Phase 5 adds automatic canary rollback on top.)
+- Q: How does the demo app wait for the SealedSecret CRD on a fresh cluster?
+  A: `SkipDryRunOnMissingResource` plus sync retries with backoff: the first sync may fail until the Sealed Secrets app has installed the CRD, then a retry succeeds.
+- Q: Why does Argo CD manage itself?
+  A: So upgrading Argo CD is a one-line commit too, like everything else. Only the very first install is manual, because something has to start the loop.
+
+**Limitations**
+- Argo CD polls Git (60 s) instead of using a webhook, because a webhook needs a public URL. This adds up to a minute of deploy delay.
+- Admin login with the initial password, no SSO (Dex disabled to save RAM).
+- Losing the sealing-key backup and the cluster together means re-sealing secrets by hand.

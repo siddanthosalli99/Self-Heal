@@ -15,6 +15,8 @@ Recorded at install time (2026-12-21). Bump deliberately and note why.
 | GitHub CLI | 2.108.0 | official tarball → `~/.local/bin`, sha256 verified |
 | Python | 3.14.4 | system |
 | GNU Make | 4.4.1 | system |
+| kubeseal | 0.41.2 | official release tarball → `~/.local/bin`, sha256 verified |
+| jq | system | apt (used by `make seal-backup`) |
 
 ## Cluster
 
@@ -49,3 +51,12 @@ fastapi 0.168.4, uvicorn 0.58.0, prometheus-client 0.27.0, psycopg[binary] 3.3.1
 | aquasecurity/trivy-action | v0.36.0 | `ed142fd0…` |
 
 Full SHAs are in `.github/workflows/ci.yml`. SHA pinning matters: in 2026 attackers re-pointed trivy-action's tags at malicious code; a SHA can't be moved.
+
+## Platform charts (Phase 3)
+
+| Chart | Chart version | App version | Repo |
+|---|---|---|---|
+| argo-cd | 10.20.12 | Argo CD v3.6.6 | https://argoproj.github.io/argo-helm |
+| sealed-secrets | 2.22.0 | v0.41.2 (image from `ghcr.io/bitnami/sealed-secrets-controller`) | https://bitnami.github.io/sealed-secrets (the project's own chart, not the cut-back Bitnami catalog; the old `bitnami-labs.github.io` URL now 404s) |
+
+Argo CD's version appears twice (Makefile `ARGOCD_CHART` for bootstrap, `platform/argocd/apps/argocd.yaml` for self-management); bump both together.

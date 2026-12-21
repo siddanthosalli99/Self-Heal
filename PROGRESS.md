@@ -67,3 +67,26 @@
 - ~~GHCR packages private by default~~ → made public in the GitHub UI (Package settings → Change visibility); anonymous pull now returns 200 for all three. New packages start private, so repeat this for any new image name.
 - After each push, run `git pull --rebase` locally: CI adds the tag-bump commit on top.
 - Phase 3: Argo CD (app-of-apps) + Sealed Secrets.
+
+## Session 4 — 2026-12-21 (Phase 3: GitOps)
+
+### Done
+- `platform/argocd/`: lean `values.yaml`, `root.yaml` (app-of-apps), `apps/` with `argocd` (self-managed), `sealed-secrets` (kube-system, GHCR image), `demo-app` (prune + selfHeal + retry).
+- Makefile: `gitops` (restore sealing key → Helm-install Argo CD → apply root → print admin password), `argocd-ui` (http://localhost:8080), `seal-backup` (key → `~/.config/self-heal/sealing-key.json`, mode 600). Removed `load`/`deploy`/`app`: a Helm install by hand would be reverted by Argo CD anyway.
+- The Postgres password is now `charts/demo-app/templates/postgres-sealed-secret.yaml`. The existing password was sealed, so the Postgres data survived. The Helm `lookup` secret is gone.
+- kubeseal 0.41.2 installed. Versions in `docs/versions.md`.
+- **Verified:** all 4 apps Synced/Healthy; demo pods now run the CI-built GHCR images (SHA `6077924`) from Git; an order goes through frontend → api → Postgres → worker (`done`); `kubectl scale deploy/api --replicas=3` reverted to 1 within ~3 s. RAM for the kind node is ~2.1 GB with Argo CD.
+
+### Decisions
+- Child apps use no sync waves: `SkipDryRunOnMissingResource` + retry handles the CRD ordering with less config.
+- Sealing key backup lives outside the repo (never commit it).
+- Removed the stale Helm release records for demo-app (bookkeeping only), so a `helm rollback` can't fight Argo CD.
+
+### Problems hit
+- The Sealed Secrets Helm repo moved: `bitnami-labs.github.io/sealed-secrets` returns 404, and it is now `bitnami.github.io/sealed-secrets`.
+- Helm `lookup` doesn't work under Argo CD, which would have regenerated the DB password. The fix was to seal the live password before handing demo-app to Argo CD (pushed in two commits for that reason).
+
+### Open / next
+- Not yet tested: full `make reset && make gitops` from scratch (proves the key restore and CRD retry on a fresh cluster).
+- Local code changes now reach the cluster only via push → CI → tag bump → Argo CD (~3 min).
+- Phase 4: kube-prometheus-stack + Loki/Alloy as Argo CD apps; add a traffic generator.
