@@ -2,7 +2,7 @@
 # `make deploy` overrides both to use locally built images loaded into kind.
 image:
   registry: ghcr.io/siddanthosalli99/
-  tag: 89fc80d2e7ee980fce0e2321d03ef8a99d550af6
+  tag: 60779245e2a1662fa5b433f546c2d2e3c8a357f7
   pullPolicy: IfNotPresent
 
 services:
