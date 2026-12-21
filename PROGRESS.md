@@ -7,6 +7,8 @@
 - Switched from Docker Desktop to native Docker Engine 29.10.2 (no VM, saves RAM); user in `docker` group.
 - GitHub repo connected: github.com/siddanthosalli99/Self-Heal (public), initial commit pushed.
 - **Verified `make up` / `make down`**: cluster Ready in ~57s, ~544 MB RAM idle; re-running `up` is a no-op; `down` leaves no containers or kube context. Phase 0 "Done when" met.
+- `docs/architecture.md` (Mermaid diagram, namespaces, safety boundaries, RAM budget) and draft `docs/slos.md` (99.5% availability, 7-day window, Sloth burn-rate alerts).
+- K8s walkthrough: user already knows the basics, so we did one live demo (deployment replacing a killed pod in ~4 s) and skipped the rest.
 - Repo scaffold: `.gitignore`, `Makefile` (`up`/`down`/`reset`/`status`), `scripts/kind-config.yaml`, `docs/versions.md`.
 
 ### Decisions
@@ -19,4 +21,4 @@
 
 ### Open / next
 - AWS free-tier status (account creation date) — needed for Phase 9 plan.
-- K8s concepts walkthrough, `docs/architecture.md`, draft SLOs (rest of Phase 0).
+- Then Phase 1: demo app.
