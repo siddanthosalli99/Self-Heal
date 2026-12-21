@@ -92,3 +92,31 @@
 - `make gitops` can fail on a flaky network (connection reset fetching the chart from GitHub). It is safe to re-run.
 - Local code changes now reach the cluster only via push → CI → tag bump → Argo CD (~3 min).
 - Phase 4: kube-prometheus-stack + Loki/Alloy as Argo CD apps; add a traffic generator.
+
+## Session 5 — 2026-12-21 (Phase 4: observability and SLOs)
+
+### Done
+- New Argo CD apps: `monitoring` (kube-prometheus-stack, 15 s scrapes, 2 d retention), `monitoring-config` (PodMonitor, alert rules, "Demo app" dashboard, Grafana admin SealedSecret), `loki` (single binary, 48 h retention), `alloy` (pod logs via the K8s API), `sloth` + `slos` (7-day SLOs, custom burn-rate windows). Values in `platform/monitoring/`, `platform/logging/`, `platform/slos/`.
+- demo-app: `loadgen` Deployment (reuses the frontend image, ~1 req/s), postgres-exporter sidecar.
+- **Verified, fault on → alert firing:** latency 81 s, errors 96 s (frontend too, plus both availability SLO burn alerts), stall 141 s (threshold since lowered 10 → 5), db_exhaustion 81 s, crash loop 86 s (via a Git commit + revert), memory leak 65 s. All Demo alerts cleared ~56 s after faults were switched off. Phase 4 "Done when" met.
+- Baseline with no faults: only `Watchdog`/`InfoInhibitor` (always-on by design).
+- RAM: kind node ~4.0 GB with the full stack (was ~2 GB).
+
+### Decisions
+- One alert per fault; alert names are the contract for the Phase 6 runbook engine. Every alert has a `service` label.
+- kind's etcd/scheduler/controller-manager/kube-proxy scraping disabled (they bind to 127.0.0.1 and would fire TargetDown forever).
+- Sloth controller in the cluster (not the CLI + committed output), so SLO changes are just a commit.
+- SLO tweaks: latency threshold 250 ms (a bucket boundary), worker SLI = job success (no job-age metric).
+- api/worker now log in as a non-superuser role `app` (see Problems).
+
+### Problems hit
+- **db_exhaustion blinded monitoring:** the app was a Postgres superuser, so it could take the 3 reserved slots too, and postgres-exporter couldn't connect. Fix: role `app` (normal user) created by an idempotent Argo CD Sync-hook Job (`postgres-app-role.yaml`); the leak now stops at 27/30 and the exporter (superuser) still gets in.
+- That Job first failed: Kubernetes turns `$$` in container args into `$` (its escape for `$(VAR)`), breaking a Postgres `DO $$` block. Replaced with psql `\gexec`. While it was broken, the app had no rights on `orders` for ~10 min; Argo CD's sync was stuck on the failing hook and had to be terminated (`status.operationState.phase=Terminating`, same as `argocd app terminate-op`). 2 stuck jobs were requeued by hand.
+- kind sometimes reports a real OOM kill as reason `Error` (exit 137). The OOM alert now matches `OOMKilled` OR exit code 137. A "memory near the limit" check was tried and dropped: 15 s scrapes made the last sample too stale.
+- Flaky network on chart downloads again; retrying works.
+
+### Open / next
+- `pg_up` stayed 1 while the exporter couldn't connect: check that `DemoPostgresDown` really fires during the Phase 8 "database down" experiment.
+- Grafana dashboard not reviewed by eye yet: `kubectl -n monitoring port-forward svc/kube-prometheus-stack-grafana 3000:80`, user `admin`, password: `kubectl -n monitoring get secret grafana-admin -o jsonpath='{.data.admin-password}' | base64 -d`.
+- Prometheus has no persistent volume: metrics reset if its pod restarts (fine locally).
+- Phase 5: Argo Rollouts canary with a Prometheus AnalysisTemplate.

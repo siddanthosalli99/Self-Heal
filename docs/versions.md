@@ -60,3 +60,18 @@ Full SHAs are in `.github/workflows/ci.yml`. SHA pinning matters: in 2026 attack
 | sealed-secrets | 2.22.0 | v0.41.2 (image from `ghcr.io/bitnami/sealed-secrets-controller`) | https://bitnami.github.io/sealed-secrets (the project's own chart, not the cut-back Bitnami catalog; the old `bitnami-labs.github.io` URL now 404s) |
 
 Argo CD's version appears twice (Makefile `ARGOCD_CHART` for bootstrap, `platform/argocd/apps/argocd.yaml` for self-management); bump both together.
+
+## Observability (Phase 4)
+
+| Chart | Chart version | App version | Repo |
+|---|---|---|---|
+| kube-prometheus-stack | 96.9.1 | Prometheus Operator v0.96.0 | https://prometheus-community.github.io/helm-charts |
+| loki | 7.7.0 | Loki 3.6.20 (single binary, filesystem) | https://grafana.github.io/helm-charts |
+| alloy | 1.17.0 | Alloy v1.23.0 | https://grafana.github.io/helm-charts |
+| sloth | 0.16.0 | Sloth v0.16.0 (`ghcr.io/slok/sloth`) | https://slok.github.io/sloth |
+
+| Image | Tag | Used for |
+|---|---|---|
+| `quay.io/prometheuscommunity/postgres-exporter` | `v0.21.1@sha256:a8879475…` | Postgres metrics sidecar (full digest in `charts/demo-app/values.yaml`) |
+
+Chart versions live in `platform/argocd/apps/{monitoring,loki,alloy,sloth}.yaml`. The Loki chart's default is the multi-pod scalable mode with memcached; `platform/logging/loki-values.yaml` switches it to one pod.
