@@ -1,5 +1,5 @@
 # Images for all three services. CI (.github/workflows/ci.yml) overwrites `tag` with the commit SHA.
-# `make deploy` overrides both to use locally built images loaded into kind.
+# Argo CD (platform/argocd/apps/demo-app.yaml) deploys whatever is committed here.
 image:
   registry: ghcr.io/siddanthosalli99/
   tag: 60779245e2a1662fa5b433f546c2d2e3c8a357f7

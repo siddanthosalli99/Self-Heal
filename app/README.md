@@ -5,7 +5,7 @@ All three are FastAPI on port 8000, built from one `Dockerfile` (`--build-arg SE
 `/healthz` (liveness), `/readyz` (readiness), `/metrics` (Prometheus), JSON logs on stdout.
 
 ```bash
-make app          # build images, load into kind, helm install into namespace demo
+make up gitops    # cluster + Argo CD; Argo CD deploys this chart from Git (namespace demo)
 make test         # unit tests
 kubectl -n demo port-forward svc/frontend 8080:8000   # then open http://localhost:8080
 ```

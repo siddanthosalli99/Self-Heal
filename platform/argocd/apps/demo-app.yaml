@@ -1,0 +1,19 @@
+# The demo app chart. CI bumps image.tag in charts/demo-app/values.yaml; Argo CD rolls it out.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: demo-app
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/siddanthosalli99/Self-Heal.git
+    targetRevision: main
+    path: charts/demo-app
+  destination: { server: https://kubernetes.default.svc, namespace: demo }
+  syncPolicy:
+    automated: { prune: true, selfHeal: true }
+    syncOptions:
+      - CreateNamespace=true
+      - SkipDryRunOnMissingResource=true   # SealedSecret CRD may not exist yet on a fresh cluster
+    retry: { limit: 10, backoff: { duration: 10s, factor: 2, maxDuration: 3m } }
