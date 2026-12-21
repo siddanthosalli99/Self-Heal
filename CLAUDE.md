@@ -288,6 +288,7 @@ None of these need a credit card, except AWS sign-up itself (AWS asks for a card
 - **When something errors,** explain the cause in plain words before fixing it.
 - Keep code simple and readable over clever. I need to understand it.
 - Ask before anything destructive, irreversible or that could cost money.
+- **Commit and push every change.** After any file change, however small, make a commit with a clear title and push it to `origin main`. Scan staged files for secrets first (the repo is public).
 
 ---
 
