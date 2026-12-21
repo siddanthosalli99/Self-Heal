@@ -1,0 +1,38 @@
+# Sloth controller: turns PrometheusServiceLevel objects (platform/slos/) into Prometheus
+# recording rules + multi-window burn-rate alerts (as PrometheusRule objects).
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: sloth
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://slok.github.io/sloth
+    chart: sloth
+    targetRevision: 0.16.0
+    helm:
+      valuesObject:
+        commonPlugins: { enabled: false }   # extra git-sync sidecar for SLI plugins; we write plain PromQL
+        resources: { requests: { cpu: 5m, memory: 32Mi }, limits: { memory: 128Mi } }
+        sloth: { defaultSloPeriod: 7d }     # see docs/slos.md for why 7 days
+        # Sloth ships windows for 28d/30d only. For 7d we give our own, keeping Google's
+        # standard burn rates: budget% = burn rate x long window / 7d.
+        customSloConfig:
+          enabled: true
+          data:
+            apiVersion: sloth.slok.dev/v1
+            kind: AlertWindows
+            spec:
+              sloPeriod: 7d
+              page:
+                quick: { errorBudgetPercent: 8.57, shortWindow: 5m, longWindow: 1h }    # 14.4x
+                slow: { errorBudgetPercent: 21.43, shortWindow: 30m, longWindow: 6h }   # 6x
+              ticket:
+                quick: { errorBudgetPercent: 42.86, shortWindow: 2h, longWindow: 1d }   # 3x
+                slow: { errorBudgetPercent: 42.86, shortWindow: 6h, longWindow: 3d }    # 1x
+  destination: { server: https://kubernetes.default.svc, namespace: monitoring }
+  syncPolicy:
+    automated: { prune: true, selfHeal: true }
+    syncOptions: [CreateNamespace=true, ServerSideApply=true]
+    retry: { limit: 10, backoff: { duration: 10s, factor: 2, maxDuration: 3m } }

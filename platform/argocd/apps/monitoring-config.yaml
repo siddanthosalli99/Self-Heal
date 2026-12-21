@@ -1,0 +1,19 @@
+# Our own monitoring objects: what to scrape, alert rules, dashboards, Grafana's admin secret.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: monitoring-config
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/siddanthosalli99/Self-Heal.git
+    targetRevision: main
+    path: platform/monitoring/config
+  destination: { server: https://kubernetes.default.svc, namespace: monitoring }
+  syncPolicy:
+    automated: { prune: true, selfHeal: true }
+    syncOptions:
+      - CreateNamespace=true
+      - SkipDryRunOnMissingResource=true   # PodMonitor/PrometheusRule CRDs come from the monitoring app
+    retry: { limit: 10, backoff: { duration: 10s, factor: 2, maxDuration: 3m } }

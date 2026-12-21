@@ -1,0 +1,23 @@
+# Log shipper: Grafana Alloy tails pod logs and pushes them to Loki.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: alloy
+  namespace: argocd
+spec:
+  project: default
+  sources:
+    - repoURL: https://grafana.github.io/helm-charts
+      chart: alloy
+      targetRevision: 1.17.0
+      helm:
+        releaseName: alloy
+        valueFiles: [$values/platform/logging/alloy-values.yaml]
+    - repoURL: https://github.com/siddanthosalli99/Self-Heal.git
+      targetRevision: main
+      ref: values
+  destination: { server: https://kubernetes.default.svc, namespace: logging }
+  syncPolicy:
+    automated: { prune: true, selfHeal: true }
+    syncOptions: [CreateNamespace=true, ServerSideApply=true]
+    retry: { limit: 10, backoff: { duration: 10s, factor: 2, maxDuration: 3m } }

@@ -31,6 +31,22 @@ spec:
             failureThreshold: 6
           resources: {{- toYaml .Values.postgres.resources | nindent 12 }}
           volumeMounts: [{ name: data, mountPath: /var/lib/postgresql }]  # Postgres 18 image layout
+        # Exposes Postgres stats (connections in use, max_connections, up/down) for Prometheus.
+        - name: exporter
+          image: {{ .Values.postgres.exporterImage }}
+          env:
+            - { name: DATA_SOURCE_URI, value: "localhost:5432/demo?sslmode=disable" }
+            - { name: DATA_SOURCE_USER, value: demo }
+            - name: DATA_SOURCE_PASS
+              valueFrom: { secretKeyRef: { name: postgres, key: password } }
+          ports: [{ name: metrics, containerPort: 9187 }]
+          resources:
+            requests: { cpu: 10m, memory: 16Mi }
+            limits: { cpu: 100m, memory: 64Mi }
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: [ALL] }
   volumeClaimTemplates:
     - metadata: { name: data }
       spec:

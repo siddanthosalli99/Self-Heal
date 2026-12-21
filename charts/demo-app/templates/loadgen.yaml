@@ -1,0 +1,40 @@
+{{- if .Values.loadgen.enabled }}
+# Reuses the frontend image (it already has Python + httpx), so no extra image to build or scan.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: loadgen
+  labels: { app: loadgen }
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: loadgen }
+  template:
+    metadata:
+      labels: { app: loadgen }
+    spec:
+      securityContext: { runAsNonRoot: true, runAsUser: 10001, runAsGroup: 10001 }
+      containers:
+        - name: loadgen
+          image: "{{ .Values.image.registry }}demo-frontend:{{ .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          command: [python, -u, -c]
+          args:
+            - |
+              import time, httpx
+              c = httpx.Client(base_url="http://frontend:8000", timeout=10)
+              while True:
+                  for method, path in (("GET", "/"), ("POST", "/order")):
+                      try:
+                          c.request(method, path)
+                      except httpx.HTTPError as exc:
+                          print("request failed:", exc, flush=True)
+                  time.sleep({{ .Values.loadgen.intervalSeconds }})
+          resources:
+            requests: { cpu: 10m, memory: 32Mi }
+            limits: { cpu: 100m, memory: 96Mi }
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: [ALL] }
+{{- end }}

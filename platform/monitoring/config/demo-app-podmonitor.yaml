@@ -1,0 +1,16 @@
+# Tells Prometheus to scrape every demo-app pod: the three services on port "http" (/metrics)
+# and the Postgres exporter sidecar on port "metrics". A pod without that port is skipped.
+apiVersion: monitoring.coreos.com/v1
+kind: PodMonitor
+metadata:
+  name: demo-app
+  namespace: monitoring
+spec:
+  namespaceSelector: { matchNames: [demo] }
+  selector:
+    matchLabels: { part-of: demo-app }
+  podMetricsEndpoints:
+    - port: http
+      path: /metrics
+    - port: metrics
+      path: /metrics

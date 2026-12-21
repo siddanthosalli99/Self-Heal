@@ -1,0 +1,36 @@
+# Loki as ONE pod (SingleBinary) with logs on its local disk. The chart's default is a
+# scalable multi-pod setup with object storage and memcached caches: far too heavy for a laptop.
+deploymentMode: SingleBinary
+
+loki:
+  auth_enabled: false            # single tenant; nothing exposed outside the cluster
+  commonConfig: { replication_factor: 1 }
+  storage: { type: filesystem }
+  schemaConfig:
+    configs:
+      - from: "2024-04-01"
+        store: tsdb
+        object_store: filesystem
+        schema: v13
+        index: { prefix: index_, period: 24h }
+  limits_config:
+    retention_period: 48h        # 2 days locally (CLAUDE.md §7)
+  compactor:
+    retention_enabled: true      # the compactor is what actually deletes old logs
+    delete_request_store: filesystem
+
+singleBinary:
+  replicas: 1
+  resources: { requests: { cpu: 50m, memory: 128Mi }, limits: { memory: 512Mi } }
+  persistence: { size: 2Gi }
+
+# Pieces of the scalable mode we don't use
+read: { replicas: 0 }
+write: { replicas: 0 }
+backend: { replicas: 0 }
+gateway: { enabled: false }      # Grafana and Alloy talk to the loki Service directly
+chunksCache: { enabled: false }
+resultsCache: { enabled: false }
+lokiCanary: { enabled: false }
+test: { enabled: false }
+sidecar: { rules: { enabled: false } }

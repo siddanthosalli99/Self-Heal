@@ -1,0 +1,83 @@
+# Grafana's sidecar loads any ConfigMap labelled grafana_dashboard=1 as a dashboard.
+# RED per service (Rate, Errors, Duration) + resources + the fault-specific signals + logs.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: demo-app-dashboard
+  namespace: monitoring
+  labels: { grafana_dashboard: "1" }
+data:
+  demo-app.json: |
+    {
+      "uid": "demo-app",
+      "title": "Demo app",
+      "tags": ["demo-app"],
+      "timezone": "browser",
+      "refresh": "10s",
+      "time": { "from": "now-30m", "to": "now" },
+      "schemaVersion": 39,
+      "templating": { "list": [
+        { "name": "service", "type": "custom", "query": "frontend,api,worker", "multi": true, "includeAll": true,
+          "current": { "text": "All", "value": "$__all" } }
+      ] },
+      "panels": [
+        { "type": "row", "title": "RED (probes and /metrics excluded)", "gridPos": { "x": 0, "y": 0, "w": 24, "h": 1 } },
+        { "type": "timeseries", "title": "Request rate", "gridPos": { "x": 0, "y": 1, "w": 8, "h": 8 },
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
+          "fieldConfig": { "defaults": { "unit": "reqps" } },
+          "targets": [ { "refId": "A", "legendFormat": "{{service}}",
+            "expr": "sum by (service) (rate(http_requests_total{namespace=\"demo\", service=~\"$service\", path!~\"/healthz|/readyz|/metrics|/faults.*\"}[1m]))" } ] },
+        { "type": "timeseries", "title": "Error ratio (5xx)", "gridPos": { "x": 8, "y": 1, "w": 8, "h": 8 },
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
+          "fieldConfig": { "defaults": { "unit": "percentunit", "min": 0, "max": 1 } },
+          "targets": [ { "refId": "A", "legendFormat": "{{service}}",
+            "expr": "sum by (service) (rate(http_requests_total{namespace=\"demo\", service=~\"$service\", status=~\"5..\", path!~\"/healthz|/readyz|/metrics|/faults.*\"}[1m])) / sum by (service) (rate(http_requests_total{namespace=\"demo\", service=~\"$service\", path!~\"/healthz|/readyz|/metrics|/faults.*\"}[1m]))" } ] },
+        { "type": "timeseries", "title": "Latency p50 / p95", "gridPos": { "x": 16, "y": 1, "w": 8, "h": 8 },
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
+          "fieldConfig": { "defaults": { "unit": "s" } },
+          "targets": [
+            { "refId": "A", "legendFormat": "{{service}} p95",
+              "expr": "histogram_quantile(0.95, sum by (service, le) (rate(http_request_duration_seconds_bucket{namespace=\"demo\", service=~\"$service\", path!~\"/healthz|/readyz|/metrics|/faults.*\"}[1m])))" },
+            { "refId": "B", "legendFormat": "{{service}} p50",
+              "expr": "histogram_quantile(0.5, sum by (service, le) (rate(http_request_duration_seconds_bucket{namespace=\"demo\", service=~\"$service\", path!~\"/healthz|/readyz|/metrics|/faults.*\"}[1m])))" } ] },
+
+        { "type": "row", "title": "Resources", "gridPos": { "x": 0, "y": 9, "w": 24, "h": 1 } },
+        { "type": "timeseries", "title": "Memory (working set) vs limit", "gridPos": { "x": 0, "y": 10, "w": 8, "h": 8 },
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
+          "fieldConfig": { "defaults": { "unit": "bytes" } },
+          "targets": [
+            { "refId": "A", "legendFormat": "{{container}}",
+              "expr": "sum by (container) (container_memory_working_set_bytes{namespace=\"demo\", container!=\"\"})" },
+            { "refId": "B", "legendFormat": "limit",
+              "expr": "max(kube_pod_container_resource_limits{namespace=\"demo\", resource=\"memory\", container=\"api\"})" } ] },
+        { "type": "timeseries", "title": "CPU", "gridPos": { "x": 8, "y": 10, "w": 8, "h": 8 },
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
+          "fieldConfig": { "defaults": { "unit": "cores" } },
+          "targets": [ { "refId": "A", "legendFormat": "{{container}}",
+            "expr": "sum by (container) (rate(container_cpu_usage_seconds_total{namespace=\"demo\", container!=\"\"}[1m]))" } ] },
+        { "type": "timeseries", "title": "Container restarts (last 15m)", "gridPos": { "x": 16, "y": 10, "w": 8, "h": 8 },
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
+          "targets": [ { "refId": "A", "legendFormat": "{{container}}",
+            "expr": "sum by (container) (increase(kube_pod_container_status_restarts_total{namespace=\"demo\"}[15m]))" } ] },
+
+        { "type": "row", "title": "Dependencies", "gridPos": { "x": 0, "y": 18, "w": 24, "h": 1 } },
+        { "type": "timeseries", "title": "Worker queue depth", "gridPos": { "x": 0, "y": 19, "w": 8, "h": 8 },
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
+          "targets": [ { "refId": "A", "legendFormat": "{{queue}}", "expr": "worker_queue_depth{namespace=\"demo\"}" } ] },
+        { "type": "timeseries", "title": "Postgres connections", "gridPos": { "x": 8, "y": 19, "w": 8, "h": 8 },
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
+          "targets": [
+            { "refId": "A", "legendFormat": "in use", "expr": "sum(pg_stat_activity_count{namespace=\"demo\"})" },
+            { "refId": "B", "legendFormat": "max", "expr": "max(pg_settings_max_connections{namespace=\"demo\"})" } ] },
+        { "type": "timeseries", "title": "Jobs processed / s", "gridPos": { "x": 16, "y": 19, "w": 8, "h": 8 },
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
+          "targets": [ { "refId": "A", "legendFormat": "{{result}}",
+            "expr": "sum by (result) (rate(worker_jobs_processed_total{namespace=\"demo\"}[1m]))" } ] },
+
+        { "type": "row", "title": "Logs", "gridPos": { "x": 0, "y": 27, "w": 24, "h": 1 } },
+        { "type": "logs", "title": "Warnings and errors (Loki)", "gridPos": { "x": 0, "y": 28, "w": 24, "h": 10 },
+          "datasource": { "type": "loki", "uid": "loki" },
+          "targets": [ { "refId": "A",
+            "expr": "{namespace=\"demo\", app=~\"$service\"} | json | level=~\"WARNING|ERROR\"" } ] }
+      ]
+    }

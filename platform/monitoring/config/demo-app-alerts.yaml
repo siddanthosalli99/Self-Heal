@@ -1,0 +1,71 @@
+# One alert per demo-app fault (app/README.md). Alert names are the contract with the
+# runbook engine (Phase 6): it maps alertname -> runbook, so rename with care.
+# Probe/scrape/fault-switch paths are left out of request maths: they are never faulted
+# and would water down the error ratio.
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: demo-app-alerts
+  namespace: monitoring
+spec:
+  groups:
+    - name: demo-app
+      interval: 15s
+      rules:
+        - alert: DemoHighErrorRate          # fault: errors
+          expr: |
+            sum by (service) (rate(http_requests_total{namespace="demo", status=~"5..", path!~"/healthz|/readyz|/metrics|/faults.*"}[1m]))
+              / sum by (service) (rate(http_requests_total{namespace="demo", path!~"/healthz|/readyz|/metrics|/faults.*"}[1m]))
+              > 0.05
+          for: 1m
+          labels: { severity: critical }
+          annotations:
+            summary: "{{ $labels.service }}: {{ $value | humanizePercentage }} of requests fail"
+
+        - alert: DemoHighLatency            # fault: latency
+          expr: |
+            histogram_quantile(0.95, sum by (service, le) (rate(http_request_duration_seconds_bucket{namespace="demo", path!~"/healthz|/readyz|/metrics|/faults.*"}[1m])))
+              > 1
+          for: 1m
+          labels: { severity: warning }
+          annotations:
+            summary: "{{ $labels.service }}: p95 latency {{ $value | humanizeDuration }}"
+
+        - alert: DemoContainerOOMKilled     # fault: memory_leak
+          expr: |
+            (kube_pod_container_status_last_terminated_reason{namespace="demo", reason="OOMKilled"} == 1)
+              and on (namespace, pod, container)
+            (increase(kube_pod_container_status_restarts_total{namespace="demo"}[5m]) > 0)
+          labels: { severity: warning }
+          annotations:
+            summary: "{{ $labels.container }} in {{ $labels.pod }} was OOMKilled (memory limit hit)"
+
+        - alert: DemoCrashLooping           # fault: crash loop (bad config)
+          expr: |
+            max by (namespace, pod, container) (max_over_time(kube_pod_container_status_waiting_reason{namespace="demo", reason="CrashLoopBackOff"}[2m])) == 1
+          for: 1m
+          labels: { severity: critical }
+          annotations:
+            summary: "{{ $labels.container }} in {{ $labels.pod }} is crash looping"
+
+        - alert: DemoDBConnectionsExhausted # fault: db_exhaustion
+          expr: |
+            sum(pg_stat_activity_count{namespace="demo"}) / max(pg_settings_max_connections{namespace="demo"}) > 0.8
+          for: 1m
+          labels: { severity: critical, service: postgres }
+          annotations:
+            summary: "Postgres connections at {{ $value | humanizePercentage }} of max_connections"
+
+        - alert: DemoPostgresDown           # chaos: database down (Phase 8)
+          expr: pg_up{namespace="demo"} == 0
+          for: 1m
+          labels: { severity: critical, service: postgres }
+          annotations:
+            summary: "Postgres exporter cannot reach the database"
+
+        - alert: DemoWorkerQueueBacklog     # fault: stall
+          expr: worker_queue_depth{namespace="demo", queue="jobs"} > 10
+          for: 1m
+          labels: { severity: warning, service: worker }
+          annotations:
+            summary: "{{ $value }} jobs waiting; worker is not keeping up"

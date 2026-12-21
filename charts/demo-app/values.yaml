@@ -23,6 +23,7 @@ services:
 
 postgres:
   image: postgres:18-alpine@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5
+  exporterImage: quay.io/prometheuscommunity/postgres-exporter:v0.21.1@sha256:a88794758ad461c75f3825b51cde4bde730bdff04b3b24d00efe14217e41f615
   maxConnections: 30      # kept low so the db_exhaustion fault can hit it
   storage: 1Gi
   resources:
@@ -34,3 +35,8 @@ valkey:
   resources:
     requests: { cpu: 25m, memory: 32Mi }
     limits: { cpu: 250m, memory: 128Mi }
+
+# Steady fake traffic so dashboards, alerts and SLOs have something to measure.
+loadgen:
+  enabled: true
+  intervalSeconds: 1   # each loop: GET / and POST /order on the frontend (~2 req/s)

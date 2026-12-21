@@ -1,0 +1,46 @@
+# Grafana Alloy ships every pod's logs to Loki. It reads them through the Kubernetes API
+# (like `kubectl logs`), so it needs no hostPath mounts; one pod is enough for one node.
+controller: { type: deployment, replicas: 1 }
+
+alloy:
+  resources: { requests: { cpu: 25m, memory: 64Mi }, limits: { memory: 256Mi } }
+  configMap:
+    content: |
+      discovery.kubernetes "pods" {
+        role = "pod"
+      }
+
+      // Keep a few labels Loki can index; everything else stays inside the log line.
+      discovery.relabel "pods" {
+        targets = discovery.kubernetes.pods.targets
+        rule {
+          source_labels = ["__meta_kubernetes_namespace"]
+          target_label  = "namespace"
+        }
+        rule {
+          source_labels = ["__meta_kubernetes_pod_name"]
+          target_label  = "pod"
+        }
+        rule {
+          source_labels = ["__meta_kubernetes_pod_container_name"]
+          target_label  = "container"
+        }
+        rule {
+          source_labels = ["__meta_kubernetes_pod_label_app"]
+          target_label  = "app"
+        }
+      }
+
+      loki.source.kubernetes "pods" {
+        targets    = discovery.relabel.pods.output
+        forward_to = [loki.write.default.receiver]
+      }
+
+      loki.write "default" {
+        endpoint {
+          url = "http://loki.logging:3100/loki/api/v1/push"
+        }
+      }
+
+configReloader:
+  resources: { requests: { cpu: 5m, memory: 16Mi }, limits: { memory: 64Mi } }

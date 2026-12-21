@@ -1,0 +1,51 @@
+# kube-prometheus-stack, lean for a 16 GB laptop (Prometheus, Alertmanager, Grafana,
+# kube-state-metrics, node-exporter). Used by platform/argocd/apps/monitoring.yaml.
+
+# kind runs etcd/scheduler/controller-manager/kube-proxy bound to 127.0.0.1, so scraping
+# them always fails and fires TargetDown. Turn them off rather than live with a false alarm.
+kubeEtcd: { enabled: false }
+kubeScheduler: { enabled: false }
+kubeControllerManager: { enabled: false }
+kubeProxy: { enabled: false }
+
+prometheus:
+  prometheusSpec:
+    scrapeInterval: 15s       # default 30s; faster scrapes = faster detection (MTTD)
+    evaluationInterval: 15s
+    retention: 2d             # laptop: short history is enough
+    retentionSize: 1GB
+    # Pick up every ServiceMonitor/PodMonitor/PrometheusRule in the cluster, not only ones
+    # labelled with this Helm release (ours live in platform/monitoring/config and Sloth's output).
+    serviceMonitorSelectorNilUsesHelmValues: false
+    podMonitorSelectorNilUsesHelmValues: false
+    ruleSelectorNilUsesHelmValues: false
+    probeSelectorNilUsesHelmValues: false
+    resources: { requests: { cpu: 100m, memory: 384Mi }, limits: { memory: 1Gi } }
+
+alertmanager:
+  alertmanagerSpec:
+    retention: 24h
+    resources: { requests: { cpu: 10m, memory: 32Mi }, limits: { memory: 128Mi } }
+  # Receivers (runbook engine webhook, Slack) arrive in Phase 6.
+
+grafana:
+  admin:
+    existingSecret: grafana-admin   # SealedSecret in platform/monitoring/config; no password in Git
+  resources: { requests: { cpu: 25m, memory: 128Mi }, limits: { memory: 384Mi } }
+  sidecar:
+    resources: { requests: { cpu: 5m, memory: 32Mi }, limits: { memory: 128Mi } }
+  additionalDataSources:
+    - name: Loki
+      uid: loki
+      type: loki
+      url: http://loki.logging:3100
+      access: proxy
+
+prometheusOperator:
+  resources: { requests: { cpu: 20m, memory: 64Mi }, limits: { memory: 256Mi } }
+
+kube-state-metrics:
+  resources: { requests: { cpu: 10m, memory: 32Mi }, limits: { memory: 128Mi } }
+
+prometheus-node-exporter:
+  resources: { requests: { cpu: 10m, memory: 16Mi }, limits: { memory: 64Mi } }

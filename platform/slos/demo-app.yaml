@@ -1,0 +1,82 @@
+# SLOs from docs/slos.md. {{.window}} is filled in by Sloth for each burn-rate window.
+# Probe/scrape/fault-switch paths are excluded, same as the alerts.
+apiVersion: sloth.slok.dev/v1
+kind: PrometheusServiceLevel
+metadata:
+  name: api
+  namespace: monitoring
+spec:
+  service: api
+  labels: { team: demo }
+  slos:
+    - name: availability
+      objective: 99.5
+      description: API requests that don't return 5xx.
+      sli:
+        events:
+          errorQuery: sum(rate(http_requests_total{namespace="demo", service="api", status=~"5..", path!~"/healthz|/readyz|/metrics|/faults.*"}[{{.window}}]))
+          totalQuery: sum(rate(http_requests_total{namespace="demo", service="api", path!~"/healthz|/readyz|/metrics|/faults.*"}[{{.window}}]))
+      alerting:
+        name: ApiAvailabilityBudgetBurn
+        labels: { service: api }
+        pageAlert: { labels: { severity: critical } }
+        ticketAlert: { labels: { severity: warning } }
+    - name: latency
+      objective: 95
+      description: API requests faster than 250 ms (a histogram bucket boundary).
+      sli:
+        events:
+          # slow = all requests minus those in the le="0.25" bucket
+          errorQuery: |
+            sum(rate(http_request_duration_seconds_count{namespace="demo", service="api", path!~"/healthz|/readyz|/metrics|/faults.*"}[{{.window}}]))
+            - sum(rate(http_request_duration_seconds_bucket{namespace="demo", service="api", le="0.25", path!~"/healthz|/readyz|/metrics|/faults.*"}[{{.window}}]))
+          totalQuery: sum(rate(http_request_duration_seconds_count{namespace="demo", service="api", path!~"/healthz|/readyz|/metrics|/faults.*"}[{{.window}}]))
+      alerting:
+        name: ApiLatencyBudgetBurn
+        labels: { service: api }
+        pageAlert: { labels: { severity: critical } }
+        ticketAlert: { labels: { severity: warning } }
+---
+apiVersion: sloth.slok.dev/v1
+kind: PrometheusServiceLevel
+metadata:
+  name: frontend
+  namespace: monitoring
+spec:
+  service: frontend
+  labels: { team: demo }
+  slos:
+    - name: availability
+      objective: 99.5
+      description: Frontend requests that don't return 5xx.
+      sli:
+        events:
+          errorQuery: sum(rate(http_requests_total{namespace="demo", service="frontend", status=~"5..", path!~"/healthz|/readyz|/metrics|/faults.*"}[{{.window}}]))
+          totalQuery: sum(rate(http_requests_total{namespace="demo", service="frontend", path!~"/healthz|/readyz|/metrics|/faults.*"}[{{.window}}]))
+      alerting:
+        name: FrontendAvailabilityBudgetBurn
+        labels: { service: frontend }
+        pageAlert: { labels: { severity: critical } }
+        ticketAlert: { labels: { severity: warning } }
+---
+apiVersion: sloth.slok.dev/v1
+kind: PrometheusServiceLevel
+metadata:
+  name: worker
+  namespace: monitoring
+spec:
+  service: worker
+  labels: { team: demo }
+  slos:
+    - name: job-success
+      objective: 99
+      description: Jobs the worker finishes without an error.
+      sli:
+        events:
+          errorQuery: sum(rate(worker_jobs_processed_total{namespace="demo", result="error"}[{{.window}}]))
+          totalQuery: sum(rate(worker_jobs_processed_total{namespace="demo"}[{{.window}}]))
+      alerting:
+        name: WorkerJobSuccessBudgetBurn
+        labels: { service: worker }
+        pageAlert: { labels: { severity: critical } }
+        ticketAlert: { labels: { severity: warning } }
