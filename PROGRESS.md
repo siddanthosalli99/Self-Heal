@@ -64,6 +64,6 @@
 - A user-level ruff config enabled extra rules locally → added a project `app/ruff.toml` so local and CI lint the same way.
 
 ### Open / next
-- **GHCR packages are private by default** (anonymous pull returned 404). Make them public: github.com/siddanthosalli99?tab=packages → each `demo-*` → Package settings → Change visibility → Public. Public = free storage; private eats the 500 MB free quota.
+- ~~GHCR packages private by default~~ → made public in the GitHub UI (Package settings → Change visibility); anonymous pull now returns 200 for all three. New packages start private, so repeat this for any new image name.
 - After each push, run `git pull --rebase` locally: CI adds the tag-bump commit on top.
 - Phase 3: Argo CD (app-of-apps) + Sealed Secrets.
