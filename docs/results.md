@@ -36,3 +36,10 @@ Each fault switched on by hand, everything after it is from the engine's audit l
 - Rule-based limit: the api `errors` fault also pushed the frontend's error rate over 5%, so the frontend was restarted too, for nothing. Finding the real cause is the Phase 7 agent's job.
 - The stable frontend kept serving the whole time during the crash loop (canary), so users only lost the canary's share.
 - Not yet measured: the same faults with no automation (Phase 8 before/after).
+
+### Restart downtime (1 replica)
+
+Probe: `GET /healthz` on the frontend Service 10×/s from inside the cluster (new connection each time, 2 s timeout), while the frontend was restarted exactly as the engine does it (`spec.restartAt`).
+
+- **12 of 271 probes failed, 17:31:51–17:31:58: ~7 s of downtime per restart.** With one replica, Argo Rollouts stops the old pod before the new one is Ready.
+- So every auto-restart costs ~7 s of full outage for that service. Fix if needed: 2 replicas (+~64 MiB RAM each). Not done yet, to keep the laptop lean.
