@@ -1,0 +1,6 @@
+apiVersion: v2
+name: demo-app
+description: Demo shop (frontend, api, worker, Postgres, Valkey) used as the test patient
+type: application
+version: 0.1.0
+appVersion: "0.1.0"

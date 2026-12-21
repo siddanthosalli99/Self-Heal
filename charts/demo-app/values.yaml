@@ -1,0 +1,35 @@
+# Image tag for all three services. CI overwrites this with the commit SHA (Phase 2).
+image:
+  registry: ""          # e.g. ghcr.io/<user>/ ; empty = images loaded into kind locally
+  tag: dev
+  pullPolicy: IfNotPresent
+
+services:
+  frontend:
+    replicas: 1
+    crashOnStart: false   # fault: crash loop (config-driven, so only a rollback fixes it)
+    resources: &appResources
+      requests: { cpu: 25m, memory: 64Mi }
+      limits: { cpu: 250m, memory: 256Mi }   # memory_leak fault hits this -> OOMKilled
+  api:
+    replicas: 1
+    crashOnStart: false
+    resources: *appResources
+  worker:
+    replicas: 1
+    crashOnStart: false
+    resources: *appResources
+
+postgres:
+  image: postgres:18-alpine@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5
+  maxConnections: 30      # kept low so the db_exhaustion fault can hit it
+  storage: 1Gi
+  resources:
+    requests: { cpu: 50m, memory: 128Mi }
+    limits: { cpu: 500m, memory: 256Mi }
+
+valkey:
+  image: valkey/valkey:9-alpine@sha256:ae04a5023e8dcdcf6aee74542ca38e1e55769bad888e7b2fb99c232b6a63b21a
+  resources:
+    requests: { cpu: 25m, memory: 32Mi }
+    limits: { cpu: 250m, memory: 128Mi }

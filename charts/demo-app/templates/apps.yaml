@@ -1,0 +1,54 @@
+{{- /* frontend, api and worker share one shape: Deployment + Service on port 8000 */ -}}
+{{- range $name, $svc := .Values.services }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ $name }}
+  labels: { app: {{ $name }}, part-of: demo-app }
+spec:
+  replicas: {{ $svc.replicas }}
+  selector:
+    matchLabels: { app: {{ $name }} }
+  template:
+    metadata:
+      labels: { app: {{ $name }}, part-of: demo-app }
+    spec:
+      securityContext: { runAsNonRoot: true, runAsUser: 10001, runAsGroup: 10001 }
+      containers:
+        - name: {{ $name }}
+          image: "{{ $.Values.image.registry }}demo-{{ $name }}:{{ $.Values.image.tag }}"
+          imagePullPolicy: {{ $.Values.image.pullPolicy }}
+          ports: [{ name: http, containerPort: 8000 }]
+          env:
+            - { name: CRASH_ON_START, value: {{ $svc.crashOnStart | quote }} }
+            - { name: API_URL, value: "http://api:8000" }
+            - { name: DB_HOST, value: postgres }
+            - { name: DB_NAME, value: demo }
+            - { name: DB_USER, value: demo }
+            - name: DB_PASSWORD
+              valueFrom: { secretKeyRef: { name: postgres, key: password } }
+            - { name: VALKEY_HOST, value: valkey }
+          livenessProbe:
+            httpGet: { path: /healthz, port: http }
+            periodSeconds: 10
+            failureThreshold: 3
+          readinessProbe:
+            httpGet: { path: /readyz, port: http }
+            periodSeconds: 5
+            failureThreshold: 2
+          resources: {{- toYaml $svc.resources | nindent 12 }}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: [ALL] }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ $name }}
+  labels: { app: {{ $name }}, part-of: demo-app }
+spec:
+  selector: { app: {{ $name }} }
+  ports: [{ name: http, port: 8000, targetPort: http }]
+{{- end }}

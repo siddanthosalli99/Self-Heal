@@ -22,4 +22,27 @@
 - Group change needed a full logout/login to take effect.
 
 ### Open / next
-- Then Phase 1: demo app.
+- Phase 1 (see Session 2).
+
+## Session 2 — 2026-12-21 (Phase 1: demo app)
+
+### Done
+- `app/`: frontend, api, worker (FastAPI) + shared `common/app_common.py` (JSON logs, `/metrics`, probes, fault switches). One multi-stage Dockerfile, non-root uid 10001, ~257 MB images.
+- `charts/demo-app`: the 3 services, Postgres 18 StatefulSet, Valkey 9 (official images, digest-pinned), limits on everything, random DB password via Helm `lookup` (nothing secret in Git).
+- Makefile: `build`, `load`, `deploy`, `app`, `test`. 4 unit tests pass.
+- **Verified on kind, every fault on and off:** errors (~50% 500s), latency (+2 s), memory leak (OOMKilled after ~45 s, restart clears it), db_exhaustion (30/30 connections held → orders 502, recovers when off), stall (queue 4 deep + 1 stuck in `processing`, drains when off), crash loop via Helm value (CrashLoopBackOff, old pod keeps serving, `helm rollback` fixes it). Phase 1 "Done when" met.
+- Fault table: `app/README.md`. Interview notes: `docs/interview-notes.md`.
+
+### Decisions
+- Runtime faults are in memory per pod (a restart heals them); crash loop is config-only (only a rollback heals it).
+- One Dockerfile + one requirements.txt for all three services (less to maintain; build arg picks the service).
+- Worker uses the reliable-queue pattern (`jobs` → `processing`) so stuck jobs can be requeued in Phase 6.
+- `redis` Python client against Valkey (same protocol).
+
+### Problems hit
+- Injected 500s were labelled `path="unmatched"` in metrics because they were returned before routing → fault now applied after the handler.
+- A YAML comment inside a `[...]` flow list broke the Helm template → moved the comment outside the brackets.
+
+### Open / next
+- No traffic generator yet; Phase 4 will need one so error rates and latency show on dashboards.
+- Phase 2: CI pipeline (lint, test, build, Trivy, push to GHCR, bump tag).

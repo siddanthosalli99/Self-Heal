@@ -1,0 +1,39 @@
+"""Fault switches and metrics, tested on the frontend app (needs no DB or Valkey)."""
+import sys
+from pathlib import Path
+
+import pytest
+from fastapi.testclient import TestClient
+
+APP = Path(__file__).resolve().parents[1]
+sys.path[:0] = [str(APP / "common"), str(APP / "frontend")]
+import main  # noqa: E402  (the frontend)
+
+client = TestClient(main.app)
+
+
+def test_probes_and_metrics():
+    assert client.get("/healthz").status_code == 200
+    assert client.get("/readyz").status_code == 200
+    assert "http_requests_total" in client.get("/metrics").text
+
+
+def test_unknown_fault_is_rejected():
+    assert client.post("/faults/nope").status_code == 404
+
+
+def test_error_fault_toggles():
+    client.post("/faults/errors?on=true")
+    codes = {client.get("/does-not-matter").status_code for _ in range(40)}
+    assert 500 in codes                      # roughly half fail
+    assert client.get("/healthz").status_code == 200  # probes are never broken by faults
+    client.post("/faults/errors?on=false")
+    assert all(client.get("/healthz").status_code == 200 for _ in range(10))
+    assert client.get("/faults").json()["errors"] is False
+
+
+def test_crash_on_start(monkeypatch):
+    monkeypatch.setenv("CRASH_ON_START", "true")
+    import app_common
+    with pytest.raises(SystemExit):
+        app_common.create_app()
