@@ -83,3 +83,13 @@ Chart versions live in `platform/argocd/apps/{monitoring,loki,alloy,sloth}.yaml`
 | argo-rollouts | 2.44.2 | Argo Rollouts v1.11.0 (controller only, dashboard off) | https://argoproj.github.io/argo-helm |
 
 Chart version lives in `platform/argocd/apps/argo-rollouts.yaml`.
+
+## Runbook engine (Phase 6)
+
+| Package | Version | Used for |
+|---|---|---|
+| `kubernetes` (Python client) | 37.0.3 | patch Rollouts (restart, scale, abort) |
+| `pyyaml` | 6.0.5 | read runbooks |
+| fastapi / uvicorn / httpx / redis | same as the demo app | webhook + approval page, Prometheus/Slack, Valkey requeue |
+
+Pinned in `remediation/engine/requirements.txt`. The image uses the same `python:3.14-slim` digest as the demo app (`remediation/Dockerfile`). CI: `.github/workflows/engine.yml`, image `ghcr.io/siddanthosalli99/runbook-engine:<sha>`.

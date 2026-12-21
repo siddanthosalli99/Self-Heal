@@ -1,0 +1,70 @@
+# Runbooks
+
+The runbook engine (`remediation/engine/`) turns a `Demo*` alert into one approved, bounded action.
+Runbooks are YAML in `remediation/runbooks/`; the alert → runbook rules are in `rules.yaml`.
+
+```
+Alertmanager webhook ─► rules.yaml ─► safety checks ─► low risk: run
+                                         │               medium/high: approval link (Slack) ─► run
+                                         ▼
+                                  blocked + "needs a human"     run ─► verify (alert clear 60 s) ─► undo / escalate if not
+```
+
+## Catalog
+
+| Runbook | Action | Risk | Targets | Cooldown | Undo |
+|---|---|---|---|---|---|
+| `restart-service` | rolling restart (`spec.restartAt`) | low | frontend, api, worker | 10 min | none (escalate) |
+| `restart-worker-requeue` | move `processing` → `jobs` in Valkey, then restart | low | worker | 10 min | none (escalate) |
+| `scale-up` | +1 replica, max 3 | medium | frontend, api, worker | 15 min | scale back |
+| `abort-rollout` | abort the canary (`status.abort`) | high | frontend, api, worker | 30 min | none (escalate) |
+
+| Alert | Runbook |
+|---|---|
+| DemoHighErrorRate | restart-service |
+| DemoHighLatency | restart-service |
+| DemoDBConnectionsExhausted | restart-service on **api** (it holds the connections) |
+| DemoWorkerQueueBacklog | restart-worker-requeue |
+| DemoCrashLooping | abort-rollout |
+| DemoContainerOOMKilled, DemoPostgresDown | none: reported, a human decides |
+
+`scale-up` has no rule on purpose: more replicas don't clear a per-pod fault. The AI agent (Phase 7) can choose it.
+
+## Safety checks (in order, all in `Engine.check`)
+
+1. **Blast radius:** the service must be in the runbook's `targets`, and the alert must be in `rules.yaml`. These allowlists also keep webhook text out of PromQL.
+2. **One at a time per service:** no second action while one is running or verifying.
+3. **Cooldown** per runbook + service, and a **global rate limit** (6 actions/hour). Both are rebuilt from the audit log at startup, so a restart doesn't reset them.
+4. **Don't trust the webhook:** the alert must be firing in Prometheus (`ALERTS{...}`) right now.
+5. **Preconditions:** `scale-up` below `max_replicas`; `abort-rollout` only while a canary is in progress.
+
+Approval requests are re-checked when approved, because the world may have changed while waiting.
+
+## Approvals
+
+- Link: `http://localhost:8090/approvals/<id>?token=<random>`. Run `make approvals` (port-forward) and open it.
+- Expires after 15 min, works once, wrong token = invalid. GET only shows the request; the buttons POST, so a link preview can't approve anything.
+- Pending approvals live in memory: an engine restart cancels them (the safe direction). Alertmanager re-sends a still-firing alert every 15 min, which makes a new request.
+
+## Verify and undo
+
+After acting, the engine waits 30 s, then needs the alert to stay clear in Prometheus for 60 s within `verify_timeout_seconds` (300 s).
+If it doesn't: undo when the action has an inverse (`scale-up`), then post "needs a human". A restart or abort can't be un-done, so those only escalate.
+
+## Audit log
+
+Append-only JSON lines at `/data/audit.jsonl` (PVC) and on stdout (so Loki has a copy). `make audit` shows the last 30.
+Events: `alert_received`, `no_runbook`, `blocked` (+ reason), `approval_requested`, `approved`/`rejected`/`approval_expired`, `action_started`, `dry_run`, `requeued`, `action_done`, `verified`, `verify_failed`, `undone`, `action_failed`. Approval tokens are never logged there.
+
+## Kill switches
+
+- `dryRun: true` in `charts/runbook-engine/values.yaml`: log what would be done, touch nothing.
+- Delete a rule from `rules.yaml` to stop automating one alert.
+
+## GitOps and the engine
+
+Argo CD self-heal would undo a restart or scale-up, so the demo-app Argo CD app ignores `/spec/replicas` and `/spec/restartAt` on Rollouts (like it would for an HPA). An abort only writes `status`, which Argo CD never touches. After an abort, Git still has the bad version: revert the commit.
+
+## RBAC
+
+ServiceAccount `remediation/runbook-engine`, Role in `demo` only: `get, patch` on `rollouts`, `patch` on `rollouts/status`. It can't read Secrets, delete pods or touch any other namespace.

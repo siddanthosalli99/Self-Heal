@@ -145,3 +145,32 @@
 - Optional: install the `kubectl argo rollouts` plugin for a nicer view (`kubectl -n demo get rollouts,analysisruns` works without it).
 - Worker canary check is weak (almost no HTTP); revisit if needed.
 - Phase 6: runbook engine (Alertmanager webhook, YAML runbooks, safety checks, Slack approvals). A failed canary could later trigger a "revert commit" runbook.
+
+## Session 7 — 2026-12-21 (Phase 6: runbook engine)
+
+### Done
+- `remediation/engine/` (FastAPI + Kubernetes client): Alertmanager webhook → `rules.yaml` → safety checks → run (low risk) or approval link (medium/high) → verify the alert stays clear 60 s → undo when possible / escalate. Append-only audit log on a PVC + stdout. 16 unit tests against a fake cluster (`make test`).
+- 4 YAML runbooks in `remediation/runbooks/`: restart-service, restart-worker-requeue, scale-up (bounded, undoable), abort-rollout. Catalog and checks: `docs/runbooks.md`.
+- `charts/runbook-engine` + Argo CD app `runbook-engine` (namespace `remediation`); RBAC: get/patch Rollouts + patch rollouts/status in `demo`, nothing else.
+- Own CI workflow `.github/workflows/engine.yml` (ruff, pytest, build, Trivy, GHCR, tag bump). The new GHCR package was pullable anonymously right away (linked to the public repo), no manual visibility change needed this time.
+- Alertmanager routes `Demo*` alerts to the engine (`platform/monitoring/values.yaml`), group_wait 10 s, repeat 15 min.
+- `make approvals` (port-forward to http://localhost:8090) and `make audit`.
+- **Verified live:** errors, stall, latency fixed with no human (~2 min 40 s fault → fixed); crash-looping release aborted after one approval click. Phase 6 "Done when" met. Numbers in `docs/results.md`.
+
+### Decisions
+- Argo CD ignores `/spec/replicas` and `/spec/restartAt` on Rollouts (`RespectIgnoreDifferences`), so self-heal doesn't revert the engine's fixes. Abort writes `status` only.
+- The webhook is a hint only: the engine re-checks `ALERTS{...}` in Prometheus before acting (no forged-alert actions, no NetworkPolicy needed).
+- Cooldowns/rate limit rebuilt from the audit log at startup; pending approvals are in memory and die with the pod (safe direction).
+- Requeue before restarting the worker (the hung job is in the old process's memory, not in `processing`).
+- OOMKilled and PostgresDown have no runbook (kubelet already restarts; DB down needs a human).
+
+### Problems hit
+- A test hung: the failed-verify test used the real 300 s timeout → the test now uses a copy of the runbook with timeout 0.
+- After the engine patched api/worker, Argo CD showed them OutOfSync: the API server's default `protocol: TCP` on the container port showed up as a diff. Fix: write `protocol: TCP` in the chart.
+- The first approval link expired before it was clicked; Alertmanager's 15-min re-send produced a new one, which worked.
+
+### Open / next
+- **Slack webhook not set up yet**: notifications only go to the engine log (including approval links with their token). To add it, the user seals it themselves:
+  `kubectl create secret generic slack-webhook -n remediation --from-literal=url='<webhook>' --dry-run=client -o yaml | kubeseal -o yaml > charts/runbook-engine/templates/slack-sealed-secret.yaml`
+- `scale-up` is tested in unit tests only (no rule maps to it); the Phase 7 agent can choose it.
+- Phase 7: AI triage agent. Add an engine endpoint around `Engine.propose()` so the agent only sends a runbook ID + service and gets the same checks.

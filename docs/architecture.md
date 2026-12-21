@@ -65,7 +65,7 @@ flowchart LR
 1. **The agent can't change anything.** Its ServiceAccount is read-only (`get`/`list`/`watch`), and it only returns JSON: a runbook ID plus parameters.
 2. **The engine trusts nothing the agent says.** It checks that the runbook exists, its preconditions hold, the parameters are within bounds (e.g. scale ≤ N replicas), and its rate limit / cooldown allows it.
 3. **Risk tiers.** Low-risk runbooks run automatically. Medium/high ones wait for a single-use, expiring approval link.
-4. **Verify, then undo.** Every runbook checks the metric recovered and reverts itself if it didn't.
+4. **Verify, then undo.** Every runbook checks the alert cleared; if not, it reverts itself when it can (scale-up) and always escalates to a human.
 5. **Logs are untrusted input.** Tool output goes into the prompt clearly delimited, and instructions inside it are ignored (tested with an injected log line).
 6. **No AI needed to heal.** The rule-based alert → runbook mapping always works, even if every model is unavailable.
 7. **Git is the only way in.** Argo CD applies what's in Git, and secrets live there only as Sealed Secrets.

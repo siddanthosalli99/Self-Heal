@@ -121,3 +121,27 @@
 - Switching Deployments to Rollouts the first time caused ~1–2 min of downtime: Argo CD pruned the Deployments before the Rollout CRD existed. That only happens once.
 - After an abort, the same spec isn't retried on its own: `kubectl argo rollouts retry` (or a new commit) is needed.
 - The worker's canary check is weak (almost no HTTP traffic); a job-success metric per pod would be better.
+
+## Phase 6: Runbook engine (self-healing)
+
+**What it does:** Alertmanager sends every `Demo*` alert to a small FastAPI service. It maps the alert to a YAML runbook (`remediation/runbooks/`), runs safety checks, and then either fixes the problem on its own (low risk) or posts a single-use, expiring approval link (high risk). After acting it checks in Prometheus that the alert stays clear, undoes the action if it can, and otherwise escalates. Every decision goes to an append-only audit log. Measured: three faults fixed with no human, and a crash-looping release aborted after one approval click (`docs/results.md`).
+
+**Talking points**
+- **Safety before speed.** The checks are blast radius (an allowlist of targets), one action per service at a time, cooldowns, a global rate limit, preconditions, and "is the alert really firing in Prometheus?". A forged webhook can't trigger anything, because the engine trusts Prometheus, not the request.
+- **Verify, then undo or escalate.** A fix isn't done when the command succeeds. It's done when the alert stays clear for 60 s. Scale-up can be undone; a restart can't, so it escalates instead. The automation never loops on a broken fix, because the cooldown stops it.
+- **Self-healing under GitOps.** Argo CD self-heal would revert the engine's restarts and scale-ups. I made Argo CD ignore exactly `spec.replicas` and `spec.restartAt` (the same trick as with an HPA). The abort writes only `status`, which Argo CD never manages. Git stays the source of truth for everything else, and a bad release still needs a revert commit.
+- **Least privilege.** The engine's ServiceAccount can only get and patch Rollouts in `demo`. It can't read Secrets, delete pods or touch other namespaces.
+- **Rules first, AI second.** The rule table heals on its own with no model at all. But rules are dumb: an errors fault in the api also raised the frontend's error rate, so both services got restarted. Pointing at the real cause is the job of the Phase 7 agent.
+
+**Likely questions**
+- Q: Why not just let Kubernetes restart things (liveness probes)?
+  A: Liveness only sees "process alive". A pod can be alive and return 50% errors, be slow, or hang on a job. The engine acts on user-facing symptoms (alerts), and it also handles things a probe can't, like requeueing stuck jobs or aborting a release.
+- Q: How do approvals work without a public URL?
+  A: Slack gets a plain link to `localhost:8090` (a port-forward to the engine). It needs no Slack app, tunnel or public server. The token is random, works once and expires after 15 min. Opening the page only shows it; acting needs a POST from the button.
+- Q: What happens if the engine restarts mid-incident?
+  A: Cooldowns and rate limits are rebuilt from the audit log on the volume. Pending approvals are lost on purpose (the safe direction), and Alertmanager re-sends a still-firing alert every 15 min, which makes a fresh request.
+
+**Limitations**
+- One replica (one writer for the audit log). If the engine is down, alerts aren't fixed, though Alertmanager retries.
+- Without Slack set up, approval links (with their tokens) are only in the engine log, and Loki keeps that log.
+- The rule table is fixed: an alert it doesn't know (or a new fault type) only gets a "needs a human" message.
