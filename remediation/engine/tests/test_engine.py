@@ -203,3 +203,14 @@ def test_bad_runbook_refused(tmp_path):
     (tmp_path / "rules.yaml").write_text("{}")
     with pytest.raises(ValueError):
         load_runbooks(tmp_path)
+
+
+def test_rate_limit_holds_when_alerts_race(tmp_path):
+    # Two alerts at once: both pass check() before either is counted. run() must still stop the second.
+    eng, ops = make(tmp_path, max_actions_per_hour=1)
+    rb = RUNBOOKS["restart-service"]
+    assert eng.check(rb, "frontend", "DemoHighErrorRate", "frontend") is None
+    assert eng.check(rb, "api", "DemoHighErrorRate", "api") is None
+    eng.run("a", "DemoHighErrorRate", rb, "frontend")
+    eng.run("b", "DemoHighErrorRate", rb, "api")
+    assert ops.calls == [("restart", "frontend")]

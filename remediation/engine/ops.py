@@ -1,6 +1,6 @@
 """The engine's only contact with the outside world: Kubernetes, Prometheus, Valkey, Slack.
 
-RBAC (charts/runbook-engine) limits the ServiceAccount to get/patch Rollouts in namespace demo.
+RBAC (charts/runbook-engine) limits the ServiceAccount to get/patch Rollouts and delete pods (by label) in namespace demo.
 """
 import os
 from datetime import datetime, timezone
@@ -16,6 +16,7 @@ ROLLOUT = ("argoproj.io", "v1alpha1", NS, "rollouts")
 
 config.load_incluster_config()
 api = client.CustomObjectsApi()
+core = client.CoreV1Api()
 valkey = redis.Redis(host=os.getenv("VALKEY_HOST", "valkey.demo"), socket_timeout=5)
 
 
@@ -28,6 +29,11 @@ def _patch(name, body):
 
 
 def restart(service):
+    if _get(service).get("status", {}).get("availableReplicas", 0) == 0:
+        # Nothing is serving, so there is no availability to protect: delete the pods and let the
+        # ReplicaSet recreate them. (The controller's restart below refuses when 0 pods are available.)
+        core.delete_collection_namespaced_pod(NS, label_selector=f"app={service}")
+        return
     # Same as `kubectl argo rollouts restart`: the controller replaces pods one at a time.
     _patch(service, {"spec": {"restartAt": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")}})
 

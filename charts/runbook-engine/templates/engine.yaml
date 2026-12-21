@@ -1,4 +1,4 @@
-# Least privilege: the engine may read and patch Rollouts in `demo`, nothing else, nowhere else.
+# Least privilege: Rollouts (get/patch) and pods (deletecollection) in `demo`, nothing else, nowhere else.
 apiVersion: v1
 kind: ServiceAccount
 metadata: { name: runbook-engine }
@@ -13,6 +13,9 @@ rules:
   - apiGroups: [argoproj.io]
     resources: [rollouts/status]
     verbs: [patch]                 # abort (status.abort)
+  - apiGroups: [""]
+    resources: [pods]
+    verbs: [deletecollection]      # restart when no pod is available (the controller's restart won't)
 ---
 apiVersion: rbac.authorization.k8s.io/v1
 kind: RoleBinding

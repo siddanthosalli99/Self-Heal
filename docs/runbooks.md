@@ -14,7 +14,7 @@ Alertmanager webhook ─► rules.yaml ─► safety checks ─► low risk: run
 
 | Runbook | Action | Risk | Targets | Cooldown | Undo |
 |---|---|---|---|---|---|
-| `restart-service` | rolling restart (`spec.restartAt`) | low | frontend, api, worker | 10 min | none (escalate) |
+| `restart-service` | rolling restart (`spec.restartAt`); if no pod is available, delete the pods instead | low | frontend, api, worker | 10 min | none (escalate) |
 | `restart-worker-requeue` | move `processing` → `jobs` in Valkey, then restart | low | worker | 10 min | none (escalate) |
 | `scale-up` | +1 replica, max 3 | medium | frontend, api, worker | 15 min | scale back |
 | `abort-rollout` | abort the canary (`status.abort`) | high | frontend, api, worker | 30 min | none (escalate) |
@@ -67,4 +67,4 @@ Argo CD self-heal would undo a restart or scale-up, so the demo-app Argo CD app 
 
 ## RBAC
 
-ServiceAccount `remediation/runbook-engine`, Role in `demo` only: `get, patch` on `rollouts`, `patch` on `rollouts/status`. It can't read Secrets, delete pods or touch any other namespace.
+ServiceAccount `remediation/runbook-engine`, Role in `demo` only: `get, patch` on `rollouts`, `patch` on `rollouts/status`, `deletecollection` on pods (used only for a restart when no pod is available). It can't read Secrets or touch any other namespace.

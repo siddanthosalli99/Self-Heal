@@ -143,12 +143,18 @@ class Engine:
 
     # ---- doing it ----
     def run(self, incident, alert, rb, service, alert_service=None):
+        # check() ran without holding the lock, so two alerts at once could both pass it:
+        # take the slot and re-count the rate limit here, atomically.
+        now = time.time()
         with self.lock:
-            if service in self.busy:       # lost a race with another alert for the same service
-                return
-            self.busy.add(service)
-            self.history.append((time.time(), rb.id, service))
+            race = service in self.busy or sum(1 for ts, _, _ in self.history if now - ts < 3600) >= self.max_actions_per_hour
+            if not race:
+                self.busy.add(service)
+                self.history.append((now, rb.id, service))
         ids = dict(incident=incident, alert=alert, runbook=rb.id, service=service)
+        if race:
+            self.audit("blocked", reason="lost a race: service busy or rate limit reached", **ids)
+            return
         self.audit("action_started", dry_run=self.dry_run, **ids)
         try:
             if self.dry_run:
