@@ -25,9 +25,9 @@ spec:
             - { name: API_URL, value: "http://api:8000" }
             - { name: DB_HOST, value: postgres }
             - { name: DB_NAME, value: demo }
-            - { name: DB_USER, value: demo }
+            - { name: DB_USER, value: app }   # non-superuser, see postgres-app-role.yaml
             - name: DB_PASSWORD
-              valueFrom: { secretKeyRef: { name: postgres, key: password } }
+              valueFrom: { secretKeyRef: { name: postgres, key: app-password } }
             - { name: VALKEY_HOST, value: valkey }
           livenessProbe:
             httpGet: { path: /healthz, port: http }

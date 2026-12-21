@@ -1,7 +1,8 @@
 # One alert per demo-app fault (app/README.md). Alert names are the contract with the
 # runbook engine (Phase 6): it maps alertname -> runbook, so rename with care.
 # Probe/scrape/fault-switch paths are left out of request maths: they are never faulted
-# and would water down the error ratio.
+# and would water down the error ratio. kube-state-metrics alerts copy `container` into
+# `service` (its own `service` label names kube-state-metrics itself), so every alert has one.
 apiVersion: monitoring.coreos.com/v1
 kind: PrometheusRule
 metadata:
@@ -33,16 +34,20 @@ spec:
 
         - alert: DemoContainerOOMKilled     # fault: memory_leak
           expr: |
-            (kube_pod_container_status_last_terminated_reason{namespace="demo", reason="OOMKilled"} == 1)
-              and on (namespace, pod, container)
-            (increase(kube_pod_container_status_restarts_total{namespace="demo"}[5m]) > 0)
+            label_replace(
+              (kube_pod_container_status_last_terminated_reason{namespace="demo", reason="OOMKilled"} == 1)
+                and on (namespace, pod, container)
+              (increase(kube_pod_container_status_restarts_total{namespace="demo"}[5m]) > 0),
+              "service", "$1", "container", "(.*)")
           labels: { severity: warning }
           annotations:
             summary: "{{ $labels.container }} in {{ $labels.pod }} was OOMKilled (memory limit hit)"
 
         - alert: DemoCrashLooping           # fault: crash loop (bad config)
           expr: |
-            max by (namespace, pod, container) (max_over_time(kube_pod_container_status_waiting_reason{namespace="demo", reason="CrashLoopBackOff"}[2m])) == 1
+            label_replace(
+              max by (namespace, pod, container) (max_over_time(kube_pod_container_status_waiting_reason{namespace="demo", reason="CrashLoopBackOff"}[2m])) == 1,
+              "service", "$1", "container", "(.*)")
           for: 1m
           labels: { severity: critical }
           annotations:
@@ -64,7 +69,7 @@ spec:
             summary: "Postgres exporter cannot reach the database"
 
         - alert: DemoWorkerQueueBacklog     # fault: stall
-          expr: worker_queue_depth{namespace="demo", queue="jobs"} > 10
+          expr: worker_queue_depth{namespace="demo", queue="jobs"} > 5   # ~20 s of orders at loadgen rate
           for: 1m
           labels: { severity: warning, service: worker }
           annotations:
