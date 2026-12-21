@@ -36,4 +36,16 @@ Full digests live in `app/Dockerfile` and `charts/demo-app/values.yaml`.
 
 ## Python packages (`app/requirements.txt`)
 
-fastapi 0.168.4, uvicorn 0.58.0, prometheus-client 0.27.0, psycopg[binary] 3.3.10, redis 8.2.1 (works with Valkey), httpx 0.29.0; dev: pytest 9.2.0.
+fastapi 0.168.4, uvicorn 0.58.0, prometheus-client 0.27.0, psycopg[binary] 3.3.10, redis 8.2.1 (works with Valkey), httpx 0.29.0; dev: pytest 9.2.0, ruff 0.17.8 (rules in `app/ruff.toml`).
+
+## GitHub Actions (Phase 2, pinned by commit SHA)
+
+| Action | Version | SHA |
+|---|---|---|
+| actions/checkout | v7.0.1 | `3d3c42e5…` |
+| actions/setup-python | v7.1.0 | `6d4fd22b…` |
+| docker/setup-buildx-action | v4.4.1 | `f87e5991…` |
+| docker/build-push-action | v7.4.0 | `c3c9e263…` |
+| aquasecurity/trivy-action | v0.36.0 | `ed142fd0…` |
+
+Full SHAs are in `.github/workflows/ci.yml`. SHA pinning matters: in 2026 attackers re-pointed trivy-action's tags at malicious code; a SHA can't be moved.

@@ -1,6 +1,7 @@
-# Image tag for all three services. CI overwrites this with the commit SHA (Phase 2).
+# Images for all three services. CI (.github/workflows/ci.yml) overwrites `tag` with the commit SHA.
+# `make deploy` overrides both to use locally built images loaded into kind.
 image:
-  registry: ""          # e.g. ghcr.io/<user>/ ; empty = images loaded into kind locally
+  registry: ghcr.io/siddanthosalli99/
   tag: dev
   pullPolicy: IfNotPresent
 

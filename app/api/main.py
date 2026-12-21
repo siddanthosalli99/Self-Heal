@@ -62,7 +62,7 @@ def create_order(item: str = "widget"):
         queue.lpush("jobs", order_id)
     except (psycopg.OperationalError, redis.RedisError) as exc:
         log_event("order failed", logging.ERROR, error=str(exc))
-        raise HTTPException(503, "dependency unavailable")
+        raise HTTPException(503, "dependency unavailable") from exc
     log_event("order created", order_id=order_id, item=item)
     return {"id": order_id, "status": "queued"}
 
@@ -74,5 +74,5 @@ def order_stats():
             rows = conn.execute("SELECT status, count(*) FROM orders GROUP BY status").fetchall()
     except psycopg.OperationalError as exc:
         log_event("stats failed", logging.ERROR, error=str(exc))
-        raise HTTPException(503, "database unavailable")
+        raise HTTPException(503, "database unavailable") from exc
     return {"by_status": dict(rows), "queue_depth": queue.llen("jobs")}
