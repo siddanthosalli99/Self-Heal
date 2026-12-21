@@ -46,3 +46,24 @@
 ### Open / next
 - No traffic generator yet; Phase 4 will need one so error rates and latency show on dashboards.
 - Phase 2: CI pipeline (lint, test, build, Trivy, push to GHCR, bump tag).
+
+## Session 3 — 2026-12-21 (Phase 2: CI pipeline)
+
+### Done
+- `.github/workflows/ci.yml`: ruff + pytest → matrix build (frontend/api/worker) → Trivy (fail on fixable CRITICAL) → push to `ghcr.io/siddanthosalli99/demo-<svc>:<sha>` (main only) → bot commit bumps `image.tag` in `charts/demo-app/values.yaml`.
+- Lint: ruff 0.17.8 with `app/ruff.toml` (E, F, B, I). Fixed 2 real findings (`raise ... from exc`). `make lint` added.
+- Chart now defaults to the GHCR images; `make deploy` overrides registry/tag to keep using local kind images.
+- **Verified:** first run green in ~2 min (run 50829099809), 0 fixable criticals, bot commit `c1cf928` set tag `89fc80d…`. Phase 2 "Done when" met.
+
+### Decisions
+- All actions pinned by commit SHA (trivy-action tag hijack in 2026).
+- Scan before push: build with `load: true`, scan, then `docker push`.
+- PRs run lint/test/build/scan but never push.
+
+### Problems hit
+- A user-level ruff config enabled extra rules locally → added a project `app/ruff.toml` so local and CI lint the same way.
+
+### Open / next
+- **GHCR packages are private by default** (anonymous pull returned 404). Make them public: github.com/siddanthosalli99?tab=packages → each `demo-*` → Package settings → Change visibility → Public. Public = free storage; private eats the 500 MB free quota.
+- After each push, run `git pull --rebase` locally: CI adds the tag-bump commit on top.
+- Phase 3: Argo CD (app-of-apps) + Sealed Secrets.

@@ -24,3 +24,25 @@
 **What I'd do differently / limitations**
 - The API opens a new DB connection per request (no pool). That's fine at demo traffic but would be the first thing to change under load.
 - Fault toggles are unauthenticated. That's acceptable because they're only reachable inside the cluster or through port-forward, but a real system would never expose them.
+
+## Phase 2: CI pipeline
+
+**What I built**
+- One GitHub Actions workflow (`.github/workflows/ci.yml`): ruff lint + pytest → build 3 images in parallel (matrix) → Trivy scan → push to GHCR tagged with the commit SHA → a bot commit writes that SHA into the Helm chart's `values.yaml`.
+- First run took ~2 minutes end to end; Trivy found 0 fixable critical CVEs in all three images.
+
+**Talking points**
+- **Scan before push.** The image is built and loaded on the runner, scanned, and only pushed if it passes. A vulnerable image never reaches the registry, so nothing can deploy it.
+- **Commit-SHA tags, not `latest`.** Every image maps to exactly one commit, so a rollback means "go back to the previous SHA", and the cluster never silently picks up a different image under the same tag.
+- **The tag bump is the bridge to GitOps.** CI doesn't touch the cluster; it only changes Git. In Phase 3 Argo CD sees the new SHA in `values.yaml` and deploys it. CI has no cluster credentials at all.
+- **Actions pinned by commit SHA.** In 2026 attackers re-pointed trivy-action's version tags at malicious code. A tag can be moved; a SHA can't. Least privilege too: the default token is read-only, and only the jobs that need it get `packages: write` or `contents: write`.
+- **Speed:** path filters (only `app/**` changes run it), pip cache, and Docker layer cache in the GitHub Actions cache.
+
+**Likely questions**
+- Q: Why `ignore-unfixed`?
+  A: A CVE with no patched version can't be fixed by me, so failing on it would block every build forever and teach people to ignore the gate. I fail on fixable criticals, which I can act on (bump the base image or package).
+- Q: Can the bot commit trigger CI again in a loop?
+  A: No. Pushes made with `GITHUB_TOKEN` don't trigger workflows, and the path filter ignores `charts/` anyway.
+
+**Limitations**
+- Only CRITICAL fails the build; HIGH is visible in the log but doesn't block. No image signing or SBOM yet (listed as a later extension).
