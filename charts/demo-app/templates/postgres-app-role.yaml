@@ -2,7 +2,8 @@
 # Why: superusers may use Postgres's reserved connection slots, so a leaking superuser app takes
 # ALL connections and even monitoring can't log in. As a normal role, a leak stops at
 # max_connections - superuser_reserved_connections, and the exporter (superuser) still gets in.
-# Runs on every Argo CD sync; every statement is idempotent.
+# Runs on every Argo CD sync; every statement is idempotent. No `$$` here: Kubernetes turns
+# `$$` in args into `$` (its escape for $(VAR) expansion), which breaks Postgres DO blocks.
 apiVersion: batch/v1
 kind: Job
 metadata:
@@ -35,9 +36,7 @@ spec:
               SELECT 'CREATE ROLE app' WHERE NOT EXISTS (SELECT FROM pg_roles WHERE rolname = 'app') \gexec
               ALTER ROLE app WITH LOGIN NOSUPERUSER PASSWORD :'pw';
               GRANT USAGE, CREATE ON SCHEMA public TO app;
-              DO $$ BEGIN
-                IF to_regclass('orders') IS NOT NULL THEN ALTER TABLE orders OWNER TO app; END IF;
-              END $$;
+              SELECT 'ALTER TABLE orders OWNER TO app' WHERE to_regclass('orders') IS NOT NULL \gexec
               SQL
           resources:
             requests: { cpu: 10m, memory: 16Mi }
