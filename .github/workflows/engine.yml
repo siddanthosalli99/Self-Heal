@@ -1,0 +1,82 @@
+# CI for the runbook engine: lint + test -> build -> Trivy scan -> push to GHCR -> bump the chart's image tag.
+# Same shape as ci.yml (demo app); actions pinned by commit SHA, see docs/versions.md.
+name: engine
+
+on:
+  push:
+    branches: [main]
+    paths: ["remediation/**", ".github/workflows/engine.yml"]
+  pull_request:
+    paths: ["remediation/**", ".github/workflows/engine.yml"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: engine-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  IMAGE: ghcr.io/${{ github.repository_owner }}/runbook-engine:${{ github.sha }}
+  DOCKER_BUILD_RECORD_UPLOAD: false
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.14"
+          cache: pip
+          cache-dependency-path: remediation/engine/requirements-dev.txt
+      - run: pip install -r remediation/engine/requirements-dev.txt
+      - run: ruff check --config remediation/engine/ruff.toml remediation/engine/
+      - run: pytest -q remediation/engine/tests
+
+  image:
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - name: Build (loaded locally so it can be scanned before anything is pushed)
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: remediation
+          tags: ${{ env.IMAGE }}
+          labels: org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+          load: true
+          cache-from: type=gha,scope=runbook-engine
+          cache-to: type=gha,mode=max,scope=runbook-engine
+      - name: Trivy scan (fail on fixable CRITICAL vulnerabilities)
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: ${{ env.IMAGE }}
+          severity: CRITICAL
+          ignore-unfixed: true
+          exit-code: "1"
+      - name: Push to GHCR (main only)
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          docker push "$IMAGE"
+
+  bump-tag:
+    needs: image
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Point the chart at the new image tag
+        run: |
+          sed -i -E "s/^(  tag: ).*/\1${GITHUB_SHA}/" charts/runbook-engine/values.yaml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "ci: deploy runbook-engine ${GITHUB_SHA::7}"
+          git pull --rebase && git push

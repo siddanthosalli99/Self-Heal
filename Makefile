@@ -2,7 +2,7 @@ CLUSTER    := self-heal
 # Pinned: default node image for kind v0.33.0 (see docs/versions.md)
 NODE_IMAGE := kindest/node:v1.37.0@sha256:a1ed56cfb0e7b93589bdf97c8cd566405a265939e3620fc4f5de89adff580ae5
 
-.PHONY: up down reset status build test lint gitops argocd-ui seal-backup
+.PHONY: up down reset status build test lint gitops argocd-ui seal-backup approvals audit
 
 up: ## Create the local kind cluster (no-op if it exists)
 	@kind get clusters | grep -qx $(CLUSTER) || \
@@ -24,11 +24,13 @@ TAG      ?= dev
 build: ## Build the three demo-app images
 	for s in $(SERVICES); do docker build --build-arg SERVICE=$$s -t demo-$$s:$(TAG) app/ || exit 1; done
 
-test: ## Unit tests (needs: python3 -m venv .venv && .venv/bin/pip install -r app/requirements-dev.txt)
+test: ## Unit tests (needs: python3 -m venv .venv && .venv/bin/pip install -r app/requirements-dev.txt -r remediation/engine/requirements-dev.txt)
 	.venv/bin/pytest -q app/tests
+	.venv/bin/pytest -q remediation/engine/tests
 
 lint: ## Same lint CI runs
 	.venv/bin/ruff check app/
+	.venv/bin/ruff check --config remediation/engine/ruff.toml remediation/engine/
 
 # ---- Phase 3: GitOps ----
 # Keep ARGOCD_CHART in step with platform/argocd/apps/argocd.yaml. SEALING_KEY lives outside the repo: never commit it.
@@ -52,3 +54,10 @@ seal-backup: ## Save the Sealed Secrets private key so `make reset` can still de
 	kubectl $(KCTX) -n kube-system get secret -l sealedsecrets.bitnami.com/sealed-secrets-key -o json \
 	  | jq 'del(.items[].metadata.resourceVersion, .items[].metadata.uid, .items[].metadata.creationTimestamp)' > $(SEALING_KEY)
 	chmod 600 $(SEALING_KEY)
+
+# ---- Phase 6: runbook engine ----
+approvals: ## Approval page for risky fixes: open the link from Slack (or the engine log) while this runs
+	kubectl $(KCTX) -n remediation port-forward svc/runbook-engine 8090:8080
+
+audit: ## Last 30 audit log entries
+	kubectl $(KCTX) -n remediation exec deploy/runbook-engine -- tail -n 30 /data/audit.jsonl

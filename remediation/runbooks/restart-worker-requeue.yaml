@@ -1,0 +1,8 @@
+# Worker hung on a job: put stuck jobs (Valkey list `processing`) back on `jobs`, then restart the worker.
+id: restart-worker-requeue
+description: Requeue stuck jobs and restart the worker
+risk: low
+action: restart_and_requeue
+targets: [worker]
+cooldown_minutes: 10
+verify_timeout_seconds: 300

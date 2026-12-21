@@ -1,0 +1,8 @@
+# Rolling restart of one demo service. Clears in-memory faults (errors, latency, leaks, held DB connections).
+id: restart-service
+description: Rolling restart of one demo service
+risk: low                     # low = runs on its own; medium/high = waits for approval
+action: restart
+targets: [frontend, api, worker] # blast radius: the only services this runbook may touch
+cooldown_minutes: 10          # no second restart of the same service within this window
+verify_timeout_seconds: 300

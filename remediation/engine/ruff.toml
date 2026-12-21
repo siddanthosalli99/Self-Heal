@@ -1,0 +1,9 @@
+# Lint rules for CI (`ruff check remediation/engine/`). Kept small: real bugs + import order.
+line-length = 130
+target-version = "py314"
+
+[lint]
+select = ["E", "F", "B", "I"]
+
+[lint.isort]
+known-first-party = ["engine", "ops", "main"]

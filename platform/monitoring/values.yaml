@@ -26,7 +26,23 @@ alertmanager:
   alertmanagerSpec:
     retention: 24h
     resources: { requests: { cpu: 10m, memory: 32Mi }, limits: { memory: 128Mi } }
-  # Receivers (runbook engine webhook, Slack) arrive in Phase 6.
+  # Demo alerts go to the runbook engine (it does the Slack messages). Everything else: nowhere.
+  config:
+    route:
+      receiver: "null"
+      group_by: [alertname, service]
+      group_wait: 10s           # default 30s; faster hand-off = lower MTTR
+      group_interval: 1m
+      repeat_interval: 15m      # still firing after the cooldown? the engine gets another go
+      routes:
+        - receiver: runbook-engine
+          matchers: ['alertname=~"Demo.*"']
+    receivers:
+      - name: "null"
+      - name: runbook-engine
+        webhook_configs:
+          - url: http://runbook-engine.remediation:8080/alerts
+            send_resolved: true
 
 grafana:
   admin:

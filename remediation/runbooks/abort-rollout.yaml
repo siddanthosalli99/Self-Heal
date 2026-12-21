@@ -1,0 +1,9 @@
+# A new release is broken (e.g. crash loop): abort the canary, so all traffic goes back to the stable version.
+# Git still holds the bad version afterwards; a human reverts the commit (Argo CD shows the app Degraded until then).
+id: abort-rollout
+description: Abort the in-progress canary and return to the stable version
+risk: high
+action: abort_rollout
+targets: [frontend, api, worker]
+cooldown_minutes: 30
+verify_timeout_seconds: 300

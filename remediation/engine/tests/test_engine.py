@@ -1,0 +1,191 @@
+"""Safety behaviour of the runbook engine, against a fake cluster (no Kubernetes needed)."""
+import dataclasses
+import sys
+import time
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "engine"))
+from engine import Engine, load_runbooks  # noqa: E402
+
+RUNBOOKS, RULES = load_runbooks(ROOT / "runbooks")   # the real files: also checks they load
+
+
+class FakeOps:
+    def __init__(self, firing=True, clears=True):
+        self.firing, self.clears = firing, clears
+        self.calls, self.messages, self.reps = [], [], 1
+        self.in_progress = True
+
+    def alert_firing(self, alert, service):
+        return self.firing
+
+    def restart(self, service):
+        self.calls.append(("restart", service))
+        if self.clears:
+            self.firing = False
+
+    def requeue_stuck(self):
+        self.calls.append(("requeue",))
+        return 2
+
+    def replicas(self, service):
+        return self.reps
+
+    def scale(self, service, n):
+        self.calls.append(("scale", service, n))
+        self.reps = n
+
+    def rollout_in_progress(self, service):
+        return self.in_progress
+
+    def abort_rollout(self, service):
+        self.calls.append(("abort", service))
+        self.firing = False
+
+    def notify(self, text):
+        self.messages.append(text)
+
+
+def make(tmp_path, ops=None, **kw):
+    ops = ops or FakeOps()
+    kw = {"settle_seconds": 0, "poll_seconds": 0, "clear_seconds": 0, **kw}
+    return Engine(RUNBOOKS, RULES, ops, tmp_path / "audit.jsonl", **kw), ops
+
+
+def alert(name, service, status="firing"):
+    return {"status": status, "labels": {"alertname": name, "service": service}}
+
+
+def events(tmp_path):
+    return [line.split('"event": "')[1].split('"')[0] for line in (tmp_path / "audit.jsonl").read_text().splitlines()]
+
+
+def test_low_risk_runs_and_verifies(tmp_path):
+    eng, ops = make(tmp_path)
+    assert eng.handle_alert(alert("DemoHighErrorRate", "api")) == "done"
+    assert ops.calls == [("restart", "api")]
+    assert "verified" in events(tmp_path)
+
+
+def test_rule_can_override_target(tmp_path):
+    eng, ops = make(tmp_path)
+    eng.handle_alert(alert("DemoDBConnectionsExhausted", "postgres"))
+    assert ops.calls == [("restart", "api")]
+
+
+def test_worker_requeues_before_restart(tmp_path):
+    eng, ops = make(tmp_path)
+    eng.handle_alert(alert("DemoWorkerQueueBacklog", "worker"))
+    assert ops.calls == [("requeue",), ("restart", "worker")]
+
+
+def test_alert_not_firing_in_prometheus_is_blocked(tmp_path):
+    eng, ops = make(tmp_path, FakeOps(firing=False))   # e.g. a forged webhook
+    assert eng.handle_alert(alert("DemoHighErrorRate", "api")) == "blocked"
+    assert ops.calls == []
+
+
+def test_target_outside_blast_radius_is_blocked(tmp_path):
+    eng, ops = make(tmp_path)
+    assert eng.handle_alert(alert("DemoHighErrorRate", "postgres")) == "blocked"
+    assert eng.propose("x", "DemoHighErrorRate", "restart-service", 'api"} or vector(1) #') == "blocked"
+    assert ops.calls == []
+
+
+def test_unknown_alert_and_resolved_do_nothing(tmp_path):
+    eng, ops = make(tmp_path)
+    assert eng.handle_alert(alert("DemoContainerOOMKilled", "api")) == "no_runbook"
+    assert eng.handle_alert(alert("DemoHighErrorRate", "api", status="resolved")) == "ignored"
+    assert ops.calls == []
+
+
+def test_cooldown_blocks_second_run(tmp_path):
+    eng, ops = make(tmp_path)
+    eng.handle_alert(alert("DemoHighErrorRate", "api"))
+    ops.firing = True
+    assert eng.handle_alert(alert("DemoHighErrorRate", "api")) == "blocked"
+    assert "cooldown" in ops.messages[-1]
+
+
+def test_cooldown_survives_restart(tmp_path):
+    eng, ops = make(tmp_path)
+    eng.handle_alert(alert("DemoHighErrorRate", "api"))
+    eng2, ops2 = make(tmp_path)                       # new process, same audit log
+    assert eng2.handle_alert(alert("DemoHighErrorRate", "api")) == "blocked"
+
+
+def test_global_rate_limit(tmp_path):
+    eng, ops = make(tmp_path, max_actions_per_hour=2)
+    for svc in ("frontend", "api"):
+        ops.firing = True
+        eng.handle_alert(alert("DemoHighErrorRate", svc))
+    ops.firing = True
+    assert eng.handle_alert(alert("DemoHighErrorRate", "worker")) == "blocked"
+    assert "rate limit" in ops.messages[-1]
+
+
+def test_dry_run_changes_nothing(tmp_path):
+    eng, ops = make(tmp_path, dry_run=True)
+    eng.handle_alert(alert("DemoHighErrorRate", "api"))
+    assert ops.calls == [] and "dry_run" in events(tmp_path)
+
+
+def test_failed_verify_undoes_and_escalates(tmp_path):
+    ops = FakeOps(clears=False)
+    eng, _ = make(tmp_path, ops)
+    quick = dataclasses.replace(RUNBOOKS["scale-up"], verify_timeout_seconds=0)
+    eng.run("x", "DemoHighLatency", quick, "api")   # verify can never pass
+    assert ops.calls == [("scale", "api", 2), ("scale", "api", 1)]
+    assert events(tmp_path)[-2:] == ["verify_failed", "undone"]
+    assert "Needs a human" in ops.messages[-1]
+
+
+def test_verify_times_out(tmp_path):
+    eng, ops = make(tmp_path, FakeOps(clears=False))
+    assert eng.verify("DemoHighErrorRate", "api", timeout=0) is False
+
+
+def approval_link(ops):
+    aid, token = ops.messages[-1].split("/approvals/")[1].split("?token=")
+    return aid, token
+
+
+def test_high_risk_waits_then_runs_once(tmp_path):
+    eng, ops = make(tmp_path)
+    assert eng.handle_alert(alert("DemoCrashLooping", "frontend")) == "pending"
+    assert ops.calls == []
+    aid, token = approval_link(ops)
+    assert eng.decide(aid, "wrong-token", True) == "invalid"
+    assert eng.decide(aid, token, True) == "approved"
+    assert eng.decide(aid, token, True) == "invalid"          # single use
+    deadline = time.time() + 5
+    while not ops.calls and time.time() < deadline:            # runs in a background thread
+        time.sleep(0.01)
+    assert ops.calls == [("abort", "frontend")]
+    assert token not in (tmp_path / "audit.jsonl").read_text()
+
+
+def test_expired_approval_does_nothing(tmp_path):
+    eng, ops = make(tmp_path, approval_ttl_seconds=0)
+    eng.handle_alert(alert("DemoCrashLooping", "frontend"))
+    aid, token = approval_link(ops)
+    assert eng.get_approval(aid, token) is None
+    assert eng.decide(aid, token, True) == "expired"
+    assert ops.calls == []
+
+
+def test_abort_needs_a_canary(tmp_path):
+    ops = FakeOps()
+    ops.in_progress = False
+    eng, _ = make(tmp_path, ops)
+    assert eng.handle_alert(alert("DemoCrashLooping", "frontend")) == "blocked"
+
+
+def test_bad_runbook_refused(tmp_path):
+    (tmp_path / "bad.yaml").write_text("id: x\ndescription: x\nrisk: none\naction: rm\ntargets: []\ncooldown_minutes: 1\n")
+    (tmp_path / "rules.yaml").write_text("{}")
+    with pytest.raises(ValueError):
+        load_runbooks(tmp_path)

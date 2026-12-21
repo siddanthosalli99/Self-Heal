@@ -1,0 +1,4 @@
+apiVersion: v2
+name: runbook-engine
+description: Self-healing runbook engine (remediation/). Receives Alertmanager webhooks.
+version: 0.1.0

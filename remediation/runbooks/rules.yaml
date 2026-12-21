@@ -1,0 +1,11 @@
+# Rule-based alert -> runbook mapping: the platform self-heals with no AI at all.
+# Alert names come from platform/monitoring/config/demo-app-alerts.yaml. `service` (optional)
+# overrides the alert's own service label. Alerts not listed here are only logged and reported.
+DemoHighErrorRate: { runbook: restart-service }
+DemoHighLatency: { runbook: restart-service }
+DemoWorkerQueueBacklog: { runbook: restart-worker-requeue }
+DemoCrashLooping: { runbook: abort-rollout }
+# The alert is about postgres, but api is what holds the connections.
+DemoDBConnectionsExhausted: { runbook: restart-service, service: api }
+# DemoContainerOOMKilled: none, the kubelet already restarted the container.
+# DemoPostgresDown: none, a human looks at the database.

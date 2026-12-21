@@ -1,0 +1,17 @@
+# The self-healing runbook engine (remediation/, chart in charts/runbook-engine).
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: runbook-engine
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/siddanthosalli99/Self-Heal.git
+    targetRevision: main
+    path: charts/runbook-engine
+  destination: { server: https://kubernetes.default.svc, namespace: remediation }
+  syncPolicy:
+    automated: { prune: true, selfHeal: true }
+    syncOptions: [CreateNamespace=true]
+    retry: { limit: 10, backoff: { duration: 10s, factor: 2, maxDuration: 3m } }

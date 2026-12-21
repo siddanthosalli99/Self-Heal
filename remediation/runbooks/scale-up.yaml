@@ -1,0 +1,10 @@
+# One more replica, never above max_replicas. Undone (scaled back) if the alert does not clear.
+# Not mapped to an alert by rules.yaml: it is there for the AI agent (Phase 7) to choose.
+id: scale-up
+description: Add one replica (bounded)
+risk: medium
+action: scale_up
+targets: [frontend, api, worker]
+max_replicas: 3
+cooldown_minutes: 15
+verify_timeout_seconds: 300

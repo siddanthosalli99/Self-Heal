@@ -1,0 +1,71 @@
+# Least privilege: the engine may read and patch Rollouts in `demo`, nothing else, nowhere else.
+apiVersion: v1
+kind: ServiceAccount
+metadata: { name: runbook-engine }
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata: { name: runbook-engine, namespace: demo }
+rules:
+  - apiGroups: [argoproj.io]
+    resources: [rollouts]
+    verbs: [get, patch]            # restart (spec.restartAt), scale (spec.replicas)
+  - apiGroups: [argoproj.io]
+    resources: [rollouts/status]
+    verbs: [patch]                 # abort (status.abort)
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata: { name: runbook-engine, namespace: demo }
+roleRef: { apiGroup: rbac.authorization.k8s.io, kind: Role, name: runbook-engine }
+subjects: [{ kind: ServiceAccount, name: runbook-engine, namespace: {{ .Release.Namespace }} }]
+---
+# Audit log lives here, so it survives pod restarts (and cooldowns are rebuilt from it).
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata: { name: runbook-engine-audit }
+spec:
+  accessModes: [ReadWriteOnce]
+  resources: { requests: { storage: 100Mi } }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: runbook-engine, labels: { app: runbook-engine } }
+spec:
+  replicas: 1                      # one writer for the audit log and the approval list
+  strategy: { type: Recreate }     # RWO volume: old pod must let go before the new one starts
+  selector: { matchLabels: { app: runbook-engine } }
+  template:
+    metadata: { labels: { app: runbook-engine } }
+    spec:
+      serviceAccountName: runbook-engine
+      securityContext: { runAsNonRoot: true, runAsUser: 10001, runAsGroup: 10001, fsGroup: 10001 }
+      containers:
+        - name: engine
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          ports: [{ name: http, containerPort: 8080 }]
+          env:
+            - { name: DRY_RUN, value: {{ .Values.dryRun | quote }} }
+            - { name: MAX_ACTIONS_PER_HOUR, value: {{ .Values.maxActionsPerHour | quote }} }
+            - { name: PUBLIC_URL, value: {{ .Values.publicUrl | quote }} }
+            - { name: AUDIT_PATH, value: /data/audit.jsonl }
+            - name: SLACK_WEBHOOK_URL    # optional: without it, notifications only go to the log
+              valueFrom: { secretKeyRef: { name: slack-webhook, key: url, optional: true } }
+          volumeMounts: [{ name: audit, mountPath: /data }]
+          livenessProbe: { httpGet: { path: /healthz, port: http }, periodSeconds: 10 }
+          readinessProbe: { httpGet: { path: /healthz, port: http }, periodSeconds: 5 }
+          resources: {{- toYaml .Values.resources | nindent 12 }}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: [ALL] }
+      volumes:
+        - name: audit
+          persistentVolumeClaim: { claimName: runbook-engine-audit }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: runbook-engine }
+spec:
+  selector: { app: runbook-engine }
+  ports: [{ name: http, port: 8080, targetPort: http }]

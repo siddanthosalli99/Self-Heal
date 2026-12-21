@@ -1,0 +1,75 @@
+"""The engine's only contact with the outside world: Kubernetes, Prometheus, Valkey, Slack.
+
+RBAC (charts/runbook-engine) limits the ServiceAccount to get/patch Rollouts in namespace demo.
+"""
+import os
+from datetime import datetime, timezone
+
+import httpx
+import redis
+from kubernetes import client, config
+
+NS = "demo"
+PROM = os.getenv("PROMETHEUS_URL", "http://kube-prometheus-stack-prometheus.monitoring:9090")
+SLACK = os.getenv("SLACK_WEBHOOK_URL", "")
+ROLLOUT = ("argoproj.io", "v1alpha1", NS, "rollouts")
+
+config.load_incluster_config()
+api = client.CustomObjectsApi()
+valkey = redis.Redis(host=os.getenv("VALKEY_HOST", "valkey.demo"), socket_timeout=5)
+
+
+def _get(name):
+    return api.get_namespaced_custom_object(*ROLLOUT, name)
+
+
+def _patch(name, body):
+    api.patch_namespaced_custom_object(*ROLLOUT, name, body)   # dict body = merge patch
+
+
+def restart(service):
+    # Same as `kubectl argo rollouts restart`: the controller replaces pods one at a time.
+    _patch(service, {"spec": {"restartAt": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")}})
+
+
+def replicas(service):
+    return _get(service)["spec"]["replicas"]
+
+
+def scale(service, n):
+    _patch(service, {"spec": {"replicas": n}})
+
+
+def rollout_in_progress(service):
+    s = _get(service).get("status", {})
+    return bool(s.get("stableRS")) and s.get("currentPodHash") != s["stableRS"]
+
+
+def abort_rollout(service):
+    # Same as `kubectl argo rollouts abort`: status.abort, so Argo CD (which owns spec) doesn't undo it.
+    api.patch_namespaced_custom_object_status(*ROLLOUT, service, {"status": {"abort": True}})
+
+
+def requeue_stuck():
+    n = 0
+    while valkey.lmove("processing", "jobs", "RIGHT", "RIGHT"):   # oldest stuck job goes next in line
+        n += 1
+    return n
+
+
+def alert_firing(alert, service):
+    # Callers pass allowlisted names only (Engine.check), so this string is safe to build.
+    q = f'ALERTS{{alertstate="firing", alertname="{alert}", service="{service}"}}'
+    r = httpx.get(f"{PROM}/api/v1/query", params={"query": q}, timeout=10)
+    r.raise_for_status()
+    return len(r.json()["data"]["result"]) > 0
+
+
+def notify(text):
+    if not SLACK:
+        print(f'{{"event": "notify", "text": {text!r}}}', flush=True)
+        return
+    try:
+        httpx.post(SLACK, json={"text": text}, timeout=5).raise_for_status()
+    except httpx.HTTPError as exc:   # Slack down must never stop a fix
+        print(f'{{"event": "notify_failed", "error": {str(exc)!r}}}', flush=True)

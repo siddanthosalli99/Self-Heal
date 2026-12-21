@@ -1,0 +1,10 @@
+# CI (.github/workflows/engine.yml) overwrites `tag` with the commit SHA.
+image:
+  repository: ghcr.io/siddanthosalli99/runbook-engine
+  tag: dev
+dryRun: false               # true = log what would be done, touch nothing
+maxActionsPerHour: 6        # global rate limit across all runbooks
+publicUrl: http://localhost:8090   # approval links; reach it with `make approvals`
+resources:
+  requests: { cpu: 20m, memory: 64Mi }
+  limits: { cpu: 250m, memory: 192Mi }

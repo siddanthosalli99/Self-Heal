@@ -1,0 +1,244 @@
+"""Runbook engine core: alert -> runbook -> safety checks -> (approval) -> action -> verify -> undo/escalate.
+
+Nothing here talks to the cluster: it calls `ops` (ops.py in the cluster, a fake in the tests).
+Every decision, including "did nothing and why", goes to the append-only audit log.
+"""
+import json
+import secrets
+import threading
+import time
+import uuid
+from dataclasses import dataclass
+from pathlib import Path
+
+import yaml
+
+ACTIONS = {"restart", "restart_and_requeue", "scale_up", "abort_rollout"}
+RISKS = {"low", "medium", "high"}
+
+
+@dataclass
+class Runbook:
+    id: str
+    description: str
+    risk: str                 # low runs on its own; medium/high wait for a human
+    action: str               # one of ACTIONS, implemented in Engine.execute
+    targets: list             # blast radius: the only services it may touch
+    cooldown_minutes: int
+    verify_timeout_seconds: int = 300
+    max_replicas: int = 0     # scale_up only
+
+
+def load_runbooks(folder):
+    """Read runbooks/*.yaml and rules.yaml; refuse to start on anything malformed."""
+    books = {}
+    for f in sorted(Path(folder).glob("*.yaml")):
+        if f.name == "rules.yaml":
+            continue
+        rb = Runbook(**yaml.safe_load(f.read_text()))
+        if rb.risk not in RISKS or rb.action not in ACTIONS:
+            raise ValueError(f"{f.name}: bad risk {rb.risk!r} or action {rb.action!r}")
+        if rb.action == "scale_up" and rb.max_replicas < 1:
+            raise ValueError(f"{f.name}: scale_up needs max_replicas")
+        books[rb.id] = rb
+    rules = yaml.safe_load((Path(folder) / "rules.yaml").read_text())
+    for alert, rule in rules.items():
+        if rule["runbook"] not in books:
+            raise ValueError(f"rules.yaml: {alert} points at unknown runbook {rule['runbook']}")
+    return books, rules
+
+
+class Engine:
+    def __init__(self, runbooks, rules, ops, audit_path, dry_run=False, max_actions_per_hour=6,
+                 approval_ttl_seconds=900, public_url="http://localhost:8090",
+                 settle_seconds=30, poll_seconds=15, clear_seconds=60):
+        self.runbooks, self.rules, self.ops = runbooks, rules, ops
+        self.audit_path = Path(audit_path)
+        self.dry_run = dry_run
+        self.max_actions_per_hour = max_actions_per_hour
+        self.approval_ttl = approval_ttl_seconds
+        self.public_url = public_url
+        self.settle, self.poll, self.clear = settle_seconds, poll_seconds, clear_seconds
+        self.lock = threading.Lock()
+        self.busy = set()          # services with an action running right now
+        self.approvals = {}        # approval id -> pending request (in memory: a restart expires them all)
+        self.history = self._load_history()   # (ts, runbook id, service) of every action started
+
+    # ---- audit log ----
+    def audit(self, event, **fields):
+        line = json.dumps({"ts": round(time.time(), 3), "event": event, **fields})
+        with self.lock, self.audit_path.open("a") as f:   # "a" = append only, never rewrite
+            f.write(line + "\n")
+        print(line, flush=True)    # also on stdout, so Loki keeps a copy
+
+    def _load_history(self):
+        """Rebuild cooldown/rate-limit state from the audit log, so a restart doesn't reset them."""
+        if not self.audit_path.exists():
+            return []
+        cutoff = time.time() - 86400
+        events = (json.loads(line) for line in self.audit_path.read_text().splitlines() if line.strip())
+        return [(e["ts"], e["runbook"], e["service"]) for e in events
+                if e["event"] == "action_started" and e["ts"] > cutoff]
+
+    # ---- entry points ----
+    def handle_alert(self, alert):
+        """One alert from an Alertmanager webhook. The payload is only a hint: it is re-checked in Prometheus."""
+        labels = alert.get("labels", {})
+        name, status = labels.get("alertname", "?"), alert.get("status", "?")
+        incident = uuid.uuid4().hex[:8]
+        self.audit("alert_received", incident=incident, alert=name, service=labels.get("service"), status=status)
+        if status != "firing":
+            return "ignored"
+        rule = self.rules.get(name)
+        if not rule:
+            self.audit("no_runbook", incident=incident, alert=name)
+            self.ops.notify(f":mag: {name} ({labels.get('service')}): no runbook, needs a human.")
+            return "no_runbook"
+        return self.propose(incident, name, rule["runbook"], rule.get("service", labels.get("service")))
+
+    def propose(self, incident, alert, runbook_id, service):
+        """Run or queue a runbook. Phase 7's AI agent will call this too; it gets the same checks."""
+        rb = self.runbooks.get(runbook_id)
+        reason = "unknown runbook" if rb is None else self.check(rb, service, alert)
+        if reason:
+            self.audit("blocked", incident=incident, alert=alert, runbook=runbook_id, service=service, reason=reason)
+            self.ops.notify(f":no_entry: {alert}: {runbook_id} on {service} blocked ({reason}). Needs a human.")
+            return "blocked"
+        if rb.risk == "low":
+            self.run(incident, alert, rb, service)
+            return "done"
+        self.request_approval(incident, alert, rb, service)
+        return "pending"
+
+    # ---- safety checks ----
+    def check(self, rb, service, alert):
+        """Return why the runbook must NOT run, or None if it may."""
+        # Allowlist checks first: they also keep webhook text out of the PromQL query below.
+        if service not in rb.targets:
+            return f"{service!r} is outside this runbook's targets {rb.targets}"
+        if alert not in self.rules:
+            return f"unknown alert {alert!r}"
+        now = time.time()
+        with self.lock:
+            if service in self.busy:
+                return "another action on this service is still running"
+            last = [ts for ts, rid, svc in self.history if rid == rb.id and svc == service]
+            if last and now - max(last) < rb.cooldown_minutes * 60:
+                return f"cooldown: ran {int(now - max(last))}s ago (cooldown {rb.cooldown_minutes} min)"
+            if sum(1 for ts, _, _ in self.history if now - ts < 3600) >= self.max_actions_per_hour:
+                return f"rate limit: {self.max_actions_per_hour} actions in the last hour"
+        if not self.ops.alert_firing(alert, service):
+            return "alert is not firing in Prometheus (stale or fake webhook)"
+        if rb.action == "scale_up" and self.ops.replicas(service) >= rb.max_replicas:
+            return f"already at max_replicas {rb.max_replicas}"
+        if rb.action == "abort_rollout" and not self.ops.rollout_in_progress(service):
+            return "no canary in progress to abort"
+        return None
+
+    # ---- doing it ----
+    def run(self, incident, alert, rb, service):
+        with self.lock:
+            if service in self.busy:       # lost a race with another alert for the same service
+                return
+            self.busy.add(service)
+            self.history.append((time.time(), rb.id, service))
+        ids = dict(incident=incident, alert=alert, runbook=rb.id, service=service)
+        self.audit("action_started", dry_run=self.dry_run, **ids)
+        try:
+            if self.dry_run:
+                self.audit("dry_run", would=f"{rb.action} {service}", **ids)
+                self.ops.notify(f":test_tube: [dry run] would run {rb.id} on {service} for {alert}.")
+                return
+            undo = self.execute(rb, service, ids)
+            if self.verify(alert, service, rb.verify_timeout_seconds):
+                self.audit("verified", **ids)
+                self.ops.notify(f":white_check_mark: {alert} on {service}: ran {rb.id}, alert cleared.")
+                return
+            self.audit("verify_failed", **ids)
+            if undo:
+                undo()
+                self.audit("undone", **ids)
+            self.ops.notify(f":rotating_light: {alert} on {service}: {rb.id} did not fix it"
+                            f"{' (undone)' if undo else ''}. Needs a human.")
+        except Exception as exc:     # any failure: record it and hand over to a human
+            self.audit("action_failed", error=str(exc), **ids)
+            self.ops.notify(f":rotating_light: {rb.id} on {service} failed: {exc}. Needs a human.")
+        finally:
+            with self.lock:
+                self.busy.discard(service)
+
+    def execute(self, rb, service, ids):
+        """Do the action. Returns a function that undoes it, or None if it can't be undone."""
+        undo = None
+        if rb.action == "restart":
+            self.ops.restart(service)
+        elif rb.action == "restart_and_requeue":
+            # Requeue first: the hung worker keeps its job in memory, not in `processing`, so the
+            # new pod picks the job up from `jobs`. (Orders are idempotent if one is done twice.)
+            self.audit("requeued", jobs=self.ops.requeue_stuck(), **ids)
+            self.ops.restart(service)
+        elif rb.action == "scale_up":
+            before = self.ops.replicas(service)
+            self.ops.scale(service, min(before + 1, rb.max_replicas))
+            undo = lambda: self.ops.scale(service, before)  # noqa: E731
+        elif rb.action == "abort_rollout":
+            self.ops.abort_rollout(service)
+        self.audit("action_done", **ids)
+        return undo
+
+    def verify(self, alert, service, timeout):
+        """Fixed = the alert stays clear in Prometheus for `clear` seconds before the timeout."""
+        time.sleep(self.settle)        # give the new pods and the metric windows time to move
+        deadline, clear_since = time.time() + timeout, None
+        while time.time() < deadline:
+            if self.ops.alert_firing(alert, service):
+                clear_since = None
+            else:
+                clear_since = clear_since or time.time()
+                if time.time() - clear_since >= self.clear:
+                    return True
+            time.sleep(self.poll)
+        return False
+
+    # ---- approvals (medium/high risk) ----
+    def request_approval(self, incident, alert, rb, service):
+        aid, token = uuid.uuid4().hex[:12], secrets.token_urlsafe(24)
+        expires = time.time() + self.approval_ttl
+        with self.lock:
+            self.approvals[aid] = dict(token=token, expires=expires, incident=incident, alert=alert,
+                                       runbook=rb.id, risk=rb.risk, service=service, description=rb.description)
+        # the token is never written to the audit log
+        self.audit("approval_requested", incident=incident, alert=alert, runbook=rb.id, service=service,
+                   approval=aid, expires=round(expires))
+        self.ops.notify(f":warning: {alert} on {service}: {rb.risk}-risk runbook {rb.id} needs approval "
+                        f"(expires in {self.approval_ttl // 60} min): {self.public_url}/approvals/{aid}?token={token}")
+
+    def get_approval(self, aid, token):
+        a = self.approvals.get(aid)
+        if a and secrets.compare_digest(a["token"], token) and time.time() < a["expires"]:
+            return a
+        return None
+
+    def decide(self, aid, token, approve):
+        """Approve or reject. Single use: the request is removed whatever the outcome."""
+        with self.lock:
+            a = self.approvals.get(aid)
+            if not a or not secrets.compare_digest(a["token"], token):
+                return "invalid"
+            del self.approvals[aid]
+        ids = dict(incident=a["incident"], alert=a["alert"], runbook=a["runbook"], service=a["service"], approval=aid)
+        if time.time() >= a["expires"]:
+            self.audit("approval_expired", **ids)
+            return "expired"
+        if not approve:
+            self.audit("rejected", **ids)
+            self.ops.notify(f":x: {a['runbook']} on {a['service']} rejected.")
+            return "rejected"
+        self.audit("approved", **ids)
+        rb = self.runbooks[a["runbook"]]
+        reason = self.check(rb, a["service"], a["alert"])   # the world may have changed while we waited
+        if reason:
+            self.audit("blocked", reason=reason, **ids)
+            return f"blocked: {reason}"
+        threading.Thread(target=self.run, args=(a["incident"], a["alert"], rb, a["service"]), daemon=True).start()
+        return "approved"
