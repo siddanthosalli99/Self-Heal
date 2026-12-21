@@ -70,10 +70,24 @@ def test_low_risk_runs_and_verifies(tmp_path):
     assert "verified" in events(tmp_path)
 
 
+class PostgresAlertOps(FakeOps):
+    """Like Prometheus: the DB alert carries service=postgres, never service=api."""
+    def alert_firing(self, alert, service):
+        return self.firing and service == "postgres"
+
+
 def test_rule_can_override_target(tmp_path):
-    eng, ops = make(tmp_path)
-    eng.handle_alert(alert("DemoDBConnectionsExhausted", "postgres"))
+    # Regression: the engine used to look for the alert under the *target* (api) and blocked itself.
+    eng, ops = make(tmp_path, PostgresAlertOps())
+    assert eng.handle_alert(alert("DemoDBConnectionsExhausted", "postgres")) == "done"
     assert ops.calls == [("restart", "api")]
+    assert "verified" in events(tmp_path)
+
+
+def test_bad_alert_label_is_blocked(tmp_path):
+    eng, ops = make(tmp_path)
+    assert eng.handle_alert(alert("DemoDBConnectionsExhausted", 'x"} or vector(1) #')) == "blocked"
+    assert ops.calls == []
 
 
 def test_worker_requeues_before_restart(tmp_path):

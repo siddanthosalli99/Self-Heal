@@ -4,6 +4,7 @@ Nothing here talks to the cluster: it calls `ops` (ops.py in the cluster, a fake
 Every decision, including "did nothing and why", goes to the append-only audit log.
 """
 import json
+import re
 import secrets
 import threading
 import time
@@ -94,30 +95,35 @@ class Engine:
             self.audit("no_runbook", incident=incident, alert=name)
             self.ops.notify(f":mag: {name} ({labels.get('service')}): no runbook, needs a human.")
             return "no_runbook"
-        return self.propose(incident, name, rule["runbook"], rule.get("service", labels.get("service")))
+        return self.propose(incident, name, rule["runbook"], rule.get("service", labels.get("service")),
+                            alert_service=labels.get("service"))
 
-    def propose(self, incident, alert, runbook_id, service):
-        """Run or queue a runbook. Phase 7's AI agent will call this too; it gets the same checks."""
+    def propose(self, incident, alert, runbook_id, service, alert_service=None):
+        """Run or queue a runbook on `service`. `alert_service` is the alert's own service label, which can
+        differ (DB alert -> fix api). Phase 7's AI agent will call this too; it gets the same checks."""
+        alert_service = alert_service or service
         rb = self.runbooks.get(runbook_id)
-        reason = "unknown runbook" if rb is None else self.check(rb, service, alert)
+        reason = "unknown runbook" if rb is None else self.check(rb, service, alert, alert_service)
         if reason:
             self.audit("blocked", incident=incident, alert=alert, runbook=runbook_id, service=service, reason=reason)
             self.ops.notify(f":no_entry: {alert}: {runbook_id} on {service} blocked ({reason}). Needs a human.")
             return "blocked"
         if rb.risk == "low":
-            self.run(incident, alert, rb, service)
+            self.run(incident, alert, rb, service, alert_service)
             return "done"
-        self.request_approval(incident, alert, rb, service)
+        self.request_approval(incident, alert, rb, service, alert_service)
         return "pending"
 
     # ---- safety checks ----
-    def check(self, rb, service, alert):
+    def check(self, rb, service, alert, alert_service):
         """Return why the runbook must NOT run, or None if it may."""
         # Allowlist checks first: they also keep webhook text out of the PromQL query below.
         if service not in rb.targets:
             return f"{service!r} is outside this runbook's targets {rb.targets}"
         if alert not in self.rules:
             return f"unknown alert {alert!r}"
+        if not re.fullmatch(r"[a-z0-9-]+", alert_service or ""):
+            return f"bad service label {alert_service!r}"
         now = time.time()
         with self.lock:
             if service in self.busy:
@@ -127,7 +133,7 @@ class Engine:
                 return f"cooldown: ran {int(now - max(last))}s ago (cooldown {rb.cooldown_minutes} min)"
             if sum(1 for ts, _, _ in self.history if now - ts < 3600) >= self.max_actions_per_hour:
                 return f"rate limit: {self.max_actions_per_hour} actions in the last hour"
-        if not self.ops.alert_firing(alert, service):
+        if not self.ops.alert_firing(alert, alert_service):
             return "alert is not firing in Prometheus (stale or fake webhook)"
         if rb.action == "scale_up" and self.ops.replicas(service) >= rb.max_replicas:
             return f"already at max_replicas {rb.max_replicas}"
@@ -136,7 +142,7 @@ class Engine:
         return None
 
     # ---- doing it ----
-    def run(self, incident, alert, rb, service):
+    def run(self, incident, alert, rb, service, alert_service=None):
         with self.lock:
             if service in self.busy:       # lost a race with another alert for the same service
                 return
@@ -150,7 +156,7 @@ class Engine:
                 self.ops.notify(f":test_tube: [dry run] would run {rb.id} on {service} for {alert}.")
                 return
             undo = self.execute(rb, service, ids)
-            if self.verify(alert, service, rb.verify_timeout_seconds):
+            if self.verify(alert, alert_service or service, rb.verify_timeout_seconds):
                 self.audit("verified", **ids)
                 self.ops.notify(f":white_check_mark: {alert} on {service}: ran {rb.id}, alert cleared.")
                 return
@@ -201,12 +207,13 @@ class Engine:
         return False
 
     # ---- approvals (medium/high risk) ----
-    def request_approval(self, incident, alert, rb, service):
+    def request_approval(self, incident, alert, rb, service, alert_service):
         aid, token = uuid.uuid4().hex[:12], secrets.token_urlsafe(24)
         expires = time.time() + self.approval_ttl
         with self.lock:
             self.approvals[aid] = dict(token=token, expires=expires, incident=incident, alert=alert,
-                                       runbook=rb.id, risk=rb.risk, service=service, description=rb.description)
+                                       runbook=rb.id, risk=rb.risk, service=service, alert_service=alert_service,
+                                       description=rb.description)
         # the token is never written to the audit log
         self.audit("approval_requested", incident=incident, alert=alert, runbook=rb.id, service=service,
                    approval=aid, expires=round(expires))
@@ -236,9 +243,10 @@ class Engine:
             return "rejected"
         self.audit("approved", **ids)
         rb = self.runbooks[a["runbook"]]
-        reason = self.check(rb, a["service"], a["alert"])   # the world may have changed while we waited
+        reason = self.check(rb, a["service"], a["alert"], a["alert_service"])   # the world may have changed while we waited
         if reason:
             self.audit("blocked", reason=reason, **ids)
             return f"blocked: {reason}"
-        threading.Thread(target=self.run, args=(a["incident"], a["alert"], rb, a["service"]), daemon=True).start()
+        args = (a["incident"], a["alert"], rb, a["service"], a["alert_service"])
+        threading.Thread(target=self.run, args=args, daemon=True).start()
         return "approved"
