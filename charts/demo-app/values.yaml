@@ -18,7 +18,7 @@ services:
     resources: *appResources
   worker:
     replicas: 1
-    crashOnStart: false
+    crashOnStart: true
     resources: *appResources
 
 postgres:
