@@ -99,3 +99,25 @@
 - No Alertmanager receivers yet (Phase 6 adds the runbook-engine webhook and Slack).
 - Prometheus has no persistent volume, so metrics reset when its pod restarts.
 - The full stack takes the kind node from ~2 GB to ~4 GB RAM.
+
+## Phase 5: Canary deployments with auto-rollback
+
+**What it does:** frontend, api and worker are Argo Rollouts instead of Deployments. A new version first gets 50% of the pods for 120 s while an AnalysisTemplate asks Prometheus every 30 s for the canary's error rate (< 5%) and p95 latency (< 1 s). Two failed checks abort the rollout and all traffic goes back to the stable version. A deliberately broken release was rolled back ~90 s after the canary started (`docs/results.md`).
+
+**Talking points**
+- **Canary without a service mesh.** No Istio/NGINX here, so the traffic split comes from pod counts behind one Service (1 canary + 1 stable = ~50%). It's coarse but needs nothing extra. A mesh or ingress would allow 5% steps.
+- **Services balance per connection, not per request.** My first broken release passed the analysis: the load generator (and frontend → api) reused one keep-alive connection, so the canary pod got zero traffic. Fix: `Connection: close`, like many independent users. The lesson: a canary check can't judge what it can't see, so check that the canary gets traffic.
+- **Measure only the canary.** A service-wide error rate then blamed a *healthy* canary for the broken stable version's errors and rolled the fix back. Now the queries filter by the canary's pod-template hash (`podTemplateHashValue: Latest`, matched against pod names).
+- **Rollback in the cluster vs in Git.** Argo Rollouts puts traffic back on the old version, but Git still holds the bad version and Argo CD shows Degraded. The fix is a revert commit; Git stays the source of truth.
+- **Failure limit = noise filter.** One bad sample isn't enough; two in a row (60 s) is. Faster detection means more false aborts.
+
+**Likely questions**
+- Q: Why background analysis and not an analysis step after the pause?
+  A: Background analysis starts at 50% and can abort at any point during the pause, so a bad version is caught in ~60 s instead of after the full 120 s.
+- Q: What if the canary gets no traffic?
+  A: The queries use `or vector(0)`, so no data counts as healthy (needed for the worker, which serves almost no HTTP). That's the weak spot: the first ~60 s of a new pod read 0 before `rate()` has samples. The 120 s pause gives enough real measurements.
+
+**Limitations**
+- Switching Deployments to Rollouts the first time caused ~1–2 min of downtime: Argo CD pruned the Deployments before the Rollout CRD existed. That only happens once.
+- After an abort, the same spec isn't retried on its own: `kubectl argo rollouts retry` (or a new commit) is needed.
+- The worker's canary check is weak (almost no HTTP traffic); a job-success metric per pod would be better.

@@ -75,3 +75,11 @@ Argo CD's version appears twice (Makefile `ARGOCD_CHART` for bootstrap, `platfor
 | `quay.io/prometheuscommunity/postgres-exporter` | `v0.21.1@sha256:a8879475…` | Postgres metrics sidecar (full digest in `charts/demo-app/values.yaml`) |
 
 Chart versions live in `platform/argocd/apps/{monitoring,loki,alloy,sloth}.yaml`. The Loki chart's default is the multi-pod scalable mode with memcached; `platform/logging/loki-values.yaml` switches it to one pod.
+
+## Canary deploys (Phase 5)
+
+| Chart | Chart version | App version | Repo |
+|---|---|---|---|
+| argo-rollouts | 2.44.2 | Argo Rollouts v1.11.0 (controller only, dashboard off) | https://argoproj.github.io/argo-helm |
+
+Chart version lives in `platform/argocd/apps/argo-rollouts.yaml`.

@@ -120,3 +120,28 @@
 - Grafana dashboard not reviewed by eye yet: `kubectl -n monitoring port-forward svc/kube-prometheus-stack-grafana 3000:80`, user `admin`, password: `kubectl -n monitoring get secret grafana-admin -o jsonpath='{.data.admin-password}' | base64 -d`.
 - Prometheus has no persistent volume: metrics reset if its pod restarts (fine locally).
 - Phase 5: Argo Rollouts canary with a Prometheus AnalysisTemplate.
+
+## Session 6 — 2026-12-21 (Phase 5: canary deploys)
+
+### Done
+- `argo-rollouts` Argo CD app (chart 2.44.2, controller only). frontend/api/worker are now canary Rollouts (`charts/demo-app/templates/apps.yaml`): 50% for `canary.pauseSeconds` (120), background analysis from step 1.
+- `canary-analysis.yaml`: AnalysisTemplate `canary-health`, error rate < 5% and p95 < 1 s, every 30 s, abort after 2 failures, **canary pods only** (pod-template hash arg).
+- New fault `faultsOnStart` (env `FAULTS_ON_START`) to ship a "bad release" via Git; unit test added.
+- **Verified:** a good release passed the canary and reached 100% in ~2 min 10 s; a broken frontend (`faultsOnStart: errors`) was aborted ~90 s after the canary started, with no human involved (`docs/results.md`). Phase 5 "Done when" met.
+
+### Decisions
+- No service mesh: traffic split = pod ratio behind one Service (coarse, zero extra components).
+- All three services are Rollouts (they share one image tag, so a bad build hits all of them).
+- Bad releases in Git get a revert commit after the abort; Git stays the source of truth.
+
+### Problems hit
+- First sync deleted the old Deployments before the Rollout CRD existed → ~1–2 min demo-app downtime (one-time).
+- Argo CD sync got stuck retrying an old revision again → `operationState.phase=Terminating`, then it synced the latest.
+- **Broken release passed analysis:** loadgen and frontend → api reused one keep-alive connection, and Services balance per connection, so the canary pod got no traffic. Fix: `Connection: close` in both clients.
+- **Healthy canary rolled back:** a service-wide error rate included the broken stable pod's errors. Fix: queries filter `pod=~"<svc>-<hash>-.*"`. The aborted rollout had to be retried (`status.abort=false`, same as `kubectl argo rollouts retry`).
+- Flaky network on the argo-rollouts chart download again; a hard refresh fixed it.
+
+### Open / next
+- Optional: install the `kubectl argo rollouts` plugin for a nicer view (`kubectl -n demo get rollouts,analysisruns` works without it).
+- Worker canary check is weak (almost no HTTP); revisit if needed.
+- Phase 6: runbook engine (Alertmanager webhook, YAML runbooks, safety checks, Slack approvals). A failed canary could later trigger a "revert commit" runbook.
