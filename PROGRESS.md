@@ -87,6 +87,8 @@
 - Helm `lookup` doesn't work under Argo CD, which would have regenerated the DB password. The fix was to seal the live password before handing demo-app to Argo CD (pushed in two commits for that reason).
 
 ### Open / next
-- Not yet tested: full `make reset && make gitops` from scratch (proves the key restore and CRD retry on a fresh cluster).
+- ~~Not yet tested: fresh-cluster rebuild~~ → **verified**: `make reset && make gitops` on an empty cluster restored the same sealing key (`sealed-secrets-keyljnn6`), all 4 apps were Synced/Healthy ~2.7 min after `root` was applied, the SealedSecret decrypted, and 3 orders went to `done`. The kind node uses ~1.9 GB RAM.
+- Full loop seen end to end: commit `2cf20b9` touched `app/` → CI built and scanned it → bot commit `817a140` bumped the tag → Argo CD deployed `demo-*:2cf20b9` on its own.
+- `make gitops` can fail on a flaky network (connection reset fetching the chart from GitHub). It is safe to re-run.
 - Local code changes now reach the cluster only via push → CI → tag bump → Argo CD (~3 min).
 - Phase 4: kube-prometheus-stack + Loki/Alloy as Argo CD apps; add a traffic generator.
