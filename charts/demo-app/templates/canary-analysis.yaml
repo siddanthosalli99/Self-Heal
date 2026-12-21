@@ -1,13 +1,13 @@
 # Checks run against Prometheus every 30 s during a canary. 2 failed checks -> rollout aborts,
 # all traffic goes back to the stable version. `or vector(0)` = no traffic counts as healthy.
-# shortcut: measures the whole service (stable + canary pods), so a broken canary at 50% shows
-# about half its real error rate; per-pod-hash queries if the threshold ever gets too tight.
+# Only the canary's own pods are measured (pod names are <service>-<pod-template-hash>-<id>):
+# a service-wide query once blamed a healthy canary for the broken stable version's errors.
 apiVersion: argoproj.io/v1alpha1
 kind: AnalysisTemplate
 metadata:
   name: canary-health
 spec:
-  args: [{ name: service }]
+  args: [{ name: service }, { name: hash }]
   metrics:
     - name: error-rate
       interval: 30s
@@ -17,8 +17,8 @@ spec:
         prometheus:
           address: http://kube-prometheus-stack-prometheus.monitoring.svc:9090
           query: |
-            (sum(rate(http_requests_total{namespace="demo",service="{{`{{args.service}}`}}",status=~"5..",path!~"/healthz|/readyz|/metrics|/faults.*"}[1m]))
-              / sum(rate(http_requests_total{namespace="demo",service="{{`{{args.service}}`}}",path!~"/healthz|/readyz|/metrics|/faults.*"}[1m])))
+            (sum(rate(http_requests_total{namespace="demo",service="{{`{{args.service}}`}}",pod=~"{{`{{args.service}}-{{args.hash}}`}}-.*",status=~"5..",path!~"/healthz|/readyz|/metrics|/faults.*"}[1m]))
+              / sum(rate(http_requests_total{namespace="demo",service="{{`{{args.service}}`}}",pod=~"{{`{{args.service}}-{{args.hash}}`}}-.*",path!~"/healthz|/readyz|/metrics|/faults.*"}[1m])))
             or vector(0)
     - name: p95-latency
       interval: 30s
@@ -28,5 +28,5 @@ spec:
         prometheus:
           address: http://kube-prometheus-stack-prometheus.monitoring.svc:9090
           query: |
-            histogram_quantile(0.95, sum by (le) (rate(http_request_duration_seconds_bucket{namespace="demo",service="{{`{{args.service}}`}}",path!~"/healthz|/readyz|/metrics|/faults.*"}[1m])))
+            histogram_quantile(0.95, sum by (le) (rate(http_request_duration_seconds_bucket{namespace="demo",service="{{`{{args.service}}`}}",pod=~"{{`{{args.service}}-{{args.hash}}`}}-.*",path!~"/healthz|/readyz|/metrics|/faults.*"}[1m])))
             or vector(0)

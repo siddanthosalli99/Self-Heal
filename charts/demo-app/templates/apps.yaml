@@ -20,7 +20,9 @@ spec:
       analysis:
         templates: [{ templateName: canary-health }]
         startingStep: 1
-        args: [{ name: service, value: {{ $name }} }]
+        args:
+          - { name: service, value: {{ $name }} }
+          - { name: hash, valueFrom: { podTemplateHashValue: Latest } }   # the canary's pods
       steps:
         - setWeight: 50
         - pause: { duration: {{ $.Values.canary.pauseSeconds }}s }
