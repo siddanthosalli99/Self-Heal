@@ -1,0 +1,20 @@
+# Lean Argo CD for a 16 GB laptop. Used by `make gitops` (bootstrap) and by
+# apps/argocd.yaml (Argo CD then manages its own upgrades from Git).
+dex: { enabled: false }            # no SSO; log in as admin
+notifications: { enabled: false }  # Slack alerts come from Alertmanager in Phase 6
+applicationSet: { replicas: 0 }    # app-of-apps doesn't need ApplicationSets
+
+configs:
+  params:
+    server.insecure: true          # plain HTTP behind `kubectl port-forward`; no TLS needed locally
+  cm:
+    timeout.reconciliation: 60s    # poll Git every minute (no webhook: nothing is exposed publicly)
+
+controller:
+  resources: { requests: { cpu: 100m, memory: 256Mi }, limits: { memory: 768Mi } }
+repoServer:
+  resources: { requests: { cpu: 50m, memory: 128Mi }, limits: { memory: 512Mi } }
+server:
+  resources: { requests: { cpu: 25m, memory: 64Mi }, limits: { memory: 256Mi } }
+redis:
+  resources: { requests: { cpu: 25m, memory: 32Mi }, limits: { memory: 128Mi } }

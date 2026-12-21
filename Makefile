@@ -2,7 +2,7 @@ CLUSTER    := self-heal
 # Pinned: default node image for kind v0.33.0 (see docs/versions.md)
 NODE_IMAGE := kindest/node:v1.37.0@sha256:a1ed56cfb0e7b93589bdf97c8cd566405a265939e3620fc4f5de89adff580ae5
 
-.PHONY: up down reset status build load deploy app test lint
+.PHONY: up down reset status build load deploy app test lint gitops argocd-ui seal-backup
 
 up: ## Create the local kind cluster (no-op if it exists)
 	@kind get clusters | grep -qx $(CLUSTER) || \
@@ -38,3 +38,25 @@ test: ## Unit tests (needs: python3 -m venv .venv && .venv/bin/pip install -r ap
 
 lint: ## Same lint CI runs
 	.venv/bin/ruff check app/
+
+# ---- Phase 3: GitOps ----
+ARGOCD_CHART := 10.20.12   # keep in step with platform/argocd/apps/argocd.yaml
+SEALING_KEY  := $(HOME)/.config/self-heal/sealing-key.json   # outside the repo: never commit it
+KCTX         := --context kind-$(CLUSTER)
+
+gitops: ## Bootstrap Argo CD once; after this, Git is the only way to change the cluster
+	@if [ -f $(SEALING_KEY) ]; then kubectl $(KCTX) apply -f $(SEALING_KEY); \
+	  else echo "No sealing key backup: a new key will be made and sealed secrets in Git must be re-sealed"; fi
+	helm upgrade --install argocd argo-cd --repo https://argoproj.github.io/argo-helm --version $(ARGOCD_CHART) \
+	  --kube-context kind-$(CLUSTER) -n argocd --create-namespace -f platform/argocd/values.yaml --wait --timeout 5m
+	kubectl $(KCTX) apply -f platform/argocd/root.yaml
+	@echo "Admin password: $$(kubectl $(KCTX) -n argocd get secret argocd-initial-admin-secret -o jsonpath='{.data.password}' | base64 -d)"
+
+argocd-ui: ## Argo CD UI on http://localhost:8080 (user: admin)
+	kubectl $(KCTX) -n argocd port-forward svc/argocd-server 8080:80
+
+seal-backup: ## Save the Sealed Secrets private key so `make reset` can still decrypt Git secrets
+	@mkdir -p $(dir $(SEALING_KEY))
+	kubectl $(KCTX) -n kube-system get secret -l sealedsecrets.bitnami.com/sealed-secrets-key -o json \
+	  | jq 'del(.items[].metadata.resourceVersion, .items[].metadata.uid, .items[].metadata.creationTimestamp)' > $(SEALING_KEY)
+	chmod 600 $(SEALING_KEY)

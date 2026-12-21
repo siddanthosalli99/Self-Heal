@@ -1,0 +1,16 @@
+# The one Application applied by hand (`make gitops`). It points at platform/argocd/apps/,
+# and every file there is another Application: the app-of-apps pattern.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: root
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/siddanthosalli99/Self-Heal.git
+    targetRevision: main
+    path: platform/argocd/apps
+  destination: { server: https://kubernetes.default.svc, namespace: argocd }
+  syncPolicy:
+    automated: { prune: true, selfHeal: true }
