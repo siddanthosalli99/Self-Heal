@@ -1,15 +1,29 @@
-{{- /* frontend, api and worker share one shape: Deployment + Service on port 8000 */ -}}
+{{- /* frontend, api and worker share one shape: canary Rollout + Service on port 8000.
+   No service mesh: the canary share of traffic comes from pod counts behind the one Service. */ -}}
 {{- range $name, $svc := .Values.services }}
 ---
-apiVersion: apps/v1
-kind: Deployment
+apiVersion: argoproj.io/v1alpha1
+kind: Rollout
 metadata:
   name: {{ $name }}
   labels: { app: {{ $name }}, part-of: demo-app }
 spec:
   replicas: {{ $svc.replicas }}
+  revisionHistoryLimit: 3
   selector:
     matchLabels: { app: {{ $name }} }
+  strategy:
+    canary:
+      maxSurge: 1
+      maxUnavailable: 0
+      # Analysis runs in the background from step 1; a failed check aborts -> traffic back to stable.
+      analysis:
+        templates: [{ templateName: canary-health }]
+        startingStep: 1
+        args: [{ name: service, value: {{ $name }} }]
+      steps:
+        - setWeight: 50
+        - pause: { duration: {{ $.Values.canary.pauseSeconds }}s }
   template:
     metadata:
       labels: { app: {{ $name }}, part-of: demo-app }
@@ -22,6 +36,7 @@ spec:
           ports: [{ name: http, containerPort: 8000 }]
           env:
             - { name: CRASH_ON_START, value: {{ $svc.crashOnStart | quote }} }
+            - { name: FAULTS_ON_START, value: {{ $svc.faultsOnStart | default "" | quote }} }
             - { name: API_URL, value: "http://api:8000" }
             - { name: DB_HOST, value: postgres }
             - { name: DB_NAME, value: demo }

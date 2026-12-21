@@ -61,6 +61,10 @@ def create_app(extra_faults=(), on_fault_change=None):
 
     app = FastAPI(title=SERVICE)
     app.state.faults = {name: False for name in COMMON_FAULTS + list(extra_faults)}
+    # A "bad release" baked into config (e.g. FAULTS_ON_START=errors), used to test canary rollback.
+    # Flags only: fine for errors/latency; memory_leak needs the /faults toggle to start its thread.
+    for name in filter(None, os.getenv("FAULTS_ON_START", "").split(",")):
+        app.state.faults[name.strip()] = True
 
     @app.middleware("http")
     async def observe(request: Request, call_next):

@@ -1,0 +1,24 @@
+# Argo Rollouts controller: runs canary releases for the demo app (charts/demo-app/templates/apps.yaml)
+# and rolls back on its own when the Prometheus analysis fails.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: argo-rollouts
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://argoproj.github.io/argo-helm
+    chart: argo-rollouts
+    targetRevision: 2.44.2
+    helm:
+      valuesObject:
+        controller:
+          replicas: 1
+          resources: { requests: { cpu: 10m, memory: 64Mi }, limits: { memory: 256Mi } }
+        dashboard: { enabled: false }   # `kubectl argo rollouts` plugin / Argo CD UI are enough
+  destination: { server: https://kubernetes.default.svc, namespace: argo-rollouts }
+  syncPolicy:
+    automated: { prune: true, selfHeal: true }
+    syncOptions: [CreateNamespace=true, ServerSideApply=true]
+    retry: { limit: 10, backoff: { duration: 10s, factor: 2, maxDuration: 3m } }

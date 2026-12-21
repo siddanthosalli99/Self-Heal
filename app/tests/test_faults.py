@@ -37,3 +37,9 @@ def test_crash_on_start(monkeypatch):
     import app_common
     with pytest.raises(SystemExit):
         app_common.create_app()
+
+
+def test_faults_on_start(monkeypatch):
+    monkeypatch.setenv("FAULTS_ON_START", "errors")
+    import app_common
+    assert app_common.create_app().state.faults["errors"] is True

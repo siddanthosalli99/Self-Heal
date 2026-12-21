@@ -9,6 +9,7 @@ services:
   frontend:
     replicas: 1
     crashOnStart: false   # fault: crash loop (config-driven, so only a rollback fixes it)
+    faultsOnStart: ""     # fault: "bad release", e.g. "errors" or "latency" (tests canary rollback)
     resources: &appResources
       requests: { cpu: 25m, memory: 64Mi }
       limits: { cpu: 250m, memory: 256Mi }   # memory_leak fault hits this -> OOMKilled
@@ -35,6 +36,11 @@ valkey:
   resources:
     requests: { cpu: 25m, memory: 32Mi }
     limits: { cpu: 250m, memory: 128Mi }
+
+# Canary (Argo Rollouts): 50% of pods on the new version for pauseSeconds while
+# templates/canary-analysis.yaml checks errors and latency, then 100%.
+canary:
+  pauseSeconds: 120
 
 # Steady fake traffic so dashboards, alerts and SLOs have something to measure.
 loadgen:
