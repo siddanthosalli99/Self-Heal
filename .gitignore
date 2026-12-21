@@ -1,0 +1,37 @@
+# Secrets: the repo is PUBLIC (CLAUDE.md §7)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets/
+*-secret.yaml
+!*sealed*.yaml
+
+# Kubeconfigs
+kubeconfig*
+*.kubeconfig
+.kube/
+
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+!*.tfvars.example
+crash.log
+.terraform.lock.hcl.bak
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+
+# Editor / OS
+.vscode/
+.idea/
+.DS_Store
+
+# Claude Code local settings
+.claude/settings.local.json
