@@ -33,10 +33,10 @@ spec:
             summary: "{{ $labels.service }}: p95 latency {{ $value | humanizeDuration }}"
 
         - alert: DemoContainerOOMKilled     # fault: memory_leak
-          # Restarted recently AND (reason OOMKilled, OR SIGKILL exit 137 with memory high just before).
-          # On kind the reason sometimes says "Error" for a real OOM kill, so the label alone misses it.
-          # 0.6, not 0.9: with 15 s scrapes the last sample before death can be ~30% below the limit;
-          # healthy pods sit near 0.3.
+          # Restarted recently AND (reason OOMKilled OR exit code 137 = SIGKILL). On kind the reason
+          # sometimes says "Error" for a real OOM kill. Exit 137 is the OOM killer here: kubelet sends
+          # SIGTERM first for liveness kills and shutdowns, and uvicorn exits cleanly on SIGTERM.
+          # (A "memory was near the limit" check was tried: 15 s scrapes made it miss real kills.)
           expr: |
             label_replace(
               (increase(kube_pod_container_status_restarts_total{namespace="demo"}[5m]) > 0)
@@ -44,14 +44,7 @@ spec:
               (
                 kube_pod_container_status_last_terminated_reason{namespace="demo", reason="OOMKilled"} == 1
                   or on (namespace, pod, container)
-                (
-                  kube_pod_container_status_last_terminated_exitcode{namespace="demo"} == 137
-                    and on (namespace, pod, container)
-                  max by (namespace, pod, container) (max_over_time(container_memory_working_set_bytes{namespace="demo", container!=""}[5m]))
-                    / on (namespace, pod, container)
-                  max by (namespace, pod, container) (kube_pod_container_resource_limits{namespace="demo", resource="memory"})
-                    > 0.6
-                )
+                kube_pod_container_status_last_terminated_exitcode{namespace="demo"} == 137
               ),
               "service", "$1", "container", "(.*)")
           labels: { severity: warning }
