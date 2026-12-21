@@ -168,6 +168,12 @@
 - A test hung: the failed-verify test used the real 300 s timeout → the test now uses a copy of the runbook with timeout 0.
 - After the engine patched api/worker, Argo CD showed them OutOfSync: the API server's default `protocol: TCP` on the container port showed up as a diff. Fix: write `protocol: TCP` in the chart.
 - The first approval link expired before it was clicked; Alertmanager's 15-min re-send produced a new one, which worked.
+- **db_exhaustion test found 3 bugs** (all fixed, regression tests added):
+  1. The rule "alert on postgres → fix api" checked Prometheus for the alert under `service=api`, so it always blocked itself. Now check/verify use the alert's own label and the action uses the target.
+  2. Argo Rollouts' restart (`spec.restartAt`) refuses when 0 pods are available (`canRestart:0`), so an unready pod was never replaced. Now the engine deletes the pods when none are available (RBAC `deletecollection` on pods in `demo`).
+  3. Two alerts in the same second both passed the rate limit (7 actions vs limit 6). `run()` now re-counts under the lock.
+  The failed attempt did show the safety net working: verify timed out after 5 min and both fixes escalated "Needs a human".
+- Restart downtime measured: ~7 s per restart with 1 replica (`docs/results.md`).
 
 ### Open / next
 - **Slack webhook not set up yet**: notifications only go to the engine log (including approval links with their token). To add it, the user seals it themselves:
