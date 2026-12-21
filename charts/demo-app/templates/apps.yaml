@@ -35,7 +35,7 @@ spec:
         - name: {{ $name }}
           image: "{{ $.Values.image.registry }}demo-{{ $name }}:{{ $.Values.image.tag }}"
           imagePullPolicy: {{ $.Values.image.pullPolicy }}
-          ports: [{ name: http, containerPort: 8000 }]
+          ports: [{ name: http, containerPort: 8000, protocol: TCP }]   # explicit: the API default showed up as drift once the engine patched a Rollout
           env:
             - { name: CRASH_ON_START, value: {{ $svc.crashOnStart | quote }} }
             - { name: FAULTS_ON_START, value: {{ $svc.faultsOnStart | default "" | quote }} }
