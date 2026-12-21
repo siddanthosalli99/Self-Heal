@@ -33,11 +33,26 @@ spec:
             summary: "{{ $labels.service }}: p95 latency {{ $value | humanizeDuration }}"
 
         - alert: DemoContainerOOMKilled     # fault: memory_leak
+          # Restarted recently AND (reason OOMKilled, OR SIGKILL exit 137 with memory high just before).
+          # On kind the reason sometimes says "Error" for a real OOM kill, so the label alone misses it.
+          # 0.6, not 0.9: with 15 s scrapes the last sample before death can be ~30% below the limit;
+          # healthy pods sit near 0.3.
           expr: |
             label_replace(
-              (kube_pod_container_status_last_terminated_reason{namespace="demo", reason="OOMKilled"} == 1)
+              (increase(kube_pod_container_status_restarts_total{namespace="demo"}[5m]) > 0)
                 and on (namespace, pod, container)
-              (increase(kube_pod_container_status_restarts_total{namespace="demo"}[5m]) > 0),
+              (
+                kube_pod_container_status_last_terminated_reason{namespace="demo", reason="OOMKilled"} == 1
+                  or on (namespace, pod, container)
+                (
+                  kube_pod_container_status_last_terminated_exitcode{namespace="demo"} == 137
+                    and on (namespace, pod, container)
+                  max by (namespace, pod, container) (max_over_time(container_memory_working_set_bytes{namespace="demo", container!=""}[5m]))
+                    / on (namespace, pod, container)
+                  max by (namespace, pod, container) (kube_pod_container_resource_limits{namespace="demo", resource="memory"})
+                    > 0.6
+                )
+              ),
               "service", "$1", "container", "(.*)")
           labels: { severity: warning }
           annotations:
