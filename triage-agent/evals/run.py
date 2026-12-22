@@ -41,9 +41,11 @@ def main():
     ap.add_argument("--providers", default="groq,rules")
     ap.add_argument("--runs", type=int, default=3)
     ap.add_argument("--pause", type=float, default=20.0, help="seconds between model calls (free-tier per-minute limits)")
+    ap.add_argument("--evidence", default="evidence", help="folder with the recorded evidence")
     args = ap.parse_args()
+    recorded = HERE / args.evidence
     catalog, rules = load_catalog()
-    scenarios = [s for s in yaml.safe_load((HERE / "scenarios.yaml").read_text()) if (HERE / "evidence" / f"{s['id']}.txt").exists()]
+    scenarios = [s for s in yaml.safe_load((HERE / "scenarios.yaml").read_text()) if (recorded / f"{s['id']}.txt").exists()]
     out = HERE / "results" / f"{time.strftime('%F')}.jsonl"
     out.parent.mkdir(exist_ok=True)
     totals = defaultdict(lambda: defaultdict(float))
@@ -51,7 +53,7 @@ def main():
         for name in args.providers.split(","):
             chain = [] if name == "rules" else [LLM(name, max_calls_per_day=500, timeout=120, cache_dir=HERE / ".cache")]
             for s in scenarios:
-                evidence = (HERE / "evidence" / f"{s['id']}.txt").read_text()
+                evidence = (recorded / f"{s['id']}.txt").read_text()
                 r_alert = rules.get(s["alert"])
                 rule = {"runbook": r_alert["runbook"], "service": r_alert.get("service", s["service"])} if r_alert else None
                 for run in range(1 if name == "rules" else args.runs):

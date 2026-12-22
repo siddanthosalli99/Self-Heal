@@ -7,6 +7,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from agent.triage import build_prompt, triage, validate  # noqa: E402
+from tools.evidence import resolved  # noqa: E402
 
 RUNBOOKS = [{"id": "restart-service", "description": "restart", "risk": "low", "targets": ["frontend", "api", "worker"]},
             {"id": "abort-rollout", "description": "abort", "risk": "medium", "targets": ["frontend", "api", "worker"]}]
@@ -73,3 +74,14 @@ def test_provider_over_quota_is_not_called():
 
 def test_no_rule_and_no_model_means_none():
     assert triage("DemoPostgresDown", "postgres", RUNBOOKS, None, "evidence", [])["runbook"] == "none"
+
+
+@pytest.mark.parametrize("age, pod_ready, old_news", [
+    (5, True, True),       # probe failures from an earlier incident, pod is fine now
+    (5, None, True),       # the pod was replaced
+    (5, False, False),     # still broken: keep, however old
+    (1, True, False),      # just happened: may be this incident
+    (1, None, False),
+])
+def test_only_old_and_resolved_events_are_dropped(age, pod_ready, old_news):
+    assert resolved(age, pod_ready) is old_news

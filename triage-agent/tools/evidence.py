@@ -80,6 +80,12 @@ def logs(service, minutes=5, limit=200, top=12):
     return [f"{n}x {line}" for line, n in seen.most_common(top)] or ["(no warnings, errors or slow requests)"]
 
 
+def resolved(age_minutes, pod_ready):
+    """A warning is old news if it stopped over 3 min ago (alerts fire within ~100 s) and its pod is
+    ready again or gone (None). Such leftovers made the AI blame healthy services (Phases 7-9)."""
+    return age_minutes > 3 and pod_ready is not False
+
+
 def kubernetes(service):
     from kubernetes import client, config  # imported here so evals/tests run without the package
     try:
@@ -88,23 +94,27 @@ def kubernetes(service):
         config.load_kube_config()
     core, custom = client.CoreV1Api(), client.CustomObjectsApi()
     now = datetime.now(timezone.utc)
-    ago = lambda t: f"{int((now - t).total_seconds() // 60)}m ago" if t else "?"  # noqa: E731
-    out = []
+    minutes = lambda t: (now - t).total_seconds() / 60        # noqa: E731
+    ago = lambda t: f"{int(minutes(t))}m ago" if t else "?"   # noqa: E731
+    out, ready = [], {}
     for p in core.list_namespaced_pod(NS).items:
         if p.status.phase == "Succeeded":
             continue                      # finished Jobs
+        ready[p.metadata.name] = bool(p.status.container_statuses) and all(c.ready for c in p.status.container_statuses)
         for c in p.status.container_statuses or []:
             last = c.last_state.terminated
             waiting = c.state.waiting.reason if c.state.waiting else ""
-            out.append(f"pod {p.metadata.name} (started {ago(p.status.start_time)}): ready={c.ready} "
-                       f"restarts={c.restart_count} {waiting}"
-                       + (f" last_exit={last.reason}/{last.exit_code}" if last else ""))
+            # Only recent exits: a lifetime restart count or an hours-old exit code reads like a current problem.
+            recent = last and last.finished_at and minutes(last.finished_at) < 15
+            out.append(f"pod {p.metadata.name} (started {ago(p.status.start_time)}): ready={c.ready} {waiting}"
+                       + (f" last_exit={last.reason}/{last.exit_code} {ago(last.finished_at)}" if recent else ""))
             if waiting == "CrashLoopBackOff" and p.metadata.labels.get("app") == service:
                 tail = core.read_namespaced_pod_log(p.metadata.name, NS, container=c.name, previous=True, tail_lines=3)
                 out += [f"  previous log: {line[:200]}" for line in tail.splitlines()]
     cutoff = now - timedelta(minutes=15)
     events = [e for e in core.list_namespaced_event(NS, field_selector="type=Warning").items
-              if (e.last_timestamp or e.event_time or cutoff) > cutoff]
+              if (e.last_timestamp or e.event_time or cutoff) > cutoff
+              and not resolved(minutes(e.last_timestamp or e.event_time), ready.get(e.involved_object.name))]
     events.sort(key=lambda e: e.last_timestamp or e.event_time)
     # The age matters: probe failures while a new pod starts are normal, not the incident.
     out += [f"event {ago(e.last_timestamp or e.event_time)} {e.reason} {e.involved_object.name} (x{e.count or 1}): "

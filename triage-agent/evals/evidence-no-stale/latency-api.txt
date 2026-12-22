@@ -1,0 +1,39 @@
+alert: DemoHighLatency on service api
+## metrics
+firing_alerts{alertname=DemoHighLatency,service=frontend} = 1
+firing_alerts{alertname=DemoHighLatency,service=api} = 1
+req_per_s{service=api} = 0.781
+req_per_s{service=frontend} = 0.619
+error_ratio{service=api} = 0
+error_ratio{service=frontend} = 0
+p95_seconds{service=api} = 2.29
+p95_seconds{service=frontend} = 2.36
+memory_vs_limit{container=exporter} = 0.212
+memory_vs_limit{container=loadgen} = 0.261
+memory_vs_limit{container=postgres} = 0.12
+memory_vs_limit{container=valkey} = 0.045
+memory_vs_limit{container=worker} = 0.259
+memory_vs_limit{container=frontend} = 0.199
+memory_vs_limit{container=api} = 0.287
+queue_depth{container=worker,queue=jobs} = 0
+queue_depth{container=worker,queue=processing} = 1
+db_connections_used{} = 0.0333
+## logs
+18x {"level": "INFO", "service": "api", "msg": "request", "method": "GET", "path": "/orders/stats", "status": 200, "slow": "over 1 s"}
+17x {"level": "INFO", "service": "api", "msg": "request", "method": "POST", "path": "/orders", "status": 200, "slow": "over 1 s"}
+1x {"level": "WARNING", "service": "api", "msg": "fault switched", "fault": "latency", "on": true}
+## kubernetes
+pod api-57cb9bf848-tt5l2 (started 38m ago): ready=True 
+pod frontend-6b7f66f6b6-f5rbp (started 26m ago): ready=True 
+pod loadgen-5b9b4b8cb5-2c8vq (started 568m ago): ready=True 
+pod postgres-0 (started 611m ago): ready=True 
+pod postgres-0 (started 611m ago): ready=True 
+pod valkey-6b44fcd4bd-vqz69 (started 636m ago): ready=True 
+pod worker-8489cbbcbd-ptjg5 (started 30m ago): ready=True 
+rollout api: phase=Healthy step=2 canary_in_progress=False aborted=False
+## recent_commits
+2026-12-22T01:52:31Z ci: deploy triage-agent e87bceb
+2026-12-22T01:50:42Z triage-agent: capture creates evidence/; provider errors keep the reason
+2026-12-22T01:39:46Z docs: how the engine uses the AI agent's answer
+2026-12-22T01:37:21Z ci: deploy triage-agent d5097d5
+2026-12-22T01:35:32Z triage-agent: evidence shows event/pod age and slow requests; gpt-oss-120b (llama-3.3 gone from Groq
