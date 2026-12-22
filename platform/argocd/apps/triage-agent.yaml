@@ -1,0 +1,17 @@
+# The AI triage agent (triage-agent/, chart in charts/triage-agent). Same namespace as the engine it advises.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: triage-agent
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/siddanthosalli99/Self-Heal.git
+    targetRevision: main
+    path: charts/triage-agent
+  destination: { server: https://kubernetes.default.svc, namespace: remediation }
+  syncPolicy:
+    automated: { prune: true, selfHeal: true }
+    syncOptions: [CreateNamespace=true]
+    retry: { limit: 10, backoff: { duration: 10s, factor: 2, maxDuration: 3m } }

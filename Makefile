@@ -3,7 +3,7 @@ CLUSTER    := self-heal
 # Pinned: default node image for kind v0.33.0 (see docs/versions.md)
 NODE_IMAGE := kindest/node:v1.37.0@sha256:a1ed56cfb0e7b93589bdf97c8cd566405a265939e3620fc4f5de89adff580ae5
 
-.PHONY: up down reset status build test lint gitops argocd-ui seal-backup approvals audit slack-seal
+.PHONY: up down reset status build test lint gitops argocd-ui seal-backup approvals audit slack-seal groq-seal eval
 
 up: ## Create the local kind cluster (no-op if it exists)
 	@kind get clusters | grep -qx $(CLUSTER) || \
@@ -25,13 +25,15 @@ TAG      ?= dev
 build: ## Build the three demo-app images
 	for s in $(SERVICES); do docker build --build-arg SERVICE=$$s -t demo-$$s:$(TAG) app/ || exit 1; done
 
-test: ## Unit tests (needs: python3 -m venv .venv && .venv/bin/pip install -r app/requirements-dev.txt -r remediation/engine/requirements-dev.txt)
+test: ## Unit tests (needs: python3 -m venv .venv && .venv/bin/pip install -r app/requirements-dev.txt -r remediation/engine/requirements-dev.txt -r triage-agent/requirements-dev.txt)
 	.venv/bin/pytest -q app/tests
 	.venv/bin/pytest -q remediation/engine/tests
+	.venv/bin/pytest -q triage-agent/tests
 
 lint: ## Same lint CI runs
 	.venv/bin/ruff check app/
 	.venv/bin/ruff check --config remediation/engine/ruff.toml remediation/engine/
+	.venv/bin/ruff check --config triage-agent/ruff.toml triage-agent/
 
 # ---- Phase 3: GitOps ----
 # Keep ARGOCD_CHART in step with platform/argocd/apps/argocd.yaml. SEALING_KEY lives outside the repo: never commit it.
@@ -70,3 +72,12 @@ slack-seal: ## Seal your Slack webhook URL into the engine chart (asked for, nev
 	  | kubeseal --context kind-$(CLUSTER) --controller-namespace kube-system --controller-name sealed-secrets-controller -o yaml \
 	  > charts/runbook-engine/templates/slack-sealed-secret.yaml
 	@echo "Sealed: charts/runbook-engine/templates/slack-sealed-secret.yaml (encrypted, safe to commit)"
+
+# ---- Phase 7: AI triage agent ----
+groq-seal: ## Seal your free Groq API key into the agent chart (asked for, never shown or put on a command line)
+	@read -rsp "Paste Groq API key (hidden): " key; echo; \
+	  case "$$key" in gsk_*) ;; *) echo "That doesn't look like a Groq key (gsk_...)"; exit 1;; esac; \
+	  printf %s "$$key" | kubectl $(KCTX) create secret generic groq-api-key -n remediation --from-file=key=/dev/stdin --dry-run=client -o yaml \
+	  | kubeseal --context kind-$(CLUSTER) --controller-namespace kube-system --controller-name sealed-secrets-controller -o yaml \
+	  > charts/triage-agent/templates/groq-sealed-secret.yaml
+	@echo "Sealed: charts/triage-agent/templates/groq-sealed-secret.yaml (encrypted, safe to commit)"

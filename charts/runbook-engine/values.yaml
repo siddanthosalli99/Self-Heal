@@ -5,6 +5,7 @@ image:
 dryRun: false               # true = log what would be done, touch nothing
 maxActionsPerHour: 6        # global rate limit across all runbooks
 publicUrl: http://localhost:8090   # approval links; reach it with `make approvals`
+triageUrl: http://triage-agent.remediation:8080   # AI triage agent; "" = rules.yaml only
 resources:
   requests: { cpu: 20m, memory: 64Mi }
   limits: { cpu: 250m, memory: 192Mi }

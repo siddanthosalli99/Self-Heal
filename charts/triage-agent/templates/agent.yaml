@@ -1,0 +1,57 @@
+# Read-only by design: get/list on pods, logs, events and Rollouts in `demo`. No verb that changes anything.
+apiVersion: v1
+kind: ServiceAccount
+metadata: { name: triage-agent }
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata: { name: triage-agent-readonly, namespace: demo }
+rules:
+  - apiGroups: [""]
+    resources: [pods, pods/log, events]
+    verbs: [get, list]
+  - apiGroups: [argoproj.io]
+    resources: [rollouts]
+    verbs: [get, list]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata: { name: triage-agent-readonly, namespace: demo }
+roleRef: { apiGroup: rbac.authorization.k8s.io, kind: Role, name: triage-agent-readonly }
+subjects: [{ kind: ServiceAccount, name: triage-agent, namespace: {{ .Release.Namespace }} }]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: triage-agent, labels: { app: triage-agent } }
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: triage-agent } }
+  template:
+    metadata: { labels: { app: triage-agent } }
+    spec:
+      serviceAccountName: triage-agent
+      securityContext: { runAsNonRoot: true, runAsUser: 10001, runAsGroup: 10001 }
+      containers:
+        - name: agent
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          ports: [{ name: http, containerPort: 8080, protocol: TCP }]
+          env:
+            - { name: PROVIDERS, value: {{ .Values.providers | quote }} }
+            - { name: GROQ_MODEL, value: {{ .Values.groqModel | quote }} }
+            - { name: MAX_CALLS_PER_DAY, value: {{ .Values.maxCallsPerDay | quote }} }
+            - name: GROQ_API_KEY         # optional: without it, the agent answers rule-based only
+              valueFrom: { secretKeyRef: { name: groq-api-key, key: key, optional: true } }
+          livenessProbe: { httpGet: { path: /healthz, port: http }, periodSeconds: 10 }
+          readinessProbe: { httpGet: { path: /healthz, port: http }, periodSeconds: 5 }
+          resources: {{- toYaml .Values.resources | nindent 12 }}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: [ALL] }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: triage-agent }
+spec:
+  selector: { app: triage-agent }
+  ports: [{ name: http, port: 8080, targetPort: http, protocol: TCP }]

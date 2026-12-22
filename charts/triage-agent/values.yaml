@@ -1,0 +1,10 @@
+# CI (.github/workflows/triage-agent.yml) overwrites `tag` with the commit SHA.
+image:
+  repository: ghcr.io/siddanthosalli99/triage-agent
+  tag: dev
+providers: groq             # tried in order, then rule-based. e.g. "groq,ollama"
+groqModel: llama-3.3-70b-versatile
+maxCallsPerDay: 50          # quota guard per provider, well under the free tier's daily limit
+resources:
+  requests: { cpu: 20m, memory: 64Mi }
+  limits: { cpu: 250m, memory: 192Mi }

@@ -52,6 +52,7 @@ spec:
             - { name: MAX_ACTIONS_PER_HOUR, value: {{ .Values.maxActionsPerHour | quote }} }
             - { name: PUBLIC_URL, value: {{ .Values.publicUrl | quote }} }
             - { name: AUDIT_PATH, value: /data/audit.jsonl }
+            - { name: TRIAGE_URL, value: {{ .Values.triageUrl | quote }} }
             - name: SLACK_WEBHOOK_URL    # optional: without it, notifications only go to the log
               valueFrom: { secretKeyRef: { name: slack-webhook, key: url, optional: true } }
           volumeMounts: [{ name: audit, mountPath: /data }]
