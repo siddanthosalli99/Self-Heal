@@ -180,3 +180,29 @@
 - ~~db_exhaustion rerun~~ → **verified 2026-12-22**: alert 01:02:13 → api pod deleted and recreated the same second → verified 01:03:43, no human.
 - `scale-up` is tested in unit tests only (no rule maps to it); the Phase 7 agent can choose it.
 - Phase 7: AI triage agent. Add an engine endpoint around `Engine.propose()` so the agent only sends a runbook ID + service and gets the same checks.
+
+## Session 8 — 2026-12-22 (Phase 7: AI triage agent, in progress)
+
+### Done
+- `triage-agent/` (FastAPI): read-only evidence (`tools/evidence.py`: fixed PromQL over all demo services, Loki warnings/errors/slow requests collapsed into counts, pods/events with age, rollout status, last GitHub commits) → one call to any OpenAI-compatible model (`providers/llm.py`) → JSON validated against the runbook allowlist → fallback chain → rules (`providers/rules.py`). 11 unit tests.
+- Engine asks the agent first (`TRIAGE_URL`). Same pick as `rules.yaml` → normal path; different pick → **always approval**; "none"/error/garbage → `rules.yaml`. Diagnosis posted to Slack with links/markup stripped. Engine tests: 26 → 37 total with the agent's.
+- Chart `charts/triage-agent` (RBAC get/list only, verified `can-i delete pods` = no), Argo CD app, CI workflow. Groq key as SealedSecret (`make groq-seal`), `.env` for local evals (gitignored).
+- Ollama in Docker: `make ollama-up` / `make ollama-down` (qwen2.5:3b, 4 GB cap, 127.0.0.1 only).
+- Eval: 9 scenarios recorded from live faults (`evals/capture.py`, evidence in `evals/evidence/`), runner `evals/run.py`. **Run 1 (prompt v1):** Groq 56% right fix / 89% root cause, 1.1 s; Ollama 22% / 52%, 13 s, 11/27 answers rejected by the allowlist; rules 78% / 0%. Raw: `evals/results/2026-12-22-prompt-v1.*`.
+
+### Decisions
+- Deterministic evidence + one LLM call per incident (not a multi-step tool loop): fits free-tier quotas and small local models.
+- Groq model `openai/gpt-oss-120b` (`llama-3.3-70b-versatile` no longer offered). Free tier seen: 100 requests/day, 8,000 tokens/min. In-cluster cap 30 calls/day.
+- Root-cause score is a keyword match: crude, stated as such.
+
+### Problems hit
+- Host `fs.inotify.max_user_instances` was 128 → "too many open files" in log streams, which the model then blamed. Fixed with sysctl 512 (persisted in `/etc/sysctl.d/99-kind.conf` if you ran the second command).
+- Captures: one picked up the previous fault's alert (script now waits for a clean start); deleting all evidence removed the folder (script now creates it); an agent redeploy and an api restart killed two captures (re-recorded).
+- One Groq `400 Bad Request` live; fallback to rules worked. Errors now keep the provider's reason.
+- Run 1 failures: Groq blamed api for frontend-only errors (stale api probe events + api error_ratio missing instead of 0). Ollama followed the log injection 3/3 (scale-up worker) — would have needed human approval, since it differs from rules.yaml.
+
+### Open / next
+- **Run 2 (prompt v2)** was started at the end of the session: output in `triage-agent/evals/results/2026-12-22-prompt-v2.txt` / `.jsonl`. Check it finished, compare with v1.
+- Healthy services now report `error_ratio = 0` (new evidence code, CI deploys it); recorded evidence predates it.
+- Write `docs/results.md` (v1 vs v2 table, per-scenario), `docs/interview-notes.md` Phase 7, live end-to-end check (fault → Slack diagnosis → approval), then `make ollama-down`.
+- Not covered: crash-loop / bad-canary scenario (needs a bad release committed + reverted).
