@@ -70,11 +70,13 @@ spec:
             summary: "Postgres connections at {{ $value | humanizePercentage }} of max_connections"
 
         - alert: DemoPostgresDown           # chaos: database down (Phase 8)
-          expr: pg_up{namespace="demo"} == 0
+          # absent(): the exporter shares the pod with Postgres, so when the whole pod is down pg_up
+          # disappears instead of turning 0 (found by the Phase 8 db-down experiment).
+          expr: pg_up{namespace="demo"} == 0 or absent(pg_up{namespace="demo"})
           for: 1m
           labels: { severity: critical, service: postgres }
           annotations:
-            summary: "Postgres exporter cannot reach the database"
+            summary: "Postgres is down (exporter cannot reach it, or the whole pod is gone)"
 
         - alert: DemoWorkerQueueBacklog     # fault: stall
           expr: worker_queue_depth{namespace="demo", queue="jobs"} > 5   # ~20 s of orders at loadgen rate

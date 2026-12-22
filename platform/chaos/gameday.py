@@ -27,8 +27,10 @@ CAP = 600          # give up: "a human would be needed"
 CAP_MANUAL = 360   # nothing will fix it, so waiting longer proves nothing (covers the 4 min of db-down + recovery)
 
 # Runs in the loadgen pod, which no experiment or runbook touches. Stdlib only, to stay small.
+# Exits when stdin closes: killing `kubectl exec` alone leaves it running (4 leftovers OOM-killed the pod once).
 PROBE = """
-import time, urllib.request
+import os, sys, threading, time, urllib.request
+threading.Thread(target=lambda: (sys.stdin.read(), os._exit(0)), daemon=True).start()
 while True:
     t = time.time()
     try:
@@ -89,8 +91,9 @@ def main(name, manual):
     try:
         time.sleep(3)
         wait_quiet()
-        prober = subprocess.Popen(["kubectl", "--context", "kind-self-heal", "-n", "demo", "exec", "deploy/loadgen", "--",
-                                   "python", "-u", "-c", PROBE], stdout=subprocess.PIPE, text=True)
+        prober = subprocess.Popen(["kubectl", "--context", "kind-self-heal", "-n", "demo", "exec", "-i", "deploy/loadgen", "--",
+                                   "python", "-u", "-c", PROBE],
+                                  stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
         procs.append(prober)
 
         def read():
