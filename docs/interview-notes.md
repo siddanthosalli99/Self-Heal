@@ -167,3 +167,26 @@
   A: Free tiers change: the model I first picked (`llama-3.3-70b-versatile`) was gone from Groq by the time I set it up. Any OpenAI-compatible endpoint works by changing two env vars, and if every model is down the platform still heals with rules.
 - Q: How do you know the eval is fair?
   A: Every approach gets the same evidence, recorded from real faults in the cluster, not written by hand. A rejected answer counts against the model, and the root-cause check is a simple keyword match that I report as crude.
+
+## Phase 8: Chaos testing and game days
+
+**What I built (30-second version):** I used Chaos Mesh to break my own platform in four ways (pod kill, network delay, CPU stress, database down), wrote a hypothesis for each, and measured time to detect and time to recover with and without my automation. Automation made the difference in one of the four, a slow network path: never recovered without it, 85 s with it. The game days also found a dead alert and a design flaw in my AI approval flow (`docs/results.md`).
+
+**Talking points**
+- **Self-healing starts with Kubernetes, not my engine.** A killed pod was back in 12 s and a CPU-starved container was restarted by its liveness probe in about 65 s, both before an alert could fire. My engine earns its place where probes are green but users suffer, like the slow network path.
+- **I measured recovery from the user's side.** A probe loads the page once a second; "recovered" means under 1 s and stable for 60 s. Alert-resolved time would add about a minute of metric lag and miss short outages.
+- **The control group matters.** For "without automation" I silence the alerts in Alertmanager, so detection is still measured but nothing acts. Without it I'd have claimed credit for recoveries Kubernetes did on its own.
+- **Half of my hypotheses were wrong, which is the point.** The "database down" alert never fired, because the exporter died with the database and the metric vanished instead of going to 0. Now it also alerts on `absent()`.
+- **Blast radius:** Chaos Mesh is installed through Git only for a game day, its RBAC is limited to the `demo` namespace, and every experiment has a time limit. Its daemon is privileged, so it doesn't stay installed.
+
+**Likely questions**
+- Q: Did the AI help or hurt?
+  A: Both. In one run it was misled by old probe failures, disagreed with the rules, and the fix waited for an approval nobody gave: 10 minutes broken, where rules alone needed 85 s. In the database outage it correctly blamed Postgres and suggested nothing. A safety gate isn't free; you pay in recovery time.
+- Q: Why Chaos Mesh and not just `kubectl delete pod`?
+  A: Deleting a pod only tests what Kubernetes already handles. Network delay and CPU stress need changes inside a pod's network and cgroup, and Chaos Mesh does that from YAML and cleans up after itself.
+- Q: A problem you hit?
+  A: My measuring script disturbed the measurement. Killing `kubectl exec` left the probe running in the pod; four piled up and the pod ran out of memory. I made the probe exit when its input closes, threw out the affected CPU runs and repeated them.
+
+**What I'd do differently / limitations**
+- One run per case, so the numbers are examples, not statistics.
+- A restart fixes a bad path for one pod. If the network were slow for every pod, it wouldn't help, and I didn't test that.

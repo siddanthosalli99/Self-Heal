@@ -213,3 +213,26 @@
 - Not covered: crash-loop / bad-canary scenario (needs a bad commit + revert).
 - Groq picks "none" for some clear cases (api errors); rules cover it, but a confidence threshold or a "none needs a reason" rule could be tried.
 - Phase 8: Chaos Mesh game days (MTTD/MTTR with and without automation). Also check that `DemoPostgresDown` really fires.
+
+## Session 9 — 2026-12-22 (Phase 8: chaos testing and game days)
+
+### Done
+- Chaos Mesh 2.8.10 through Argo CD, `demo` namespace only, no dashboard. Four experiments with hypotheses in `platform/chaos/experiments/`; `platform/chaos/gameday.py` measures MTTD/MTTR (`--manual` = alerts silenced).
+- Before/after table in `docs/results.md`. Automation decided 1 of 4 experiments (network delay: never recovered → 85 s). Kubernetes alone fixed pod kill (12 s) and CPU stress (~65 s). **Phase 8 "Done when" met.**
+- `DemoPostgresDown` checked at last: it did not fire, now fixed (`absent(pg_up)`) and verified (75–85 s).
+- Chaos Mesh uninstalled again; its Argo CD app is parked in `platform/chaos/` (README says how to reinstall).
+
+### Decisions
+- "Without automation" = Alertmanager silence, not the engine's `dryRun` (a dry run still uses up cooldowns).
+- MTTR is measured by a user probe, not by the alert clearing.
+- Results that contradicted a hypothesis are kept as they are.
+
+### Problems hit
+- `kubectl exec` leaves the remote process running when killed: 4 probes piled up and OOM-killed loadgen. The probe now exits when stdin closes. The CPU runs it affected were redone.
+- First CPU stress (4 workers) was too weak to be a fair test → 16 workers (still capped by the container's CPU limit).
+- Back-to-back experiments mislead the AI: it reads 15 min of events, so leave 15 min between runs.
+- `DemoContainerOOMKilled` also fires on a liveness SIGKILL (exit 137); wording corrected, name kept.
+
+### Open / next
+- **Design gap:** when the AI disagrees with `rules.yaml` and nobody clicks, no fix runs even after the link expires. Idea: on expiry, run the rules fix if the alert is still firing (what a rejection already does).
+- Phase 9: AWS with Terraform. First: budget alert and remaining free-plan credits.

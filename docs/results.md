@@ -105,3 +105,31 @@ api `errors` fault on at 09:12:44 (IST). From the engine's audit log:
 | 09:16:31 | verified. **Fault → verified: 3 min 47 s, no human** |
 
 The unused approval link stayed harmless: once the alert cleared, `check()` blocks it either way. Groq's root-cause text mentioned an "OOM kill" that hadn't happened: diagnoses are a starting point for a human, not a fact.
+
+## Chaos game days (Phase 8, 2026-12-22)
+
+**How it was measured.** Chaos Mesh breaks the demo app, `platform/chaos/gameday.py` measures. MTTD = chaos applied → first `Demo*` alert firing. MTTR = chaos applied → the frontend page loads in under 1 s again and keeps doing so for 60 s, seen by a probe inside the cluster once a second. "Without automation" = same fault with the alerts silenced, so the engine never hears them. **One run per cell**, so read them as examples, not averages. Raw data: `platform/chaos/results.jsonl`.
+
+| Experiment | MTTD | MTTR without automation | MTTR with automation | Who fixed it |
+|---|---|---|---|---|
+| Network delay, frontend → api (+800 ms each way out) | 70–90 s | **not recovered** (stopped after 6 min) | **85 s** (rules only) / **110 s** (AI + rules, they agreed) / **not recovered in 10 min** (AI disagreed, nobody clicked) | runbook engine: restart frontend |
+| Pod kill (api) | no alert, too short | 11 s | 12 s | Kubernetes (ReplicaSet) |
+| CPU stress (api, 16 workers) | 75–80 s, after it was already fixed | 66 s | 64 s | Kubernetes (liveness probe restarts the container) |
+| Database down for 4 min | 75–85 s | 243 s | 244 s | nobody: the outage ends when the chaos ends (240 s); the app reconnects ~3 s later |
+
+- **Automation changed the outcome in 1 of the 4 experiments: the one Kubernetes can't see.** With the network delay every probe stayed green while users waited over 1.6 s per page. For a dead pod or a starved container, Kubernetes was faster than any alert.
+- **Detection is most of the recovery time.** 70–90 s of the 85–110 s is waiting for the alert (1-min rate window + `for: 1m`). The restart itself takes a few seconds.
+- **The approval gate has a price.** In the first network-delay run the AI blamed the api because of probe failures left over from the pod-kill 3 min earlier. That differs from `rules.yaml`, so the engine waited for a click that never came, and the app stayed broken for the full 10 min. Rules alone fixed the same fault in 85 s. Repeated once the old events had aged out, the AI picked the frontend and it healed in 110 s.
+- **During the database outage the automation did no harm.** The AI named Postgres as the cause and suggested nothing. The rules wanted to restart the frontend, but the cooldown from an earlier run blocked it; without that cooldown it would have been one useless restart.
+
+**What the game days broke in the platform itself**
+
+| Found | Fixed? |
+|---|---|
+| `DemoPostgresDown` never fired with the database down 4 min: the exporter lives in the same pod, so `pg_up` disappeared instead of turning 0 | Yes: `or absent(pg_up)`. Fires after 75–85 s in the reruns |
+| `DemoContainerOOMKilled` fired for a CPU-starved container: failed liveness probe → SIGTERM ignored → SIGKILL = exit 137, same as an OOM kill. The AI believed it ("memory limit too low") | Partly: the alert text now names both causes; the name is unchanged |
+| If the AI disagrees with the rules and nobody clicks, no fix runs, even after the link expires | No, open |
+
+Not comparable, kept in the raw data as `excluded`: the first cpu-stress pair (stress too weak, and leftover probes from the script added load). Not tested: a network that is slow for every pod; a restart would not fix that.
+
+Against the goals in `docs/slos.md`: MTTD under 2 min was met in every run where an alert was due, except the database run before the alert fix (other alerts fired, the right one didn't). MTTR under 5 min with automation was met in every run but the one that waited for approval.

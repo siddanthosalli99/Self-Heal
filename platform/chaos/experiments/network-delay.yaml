@@ -1,6 +1,7 @@
 # Hypothesis: the frontend stays "Ready" but every page takes over 1 s -> DemoHighLatency on frontend
 # within 2 min -> restart-service. The new pod has a clean network path, so the restart fixes it.
 # (Like one pod on a bad node. A network that is slow for every pod would NOT be fixed by a restart.)
+# Result: right with rules (85 s) and when the AI agrees (110 s); wrong when the AI blamed api and nobody clicked.
 apiVersion: chaos-mesh.org/v1alpha1
 kind: NetworkChaos
 metadata: { name: network-delay, namespace: demo }

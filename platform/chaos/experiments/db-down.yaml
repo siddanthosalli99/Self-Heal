@@ -1,5 +1,6 @@
 # Hypothesis: DemoPostgresDown fires within 2 min. It has no runbook on purpose (a human looks at the
 # database), so automation does not shorten the outage; the app recovers by itself once Postgres is back.
+# Result: the alert did NOT fire at first (pg_up vanished with the pod); right after that was fixed.
 apiVersion: chaos-mesh.org/v1alpha1
 kind: PodChaos
 metadata: { name: db-down, namespace: demo }

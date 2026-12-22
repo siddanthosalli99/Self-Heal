@@ -34,8 +34,9 @@ spec:
 
         - alert: DemoContainerOOMKilled     # fault: memory_leak
           # Restarted recently AND (reason OOMKilled OR exit code 137 = SIGKILL). On kind the reason
-          # sometimes says "Error" for a real OOM kill. Exit 137 is the OOM killer here: kubelet sends
-          # SIGTERM first for liveness kills and shutdowns, and uvicorn exits cleanly on SIGTERM.
+          # sometimes says "Error" for a real OOM kill. Exit 137 is usually the OOM killer: on a liveness
+          # kill the kubelet sends SIGTERM first and uvicorn exits cleanly. Known false alarm: a CPU-starved
+          # process misses SIGTERM and gets SIGKILL (137) after 30 s (Phase 8 cpu-stress). Hence the summary.
           # (A "memory was near the limit" check was tried: 15 s scrapes made it miss real kills.)
           expr: |
             label_replace(
@@ -49,7 +50,7 @@ spec:
               "service", "$1", "container", "(.*)")
           labels: { severity: warning }
           annotations:
-            summary: "{{ $labels.container }} in {{ $labels.pod }} was OOMKilled (memory limit hit)"
+            summary: "{{ $labels.container }} in {{ $labels.pod }} was killed with SIGKILL (memory limit hit, or starved and failed its liveness probe)"
 
         - alert: DemoCrashLooping           # fault: crash loop (bad config)
           expr: |

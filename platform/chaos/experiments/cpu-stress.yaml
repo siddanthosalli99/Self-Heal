@@ -1,5 +1,6 @@
 # Hypothesis: stress workers eat the api container's 250m CPU limit, so requests are throttled ->
 # DemoHighLatency (or errors, if probes time out) within 2 min -> restart-service gives a fresh container.
+# Result: wrong. The kubelet's liveness probe restarts the container after ~65 s, before any alert fires.
 apiVersion: chaos-mesh.org/v1alpha1
 kind: StressChaos
 metadata: { name: cpu-stress, namespace: demo }
