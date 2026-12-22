@@ -92,3 +92,16 @@ Right fix per scenario (prompt v2):
 - **The local 3B model is not good enough to diagnose**: 13 s per answer, about half its answers broke the allowlist, and it followed the injection. It's only worth keeping as a last offline fallback, and the rules still decide.
 - **Cost: zero.** About 2,000 tokens per incident; the whole eval used 54 of Groq's 100 free requests/day. Repeat runs are cached.
 - Not covered: a crash-looping or bad-canary release (needs a bad commit + revert).
+
+### Live end-to-end check (2026-12-22, engine + agent in the cluster, Groq)
+
+api `errors` fault on at 09:12:44 (IST). From the engine's audit log:
+
+| Time | Event |
+|---|---|
+| 09:14:13 | frontend error alert → Groq (7 s): restart **api**. Differs from `rules.yaml` (frontend), so an approval was requested; the useless frontend restart of Phase 6 didn't happen |
+| 09:14:28 | api error alert → Groq: "none" (guessed a code bug) → `rules.yaml` restarted api on its own |
+| 09:15:28 / 09:16:13 | api / frontend alerts resolved |
+| 09:16:31 | verified. **Fault → verified: 3 min 47 s, no human** |
+
+The unused approval link stayed harmless: once the alert cleared, `check()` blocks it either way. Groq's root-cause text mentioned an "OOM kill" that hadn't happened: diagnoses are a starting point for a human, not a fact.

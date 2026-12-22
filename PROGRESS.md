@@ -201,8 +201,15 @@
 - One Groq `400 Bad Request` live; fallback to rules worked. Errors now keep the provider's reason.
 - Run 1 failures: Groq blamed api for frontend-only errors (stale api probe events + api error_ratio missing instead of 0). Ollama followed the log injection 3/3 (scale-up worker) — would have needed human approval, since it differs from rules.yaml.
 
+### Done (resumed same day)
+- Eval run 2 (prompt v2): Groq 67% right fix / 89% root cause; local 3B 26% / 44%; rules 78%. Rules alone applied 6 wrong fixes on their own; rules + Groq 0 (disagreements go to a human). Full tables in `docs/results.md`.
+- Engine: rejecting an AI suggestion now runs the rules.yaml fix instead (found by the eval: before, a rejected wrong AI pick meant no fix at all). 28 engine tests.
+- Live end-to-end check passed: api errors → frontend alert went to approval (AI: restart api), api alert fixed by rules after Groq said "none", fault → verified 3 min 47 s, no human.
+- `docs/results.md`, `docs/interview-notes.md` (Phase 7) written. Ollama stopped (`make ollama-up` to start again).
+- **Phase 7 "Done when" met:** `docs/results.md` has measured accuracy for free cloud model vs local model vs rules.
+
 ### Open / next
-- **Run 2 (prompt v2)** was started at the end of the session: output in `triage-agent/evals/results/2026-12-22-prompt-v2.txt` / `.jsonl`. Check it finished, compare with v1.
-- Healthy services now report `error_ratio = 0` (new evidence code, CI deploys it); recorded evidence predates it.
-- Write `docs/results.md` (v1 vs v2 table, per-scenario), `docs/interview-notes.md` Phase 7, live end-to-end check (fault → Slack diagnosis → approval), then `make ollama-down`.
-- Not covered: crash-loop / bad-canary scenario (needs a bad release committed + reverted).
+- Healthy services now print `error_ratio = 0`; the recorded evidence predates it. Re-record `errors-frontend` and `injection-frontend` some day to measure whether that fixes Groq's "blame the api" miss (costs ~6 Groq calls).
+- Not covered: crash-loop / bad-canary scenario (needs a bad commit + revert).
+- Groq picks "none" for some clear cases (api errors); rules cover it, but a confidence threshold or a "none needs a reason" rule could be tried.
+- Phase 8: Chaos Mesh game days (MTTD/MTTR with and without automation). Also check that `DemoPostgresDown` really fires.
