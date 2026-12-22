@@ -12,6 +12,7 @@ from kubernetes import client, config
 NS = "demo"
 PROM = os.getenv("PROMETHEUS_URL", "http://kube-prometheus-stack-prometheus.monitoring:9090")
 SLACK = os.getenv("SLACK_WEBHOOK_URL", "")
+TRIAGE = os.getenv("TRIAGE_URL", "")   # empty = no AI agent, rules.yaml only
 ROLLOUT = ("argoproj.io", "v1alpha1", NS, "rollouts")
 
 config.load_incluster_config()
@@ -79,3 +80,12 @@ def notify(text):
         httpx.post(SLACK, json={"text": text}, timeout=5).raise_for_status()
     except httpx.HTTPError as exc:   # Slack down must never stop a fix
         print(f'{{"event": "notify_failed", "error": {str(exc)!r}}}', flush=True)
+
+
+def triage(request):
+    if not TRIAGE:
+        return None
+    # The agent gathers evidence and calls a model: allow it a while, but never block a fix for long.
+    r = httpx.post(f"{TRIAGE}/triage", json=request, timeout=60)
+    r.raise_for_status()
+    return r.json()

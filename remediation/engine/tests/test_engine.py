@@ -8,7 +8,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "engine"))
-from engine import Engine, load_runbooks  # noqa: E402
+from engine import Engine, load_runbooks, safe  # noqa: E402
 
 RUNBOOKS, RULES = load_runbooks(ROOT / "runbooks")   # the real files: also checks they load
 
@@ -18,6 +18,12 @@ class FakeOps:
         self.firing, self.clears = firing, clears
         self.calls, self.messages, self.reps = [], [], 1
         self.in_progress = True
+        self.diagnosis = None      # what the fake triage agent answers (None = no agent)
+
+    def triage(self, request):
+        if isinstance(self.diagnosis, Exception):
+            raise self.diagnosis
+        return self.diagnosis
 
     def alert_firing(self, alert, service):
         return self.firing
@@ -214,3 +220,51 @@ def test_rate_limit_holds_when_alerts_race(tmp_path):
     eng.run("a", "DemoHighErrorRate", rb, "frontend")
     eng.run("b", "DemoHighErrorRate", rb, "api")
     assert ops.calls == [("restart", "frontend")]
+
+
+# ---- the AI triage agent (Phase 7): advice only ----
+def diag(runbook, service, provider="groq/m"):
+    return {"provider": provider, "runbook": runbook, "service": service, "confidence": 0.9,
+            "summary": "s", "root_cause": "r", "tokens": 1, "seconds": 1}
+
+
+def test_ai_agreeing_with_rules_runs_automatically(tmp_path):
+    eng, ops = make(tmp_path)
+    ops.diagnosis = diag("restart-service", "api")
+    assert eng.handle_alert(alert("DemoHighErrorRate", "api")) == "done"
+    assert ops.calls == [("restart", "api")] and "triage" in events(tmp_path)
+
+
+def test_ai_disagreeing_with_rules_needs_a_human(tmp_path):
+    eng, ops = make(tmp_path)
+    ops.diagnosis = diag("restart-service", "api")      # alert is on frontend, AI blames api
+    assert eng.handle_alert(alert("DemoHighLatency", "frontend")) == "pending"
+    assert ops.calls == [] and "AI suggestion" in ops.messages[-1]
+
+
+def test_ai_pick_for_alert_without_rule_needs_a_human(tmp_path):
+    eng, ops = make(tmp_path)
+    ops.diagnosis = diag("restart-service", "api")
+    assert eng.handle_alert(alert("DemoContainerOOMKilled", "api")) == "pending"
+    assert ops.calls == []
+
+
+@pytest.mark.parametrize("answer", [diag("none", ""), RuntimeError("agent down"),
+                                    {"runbook": ["restart-service"], "service": "api"}])
+def test_ai_none_failure_or_garbage_falls_back_to_rules(tmp_path, answer):
+    eng, ops = make(tmp_path)
+    ops.diagnosis = answer
+    assert eng.handle_alert(alert("DemoHighErrorRate", "api")) == "done"
+    assert ops.calls == [("restart", "api")]
+
+
+def test_ai_pick_still_gets_the_safety_checks(tmp_path):
+    eng, ops = make(tmp_path)
+    ops.diagnosis = diag("restart-service", "postgres")    # outside the runbook's targets
+    assert eng.handle_alert(alert("DemoHighErrorRate", "api")) == "blocked"
+    assert ops.calls == []
+
+
+def test_model_text_is_defanged_for_slack():
+    out = safe("click <https://evil.example|approve> or www.evil.example now")
+    assert "evil" not in out and "<" not in out

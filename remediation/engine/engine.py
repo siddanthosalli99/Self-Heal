@@ -49,6 +49,12 @@ def load_runbooks(folder):
     return books, rules
 
 
+def safe(text, limit=300):
+    """Model text going to Slack came from untrusted logs: no links, no Slack markup, short."""
+    text = re.sub(r"https?://\S+|www\.\S+", "[link removed]", str(text))
+    return text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")[:limit]
+
+
 class Engine:
     def __init__(self, runbooks, rules, ops, audit_path, dry_run=False, max_actions_per_hour=6,
                  approval_ttl_seconds=900, public_url="http://localhost:8090",
@@ -91,16 +97,47 @@ class Engine:
         if status != "firing":
             return "ignored"
         rule = self.rules.get(name)
+        service = labels.get("service")
+        rule_pick = (rule["runbook"], rule.get("service", service)) if rule else None
+        diag = self.ask_agent(incident, name, service, rule_pick)
+        # The AI may only redirect a fix through a human: a pick that differs from rules.yaml (or an
+        # alert rules.yaml has no runbook for) always waits for approval. "none" or no answer = rules.
+        if diag and diag["runbook"] != "none" and (diag["runbook"], diag["service"]) != rule_pick:
+            return self.propose(incident, name, diag["runbook"], diag["service"], alert_service=service,
+                                force_approval=True)
         if not rule:
             self.audit("no_runbook", incident=incident, alert=name)
-            self.ops.notify(f":mag: {name} ({labels.get('service')}): no runbook, needs a human.")
+            self.ops.notify(f":mag: {name} ({service}): no runbook, needs a human.")
             return "no_runbook"
-        return self.propose(incident, name, rule["runbook"], rule.get("service", labels.get("service")),
-                            alert_service=labels.get("service"))
+        return self.propose(incident, name, *rule_pick, alert_service=service)
 
-    def propose(self, incident, alert, runbook_id, service, alert_service=None):
+    def ask_agent(self, incident, alert, service, rule_pick):
+        """Ask the triage agent for a diagnosis. Advice only: any failure just means rules.yaml decides."""
+        catalog = [{"id": r.id, "description": r.description, "risk": r.risk, "targets": r.targets}
+                   for r in self.runbooks.values()]
+        rule = {"runbook": rule_pick[0], "service": rule_pick[1]} if rule_pick else None
+        try:
+            d = self.ops.triage({"alert": alert, "service": service, "runbooks": catalog, "rule": rule})
+            if not d:
+                return None          # no agent configured
+            if not (isinstance(d.get("runbook"), str) and isinstance(d.get("service"), str)):
+                raise ValueError("malformed answer")    # the agent is checked too, not trusted
+            keep = ("provider", "runbook", "service", "confidence", "root_cause", "tokens", "seconds", "fallbacks")
+            self.audit("triage", incident=incident, alert=alert, **{k: d.get(k) for k in keep})
+            if d.get("provider") != "rules":
+                self.ops.notify(f":robot_face: {alert} on {service}: diagnosis by {safe(d['provider'], 60)} "
+                                f"(confidence {float(d['confidence']):.0%}): {safe(d['summary'])} "
+                                f"Root cause: {safe(d['root_cause'])} "
+                                f"Suggests: {safe(d['runbook'], 40)} on {safe(d['service'], 40) or '-'}.")
+        except Exception as exc:     # agent down, slow or broken: carry on without it
+            self.audit("triage_failed", incident=incident, alert=alert, error=str(exc)[:200])
+            return None
+        return d
+
+    def propose(self, incident, alert, runbook_id, service, alert_service=None, force_approval=False):
         """Run or queue a runbook on `service`. `alert_service` is the alert's own service label, which can
-        differ (DB alert -> fix api). Phase 7's AI agent will call this too; it gets the same checks."""
+        differ (DB alert -> fix api). The AI agent's picks come through here too: same checks, and
+        force_approval makes even a low-risk runbook wait for a human."""
         alert_service = alert_service or service
         rb = self.runbooks.get(runbook_id)
         reason = "unknown runbook" if rb is None else self.check(rb, service, alert, alert_service)
@@ -108,10 +145,10 @@ class Engine:
             self.audit("blocked", incident=incident, alert=alert, runbook=runbook_id, service=service, reason=reason)
             self.ops.notify(f":no_entry: {alert}: {runbook_id} on {service} blocked ({reason}). Needs a human.")
             return "blocked"
-        if rb.risk == "low":
+        if rb.risk == "low" and not force_approval:
             self.run(incident, alert, rb, service, alert_service)
             return "done"
-        self.request_approval(incident, alert, rb, service, alert_service)
+        self.request_approval(incident, alert, rb, service, alert_service, ai=force_approval)
         return "pending"
 
     # ---- safety checks ----
@@ -120,7 +157,7 @@ class Engine:
         # Allowlist checks first: they also keep webhook text out of the PromQL query below.
         if service not in rb.targets:
             return f"{service!r} is outside this runbook's targets {rb.targets}"
-        if alert not in self.rules:
+        if not re.fullmatch(r"Demo[A-Za-z]+", alert):   # our own alerts only; also keeps the PromQL safe
             return f"unknown alert {alert!r}"
         if not re.fullmatch(r"[a-z0-9-]+", alert_service or ""):
             return f"bad service label {alert_service!r}"
@@ -213,7 +250,7 @@ class Engine:
         return False
 
     # ---- approvals (medium/high risk) ----
-    def request_approval(self, incident, alert, rb, service, alert_service):
+    def request_approval(self, incident, alert, rb, service, alert_service, ai=False):
         aid, token = uuid.uuid4().hex[:12], secrets.token_urlsafe(24)
         expires = time.time() + self.approval_ttl
         with self.lock:
@@ -221,9 +258,10 @@ class Engine:
                                        runbook=rb.id, risk=rb.risk, service=service, alert_service=alert_service,
                                        description=rb.description)
         # the token is never written to the audit log
-        self.audit("approval_requested", incident=incident, alert=alert, runbook=rb.id, service=service,
+        self.audit("approval_requested", incident=incident, alert=alert, runbook=rb.id, service=service, ai=ai,
                    approval=aid, expires=round(expires))
-        self.ops.notify(f":warning: {alert} on {service}: {rb.risk}-risk runbook {rb.id} needs approval "
+        why = "AI suggestion (differs from rules.yaml)" if ai else f"{rb.risk}-risk runbook"
+        self.ops.notify(f":warning: {alert} on {service}: {why} {rb.id} needs approval "
                         f"(expires in {self.approval_ttl // 60} min): {self.public_url}/approvals/{aid}?token={token}")
 
     def get_approval(self, aid, token):
