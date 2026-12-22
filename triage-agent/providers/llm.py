@@ -54,7 +54,8 @@ class LLM:
         self.calls += 1
         headers = {"Authorization": f"Bearer {self.key}"} if self.key else {}
         r = httpx.post(f"{self.base}/chat/completions", json=body, headers=headers, timeout=self.timeout)
-        r.raise_for_status()
+        if r.status_code >= 400:   # keep the provider's reason (e.g. a 400 for JSON it couldn't validate)
+            raise RuntimeError(f"HTTP {r.status_code}: {r.text[:200]}")
         data = r.json()
         text, tokens = data["choices"][0]["message"]["content"], data.get("usage", {}).get("total_tokens", 0)
         if path:

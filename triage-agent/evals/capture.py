@@ -56,6 +56,7 @@ def main(ids):
                 if firing(prom, s["alert"], s["service"]):
                     r = httpx.post("http://localhost:18080/evidence", json={"alert": s["alert"], "service": s["service"]},
                                    timeout=60)
+                    (HERE / "evidence").mkdir(exist_ok=True)
                     (HERE / "evidence" / f"{s['id']}.txt").write_text(r.json()["evidence"] + "\n")
                     print(f"captured {s['id']} after {int(time.time() - deadline + 360)} s", flush=True)
                     todo.remove(s)
