@@ -7,5 +7,5 @@ spec:
   mode: all
   selector: { namespaces: [demo], labelSelectors: { app: api } }
   containerNames: [api]
-  stressors: { cpu: { workers: 4, load: 100 } }
+  stressors: { cpu: { workers: 16, load: 100 } }   # 4 was too weak: pages recovered under stress
   duration: 15m                                   # backstop; gameday.py removes it earlier

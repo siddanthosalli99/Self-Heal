@@ -38,7 +38,7 @@ Each fault switched on by hand, everything after it is from the engine's audit l
 - The stable frontend kept serving the whole time during the crash loop (canary), so users only lost the canary's share.
 - The first db_exhaustion run (2026-12-21) failed and escalated after 5 min: it found 3 engine bugs (see PROGRESS.md, session 7). The row above is the rerun.
 - Slack: every engine message from the rerun went to `#incidents` through the sealed webhook.
-- Not yet measured: the same faults with no automation (Phase 8 before/after).
+- With and without automation: see the Phase 8 game days below.
 
 ### Restart downtime (1 replica)
 
