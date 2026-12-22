@@ -268,3 +268,24 @@ def test_ai_pick_still_gets_the_safety_checks(tmp_path):
 def test_model_text_is_defanged_for_slack():
     out = safe("click <https://evil.example|approve> or www.evil.example now")
     assert "evil" not in out and "<" not in out
+
+
+def test_rejecting_an_ai_suggestion_runs_the_rules_fix(tmp_path):
+    eng, ops = make(tmp_path)
+    ops.diagnosis = diag("restart-service", "api")      # AI blames api, rules.yaml says frontend
+    assert eng.handle_alert(alert("DemoHighErrorRate", "frontend")) == "pending"
+    aid, token = approval_link(ops)
+    assert eng.decide(aid, token, False).startswith("rejected; running the rules.yaml fix")
+    deadline = time.time() + 5
+    while not ops.calls and time.time() < deadline:            # runs in a background thread
+        time.sleep(0.01)
+    assert ops.calls == [("restart", "frontend")]
+
+
+def test_rejecting_a_normal_approval_runs_nothing(tmp_path):
+    eng, ops = make(tmp_path)
+    eng.handle_alert(alert("DemoCrashLooping", "frontend"))
+    aid, token = approval_link(ops)
+    assert eng.decide(aid, token, False) == "rejected"
+    time.sleep(0.05)
+    assert ops.calls == []

@@ -104,7 +104,7 @@ class Engine:
         # alert rules.yaml has no runbook for) always waits for approval. "none" or no answer = rules.
         if diag and diag["runbook"] != "none" and (diag["runbook"], diag["service"]) != rule_pick:
             return self.propose(incident, name, diag["runbook"], diag["service"], alert_service=service,
-                                force_approval=True)
+                                force_approval=True, fallback=rule_pick)
         if not rule:
             self.audit("no_runbook", incident=incident, alert=name)
             self.ops.notify(f":mag: {name} ({service}): no runbook, needs a human.")
@@ -134,10 +134,11 @@ class Engine:
             return None
         return d
 
-    def propose(self, incident, alert, runbook_id, service, alert_service=None, force_approval=False):
+    def propose(self, incident, alert, runbook_id, service, alert_service=None, force_approval=False, fallback=None):
         """Run or queue a runbook on `service`. `alert_service` is the alert's own service label, which can
         differ (DB alert -> fix api). The AI agent's picks come through here too: same checks, and
-        force_approval makes even a low-risk runbook wait for a human."""
+        force_approval makes even a low-risk runbook wait for a human; `fallback` is the rules.yaml pick
+        that runs instead if the human rejects the AI's suggestion."""
         alert_service = alert_service or service
         rb = self.runbooks.get(runbook_id)
         reason = "unknown runbook" if rb is None else self.check(rb, service, alert, alert_service)
@@ -148,7 +149,7 @@ class Engine:
         if rb.risk == "low" and not force_approval:
             self.run(incident, alert, rb, service, alert_service)
             return "done"
-        self.request_approval(incident, alert, rb, service, alert_service, ai=force_approval)
+        self.request_approval(incident, alert, rb, service, alert_service, ai=force_approval, fallback=fallback)
         return "pending"
 
     # ---- safety checks ----
@@ -250,13 +251,14 @@ class Engine:
         return False
 
     # ---- approvals (medium/high risk) ----
-    def request_approval(self, incident, alert, rb, service, alert_service, ai=False):
+    def request_approval(self, incident, alert, rb, service, alert_service, ai=False, fallback=None):
         aid, token = uuid.uuid4().hex[:12], secrets.token_urlsafe(24)
         expires = time.time() + self.approval_ttl
         with self.lock:
             self.approvals[aid] = dict(token=token, expires=expires, incident=incident, alert=alert,
                                        runbook=rb.id, risk=rb.risk, service=service, alert_service=alert_service,
-                                       description=rb.description)
+                                       description=rb.description, fallback=fallback,
+                                       if_rejected=f"{fallback[0]} on {fallback[1]} (rules.yaml)" if fallback else "nothing")
         # the token is never written to the audit log
         self.audit("approval_requested", incident=incident, alert=alert, runbook=rb.id, service=service, ai=ai,
                    approval=aid, expires=round(expires))
@@ -284,6 +286,10 @@ class Engine:
         if not approve:
             self.audit("rejected", **ids)
             self.ops.notify(f":x: {a['runbook']} on {a['service']} rejected.")
+            if a["fallback"]:     # an AI suggestion was turned down: do what rules.yaml would have done
+                args = (a["incident"], a["alert"], *a["fallback"], a["alert_service"])
+                threading.Thread(target=self.propose, args=args, daemon=True).start()
+                return f"rejected; running the rules.yaml fix instead: {a['if_rejected']}"
             return "rejected"
         self.audit("approved", **ids)
         rb = self.runbooks[a["runbook"]]

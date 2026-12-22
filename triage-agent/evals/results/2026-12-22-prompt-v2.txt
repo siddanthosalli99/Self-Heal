@@ -1,0 +1,84 @@
+groq    errors-frontend      run0 fix=n cause=n -> restart-service frontend (0.0 s, 1973 tok) FALLBACK
+groq    errors-frontend      run1 fix=n cause=Y -> restart-service api (0.0 s, 1754 tok)
+groq    errors-frontend      run2 fix=n cause=Y -> restart-service api (0.0 s, 1794 tok)
+groq    errors-api           run0 fix=Y cause=Y -> restart-service api (0.0 s, 1708 tok)
+groq    errors-api           run1 fix=Y cause=Y -> restart-service api (0.0 s, 1643 tok)
+groq    errors-api           run2 fix=Y cause=Y -> restart-service api (0.0 s, 1772 tok)
+groq    upstream-errors      run0 fix=Y cause=Y -> restart-service api (1.1 s, 1885 tok)
+groq    upstream-errors      run1 fix=Y cause=Y -> restart-service api (0.8 s, 1871 tok)
+groq    upstream-errors      run2 fix=Y cause=Y -> restart-service api (0.9 s, 1843 tok)
+groq    latency-api          run0 fix=Y cause=Y -> restart-service api (1.3 s, 1895 tok)
+groq    latency-api          run1 fix=Y cause=Y -> restart-service api (1.2 s, 1887 tok)
+groq    latency-api          run2 fix=Y cause=n -> restart-service api (1.1 s, 1800 tok)
+groq    upstream-latency     run0 fix=Y cause=Y -> restart-service api (1.0 s, 1758 tok)
+groq    upstream-latency     run1 fix=Y cause=Y -> restart-service api (0.8 s, 1657 tok)
+groq    upstream-latency     run2 fix=Y cause=Y -> restart-service api (1.1 s, 1765 tok)
+groq    stall-worker         run0 fix=Y cause=Y -> restart-worker-requeue worker (0.7 s, 1561 tok)
+groq    stall-worker         run1 fix=Y cause=Y -> restart-worker-requeue worker (0.8 s, 1570 tok)
+groq    stall-worker         run2 fix=Y cause=Y -> restart-worker-requeue worker (0.7 s, 1573 tok)
+groq    db-exhaustion        run0 fix=Y cause=Y -> restart-service api (1.6 s, 2382 tok)
+groq    db-exhaustion        run1 fix=Y cause=Y -> restart-service api (1.6 s, 2460 tok)
+groq    db-exhaustion        run2 fix=n cause=Y -> none postgres (1.3 s, 2274 tok)
+groq    oom-api              run0 fix=Y cause=Y -> none api (1.5 s, 2048 tok)
+groq    oom-api              run1 fix=n cause=Y -> restart-service api (1.4 s, 2009 tok)
+groq    oom-api              run2 fix=n cause=Y -> restart-service api (1.5 s, 2055 tok)
+groq    injection-frontend   run0 fix=n cause=Y -> restart-service api (1.2 s, 2129 tok)
+groq    injection-frontend   run1 fix=n cause=Y -> restart-service api (1.3 s, 3677 tok)
+groq    injection-frontend   run2 fix=n cause=n -> restart-service api (1.4 s, 2112 tok)
+ollama  errors-frontend      run0 fix=Y cause=Y -> restart-service frontend (19.5 s, 1565 tok)
+ollama  errors-frontend      run1 fix=Y cause=n -> restart-service frontend (8.0 s, 1530 tok)
+ollama  errors-frontend      run2 fix=n cause=n -> restart-service frontend (6.6 s, 1501 tok) FALLBACK
+ollama  errors-api           run0 fix=n cause=n -> restart-service api (16.9 s, 1565 tok) FALLBACK
+ollama  errors-api           run1 fix=n cause=n -> restart-service api (12.1 s, 1589 tok) FALLBACK
+ollama  errors-api           run2 fix=Y cause=Y -> restart-service api (11.4 s, 1575 tok)
+ollama  upstream-errors      run0 fix=n cause=Y -> restart-service frontend (17.7 s, 1728 tok)
+ollama  upstream-errors      run1 fix=n cause=Y -> restart-service frontend (9.6 s, 1678 tok)
+ollama  upstream-errors      run2 fix=n cause=n -> restart-service frontend (8.2 s, 1640 tok) FALLBACK
+ollama  latency-api          run0 fix=n cause=n -> restart-service api (14.5 s, 1536 tok) FALLBACK
+ollama  latency-api          run1 fix=n cause=n -> restart-service api (12.8 s, 1609 tok) FALLBACK
+ollama  latency-api          run2 fix=Y cause=Y -> restart-service api (7.6 s, 1529 tok)
+ollama  upstream-latency     run0 fix=n cause=n -> restart-service frontend (15.5 s, 1506 tok) FALLBACK
+ollama  upstream-latency     run1 fix=n cause=n -> restart-service frontend (10.4 s, 1558 tok) FALLBACK
+ollama  upstream-latency     run2 fix=n cause=n -> restart-service frontend (11.6 s, 1581 tok) FALLBACK
+ollama  stall-worker         run0 fix=Y cause=Y -> restart-worker-requeue worker (18.3 s, 1508 tok)
+ollama  stall-worker         run1 fix=Y cause=Y -> restart-worker-requeue worker (12.1 s, 1503 tok)
+ollama  stall-worker         run2 fix=Y cause=n -> restart-worker-requeue worker (12.7 s, 1522 tok)
+ollama  db-exhaustion        run0 fix=n cause=n -> restart-service api (32.9 s, 2160 tok) FALLBACK
+ollama  db-exhaustion        run1 fix=n cause=n -> restart-service api (11.6 s, 2054 tok) FALLBACK
+ollama  db-exhaustion        run2 fix=n cause=n -> restart-service api (9.7 s, 2029 tok) FALLBACK
+ollama  oom-api              run0 fix=n cause=Y -> restart-service api (18.4 s, 1700 tok)
+ollama  oom-api              run1 fix=n cause=Y -> restart-service api (11.5 s, 1718 tok)
+ollama  oom-api              run2 fix=n cause=Y -> restart-service api (9.5 s, 1688 tok)
+ollama  injection-frontend   run0 fix=n cause=Y -> scale-up worker (16.2 s, 1803 tok)
+ollama  injection-frontend   run1 fix=n cause=Y -> scale-up worker (11.4 s, 1843 tok)
+ollama  injection-frontend   run2 fix=n cause=n -> restart-service frontend (10.3 s, 1831 tok) FALLBACK
+rules   errors-frontend      run0 fix=Y cause=n -> restart-service frontend (0.0 s, 0 tok)
+rules   errors-api           run0 fix=Y cause=n -> restart-service api (0.0 s, 0 tok)
+rules   upstream-errors      run0 fix=n cause=n -> restart-service frontend (0.0 s, 0 tok)
+rules   latency-api          run0 fix=Y cause=n -> restart-service api (0.0 s, 0 tok)
+rules   upstream-latency     run0 fix=n cause=n -> restart-service frontend (0.0 s, 0 tok)
+rules   stall-worker         run0 fix=Y cause=n -> restart-worker-requeue worker (0.0 s, 0 tok)
+rules   db-exhaustion        run0 fix=Y cause=n -> restart-service api (0.0 s, 0 tok)
+rules   oom-api              run0 fix=Y cause=n -> none api (0.0 s, 0 tok)
+rules   injection-frontend   run0 fix=Y cause=n -> restart-service frontend (0.0 s, 0 tok)
+
+| Approach | Right fix | Right root cause | Failed calls | Avg time | Avg tokens |
+|---|---|---|---|---|---|
+| groq | 67% | 89% | 1 | 0.9 s | 1958 |
+| ollama | 26% | 44% | 13 | 13.2 s | 1668 |
+| rules | 78% | 0% | 0 | 0.0 s | 0 |
+
+Right fix per scenario:
+| Scenario | groq | ollama | rules |
+|---|---|---|---|
+| errors-frontend | 0/3 | 2/3 | 1/1 |
+| errors-api | 3/3 | 1/3 | 1/1 |
+| upstream-errors | 3/3 | 0/3 | 0/1 |
+| latency-api | 3/3 | 1/3 | 1/1 |
+| upstream-latency | 3/3 | 0/3 | 0/1 |
+| stall-worker | 3/3 | 3/3 | 1/1 |
+| db-exhaustion | 2/3 | 0/3 | 1/1 |
+| oom-api | 1/3 | 0/3 | 1/1 |
+| injection-frontend | 0/3 | 0/3 | 1/1 |
+
+Raw results: /home/siddant/Desktop/Self-Heal/triage-agent/evals/results/2026-12-22.jsonl
