@@ -1,0 +1,11 @@
+# Hypothesis: stress workers eat the api container's 250m CPU limit, so requests are throttled ->
+# DemoHighLatency (or errors, if probes time out) within 2 min -> restart-service gives a fresh container.
+apiVersion: chaos-mesh.org/v1alpha1
+kind: StressChaos
+metadata: { name: cpu-stress, namespace: demo }
+spec:
+  mode: all
+  selector: { namespaces: [demo], labelSelectors: { app: api } }
+  containerNames: [api]
+  stressors: { cpu: { workers: 4, load: 100 } }
+  duration: 15m                                   # backstop; gameday.py removes it earlier

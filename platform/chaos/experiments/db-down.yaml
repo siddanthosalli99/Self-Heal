@@ -1,0 +1,10 @@
+# Hypothesis: DemoPostgresDown fires within 2 min. It has no runbook on purpose (a human looks at the
+# database), so automation does not shorten the outage; the app recovers by itself once Postgres is back.
+apiVersion: chaos-mesh.org/v1alpha1
+kind: PodChaos
+metadata: { name: db-down, namespace: demo }
+spec:
+  action: pod-failure        # swaps the container images for "pause" for `duration`, then puts them back
+  mode: all
+  selector: { namespaces: [demo], labelSelectors: { app: postgres } }
+  duration: 4m               # the length of the outage is our choice, not a measurement

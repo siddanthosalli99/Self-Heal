@@ -1,0 +1,14 @@
+# Hypothesis: the frontend stays "Ready" but every page takes over 1 s -> DemoHighLatency on frontend
+# within 2 min -> restart-service. The new pod has a clean network path, so the restart fixes it.
+# (Like one pod on a bad node. A network that is slow for every pod would NOT be fixed by a restart.)
+apiVersion: chaos-mesh.org/v1alpha1
+kind: NetworkChaos
+metadata: { name: network-delay, namespace: demo }
+spec:
+  action: delay
+  mode: all
+  selector: { namespaces: [demo], labelSelectors: { app: frontend } }
+  direction: to
+  externalTargets: [api.demo.svc.cluster.local]   # the Service IP: the frontend never talks to pod IPs directly
+  delay: { latency: 800ms }                       # handshake + request = 2 trips = ~1.6 s per call
+  duration: 15m                                   # backstop; gameday.py removes it earlier

@@ -1,0 +1,9 @@
+# Hypothesis: Kubernetes alone replaces the api pod in under 30 s. Too short for an alert,
+# so the runbook engine has nothing to do and automation makes no difference.
+apiVersion: chaos-mesh.org/v1alpha1
+kind: PodChaos
+metadata: { name: pod-kill, namespace: demo }
+spec:
+  action: pod-kill
+  mode: all
+  selector: { namespaces: [demo], labelSelectors: { app: api } }
