@@ -1,7 +1,7 @@
 # CI (.github/workflows/triage-agent.yml) overwrites `tag` with the commit SHA.
 image:
   repository: ghcr.io/siddanthosalli99/triage-agent
-  tag: e87bceb50e9e0245c0b86e3777e96cd6b8346e4a
+  tag: 580fe1ad3d3d201f2f62973fbd9eb982e23d3305
 providers: groq             # tried in order, then rule-based. e.g. "groq,ollama"
 groqModel: openai/gpt-oss-120b
 maxCallsPerDay: 30          # quota guard: Groq free tier allows 100/day (2026-12), leave room for evals
