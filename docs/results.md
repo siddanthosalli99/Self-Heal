@@ -150,3 +150,15 @@ One run on `m7i-flex.large` (2 vCPU, 8 GB) in Mumbai, k3s v1.37.4.
 - **Not fully hands-off:** the first `make gitops` failed because the laptop's connection to GitHub was reset while downloading the Argo CD chart. The retry worked and isn't included in the 4 min 6 s.
 - **The AI got this one wrong.** It blamed "secret postgres not found", a startup event from a few minutes earlier that had already resolved, and suggested no fix. The `rules.yaml` fallback restarted the api and frontend. Same weakness as in the game days: old events mislead the model.
 - **Cost:** the cluster ran for about 14 minutes, roughly $0.03 of credits at $0.10075 an hour plus an estimate for the public IP and disk.
+
+## Failure types that recover without a human (summary of the phases above)
+
+| Failure type | Recovers without a human? | By |
+|---|---|---|
+| High error rate, high latency, stuck worker, database connections used up, slow network path | Yes (5) | Runbook engine |
+| Memory leak, killed pod, CPU starvation | Yes (3) | Kubernetes |
+| Release that returns errors | Yes (1) | Argo Rollouts canary |
+| Crash-looping release | No, one approval click | Runbook engine |
+| Database down | No, no runbook on purpose | A human |
+
+**9 of 11 failure types (82%).** This counts types that recovered on their own at least once, not a success rate over many incidents. The slow network path also failed once, when the AI disagreed and nobody clicked.

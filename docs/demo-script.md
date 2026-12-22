@@ -1,0 +1,88 @@
+# Demo video script (about 4 minutes)
+
+One live failure, from break to heal. The wait for the alert (about 95 s) is when you explain the architecture, so there is nothing to cut.
+
+Rehearsed on 2026-12-22 with the API latency fault: page slow at 0:00, alert at 1:34, fix at 1:39, page fast again by 1:50.
+
+## Before recording
+
+1. `make status`: every pod is Running. Nothing is firing in Grafana.
+2. Leave **at least 15 minutes** since the last fault or restart. The engine has a 10-minute cooldown per service, and old events mislead the AI.
+3. Open four terminals:
+
+```bash
+kubectl --context kind-self-heal -n demo port-forward svc/frontend 18080:8000
+```
+
+```bash
+kubectl --context kind-self-heal -n demo port-forward svc/api 18081:8000
+```
+
+```bash
+kubectl --context kind-self-heal -n monitoring port-forward svc/kube-prometheus-stack-grafana 3000:80
+```
+
+```bash
+make approvals
+```
+
+4. Open these tabs: the shop (http://localhost:18080), Grafana's "Demo app" dashboard (http://localhost:3000), the Slack channel, the GitHub repo.
+5. **Hide secrets.** Don't show the Grafana password, `.env`, or an approval link that is still valid.
+
+## Script
+
+**0:00 – 0:25 · What it is** *(screen: README)*
+
+> "This is a Kubernetes platform that repairs itself. It deploys from Git, spots failures, works out the cause and applies a fix from an approved list. An AI agent helps with the diagnosis, but it can't run anything. It all runs on my laptop, at zero cost."
+
+**0:25 – 0:45 · Healthy** *(screen: the shop, then Grafana)*
+
+> "This small shop is my test patient. The page loads in about 40 milliseconds, and the dashboard is quiet. Now I'll break it."
+
+**0:45 · Break it** *(screen: terminal, then refresh the shop)*
+
+```bash
+curl -X POST "localhost:18081/faults/latency?on=true"
+```
+
+> "Every API request now takes two extra seconds. Look at the page: it's slow. But every Kubernetes health check is still green, so Kubernetes won't do anything."
+
+**1:00 – 2:15 · While the alert builds** *(screen: architecture diagram, then the Grafana latency graph climbing)*
+
+> "Prometheus needs about a minute and a half, because I want a sustained problem and not one slow request. When the alert fires, it goes to my runbook engine. The engine asks the AI agent, which reads metrics, logs and events with read-only access. The engine then checks the answer: is this fix on the list, is this service allowed, did we just try this, is the alert real? If the AI agrees with my fixed rules, a low-risk fix runs. If they disagree, it waits for me."
+
+**2:15 – 3:00 · It heals** *(screen: Slack, then refresh the shop)*
+
+> "There are two alerts, API and frontend. For the API, the AI and the rules agree, so the engine restarts it by itself. For the frontend, the rules would restart the frontend, which is useless, because it's only slow while it waits for the API. The AI points at the API instead. That's a disagreement, so it asks me."
+>
+> *(refresh)* "And the page is fast again. I didn't touch anything."
+
+**3:00 – 3:25 · Proof** *(screen: terminal)*
+
+```bash
+make audit
+```
+
+> "Every decision is in the audit log: the alert, the diagnosis, the fix, and 'verified', which means the alert stayed clear for a minute. The approval link that's left over does nothing now, because the engine checks the alert again before acting."
+
+**3:25 – 4:00 · Numbers and honesty** *(screen: README results)*
+
+> "I tested it with chaos experiments. On a slow network path, the app never recovered without automation, and took 85 seconds with it. For a killed pod it made no difference, because Kubernetes already handles that. The AI is wrong about a third of the time, which is why it only advises. One game day showed a disagreement leaving the app broken for ten minutes. I wrote the postmortem and changed the engine."
+
+**4:00 · Close** *(screen: repo)*
+
+> "The same repo rebuilds all of this on AWS with Terraform. The code, the postmortems and the raw results are public."
+
+## If something goes differently
+
+| What you see | What to do |
+|---|---|
+| The AI suggests something else for the frontend, or "none" | Read out what it says. If it says none or agrees with the rules, the frontend gets restarted too. The API fix is the same either way |
+| The AI disagrees about the API, so nothing runs | Open the Slack link and click Reject. The rules fix runs right away |
+| "blocked: cooldown" | You recorded too soon after the last run. Wait 10 minutes |
+| No AI message | The free quota is used up or the network is down. The rules still fix it. Say so, it's a feature |
+| You want to stop | `curl -X POST "localhost:18081/faults/latency?on=false"` |
+
+After a restart, the terminal with the API port-forward has to be started again.
+
+**Bad deploys:** the canary rollback isn't in the live part, because it needs a broken commit and a revert. Show the timeline in `docs/results.md` if someone asks.

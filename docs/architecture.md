@@ -35,7 +35,6 @@ flowchart LR
   engine -->|diagnosis + approval link| slack[Slack webhook]
   slack --> me[Me: approval page]
   me -->|approve / reject| engine
-  engine -->|postmortem draft| gh
 ```
 
 ## The four stories it demonstrates
@@ -45,7 +44,7 @@ flowchart LR
 | **Normal deploy** | push → CI builds and scans image → CI bumps tag in Git → Argo CD syncs → Rollouts deploys |
 | **Bad deploy** | Rollouts sends a small slice of traffic to the new version → Prometheus analysis sees errors → automatic rollback |
 | **3 a.m. incident** | alert → Alertmanager → runbook engine → agent investigates (read-only) → proposes a runbook → engine validates → low risk runs, risky waits for Slack approval → verify → undo if not recovered → audit log |
-| **Next morning** | engine opens a postmortem draft as a pull request |
+| **Next morning** | a postmortem is written by hand from the audit log (`docs/postmortems/`); drafting it automatically as a pull request is not built |
 
 ## Namespaces
 
@@ -72,4 +71,4 @@ flowchart LR
 
 ## Resource budget (16 GB laptop)
 
-Measured: an empty kind node uses ~550 MB. Target is the full stack under ~8 GB, leaving room for the OS, browser and (when needed) Ollama. Every workload sets requests/limits; Prometheus and Loki keep 1–2 days of data.
+Measured: an empty kind node uses ~550 MB, the full stack ~4 GB. The limit is ~8 GB, leaving room for the OS, browser and (when needed) Ollama. Every workload sets requests/limits; Prometheus and Loki keep 1–2 days of data.

@@ -216,3 +216,65 @@
 - I ran it as the AWS root user. A separate admin identity with MFA is the right way.
 - One node and one run, so no high availability, and the timings are examples.
 - Terraform isn't checked in CI yet, only with `make cloud-test`.
+
+## Phase 10: Postmortems, docs and demo
+
+**What I built (30-second version):** Three blameless postmortems from my game days, a README that opens with measured results, and a four-minute demo in which the app breaks and heals live.
+
+**Talking points**
+- **The best incidents were the platform's own failures:** a fix stuck behind an unanswered approval, a database alert that couldn't fire, and an alert that named the wrong cause.
+- **Blameless means looking for the missing safeguard.** "Nobody clicked" isn't a root cause. "The approval had no safe default" is, and it led to a code change.
+- **Every action has a status.** Several are still open, and the postmortems say so.
+- **I report results that don't flatter me.** The automation mattered in one of four chaos experiments, and the rules beat the AI at picking fixes.
+
+**Likely questions**
+- Q: Why did you write the postmortems by hand and not generate them?
+  A: The audit log gave me exact times, but the value is in working out why. My original plan was an automatic draft as a pull request. I haven't built it, and it would mean giving the platform write access to GitHub.
+
+**Limitations**
+- The incidents were planned, so the pressure and confusion of a real one are missing.
+
+---
+
+# Final interview sheet
+
+Read this the day before. Details are in the phase sections above.
+
+## Tell me about your project (60 seconds)
+
+"I built a Kubernetes platform that detects failures, diagnoses them and fixes them safely. Code goes through GitHub Actions and Argo CD, with canary releases that roll back on their own. When an alert fires, my runbook engine asks an AI agent for a diagnosis, checks the answer against strict limits, runs an approved fix and confirms that it worked. If the fix is risky, or the AI disagrees with my rules, it waits for a human. I tested it with chaos experiments. On a slow network path the app never recovered without it, and took 85 seconds with it. It runs on my laptop, Terraform rebuilds it on AWS, and it cost nothing."
+
+## Numbers to remember
+
+| Number | Meaning |
+|---|---|
+| 85 s vs never | recovery from a slow network path, with rules vs without automation |
+| 70–100 s | time to detect, which is most of the recovery time |
+| 9 of 11 | failure types that recover without a human (5 engine, 3 Kubernetes, 1 canary) |
+| about 90 s | a bad canary is rolled back |
+| 67% / 78% / 26% | right fix: Groq / rules / local model |
+| 0 vs 6 of 27 | wrong fixes run automatically: rules + Groq vs rules alone |
+| 4 min 6 s | platform rebuilt from Git on AWS |
+
+These are mostly single runs. Say so before they ask.
+
+## Questions that cover the whole project
+
+- Q: Isn't this just restarting pods?
+  A: Mostly, yes. Three of my four runbooks are restart, requeue plus restart, and abort a release, and the fourth adds a replica. The work is in deciding when a restart is safe, which service to restart, and whether it helped. A restart buys time. Somebody still has to fix the bug.
+- Q: What was the hardest bug?
+  A: A broken release passed my canary check. The load generator reused one connection, and Kubernetes Services balance per connection, so the canary got no traffic and looked healthy. The fix was one header. The lesson was to check that the thing you're measuring is really being used.
+- Q: Which decision would you change?
+  A: One replica per service. It saved RAM, but each automatic restart costs about 7 seconds of downtime. I'd run two.
+- Q: Would you let this run in production?
+  A: Not as it is. I'd start in dry-run mode, compare its choices with what the on-call engineer does, and then enable one low-risk runbook at a time. It would also need more than one replica, real login on the approval page, and an audit log stored outside the cluster.
+- Q: Is the AI needed at all?
+  A: No, and that's on purpose. The rules fix most things alone. The AI helps when the service that alerts isn't the one that's broken: it got those right 6 out of 6 times, and the rules got none. It also gives the on-call person a written diagnosis.
+- Q: How do you stop the AI doing damage?
+  A: It never holds the power to. It has read-only access, returns a runbook name from a fixed list, and the engine checks it again. If it disagrees with the rules, a human decides. I tested it with instructions hidden in log lines: the local model followed them, and the guardrails would have sent that to a human.
+- Q: What happens if the platform itself breaks?
+  A: If the AI is down, the rules decide. If the engine is down, alerts still fire and Alertmanager retries, but nothing gets fixed. That's a single point of failure I accepted on one laptop.
+- Q: How did you use AI to build it?
+  A: I used Claude Code to write much of the code, and I made the decisions and tested against real failures. The bugs that mattered showed up in live tests, after the unit tests had passed.
+- Q: What would you build next?
+  A: Give the AI only recent events, since old ones misled it in three separate places. Then signed images, and Terraform checks in CI.

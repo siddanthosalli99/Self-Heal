@@ -265,3 +265,21 @@
 - `aws login` also installed 28 AWS skills, an AWS MCP server and an auto-update hook in the user-level Claude Code config. Optional, not used by this project.
 - Idea: give the AI only recent or unresolved events, since old ones have now misled it in Phases 8 and 9.
 - Phase 10: postmortems, README, demo script.
+
+## Session 11 — 2026-12-22 (Phase 10: postmortems, docs and demo)
+
+### Done
+- Three blameless postmortems in `docs/postmortems/`: unanswered AI approval, silent database alert, CPU starvation reported as OOM. Times come from the engine's audit log and `platform/chaos/results.jsonl`.
+- `README.md` (results first, limitations included), `docs/demo-script.md` (about 4 minutes), final interview sheet at the end of `docs/interview-notes.md`.
+- `docs/results.md`: 9 of 11 failure types recover without a human (82%).
+- Demo rehearsed live: API latency fault → alert at 1:34 → API restarted at 1:39 → page fast again by 1:50, no human. For the frontend alert the AI pointed at the API, so that one went to approval.
+
+### Decisions
+- **Automatic postmortem pull requests are not built.** Phase 10 only asks for written postmortems, and the feature would need GitHub write access from the cluster. `CLAUDE.md` and `docs/architecture.md` no longer claim it.
+- The canary rollback is not in the live demo: it needs a broken commit and a revert.
+
+### Open / next
+- Record the demo video and link it in the README.
+- README quick start for other people (own passwords, no sealing key) is written but not tested on a second machine.
+- Open postmortem actions: give the AI only recent events, rename `DemoContainerOOMKilled`, add CPU throttling to the evidence, avoid a frontend restart when the database is down.
+- AWS: turn on MFA for the root user. The Free plan expires 2027-03-08.

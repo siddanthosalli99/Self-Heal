@@ -51,7 +51,7 @@ The story it demonstrates:
 1. **Normal day:** push code → CI tests, scans and builds it → GitOps deploys it automatically.
 2. **Bad deploy:** the new version goes to a small slice of traffic first; if errors rise, it rolls back automatically.
 3. **3 a.m. incident:** monitoring fires an alert → the AI triage agent investigates (metrics, logs, events, recent changes) → proposes a fix from an approved list → low-risk fixes run automatically, risky ones need my approval via Slack → the platform verifies the fix worked (and undoes it if not) → everything is audit-logged.
-4. **Next morning:** a postmortem draft is waiting as a pull request.
+4. **Next morning:** a postmortem is written from the audit log. (Planned as an automatic pull request; not built, see PROGRESS.md session 11.)
 
 How I interact with it: Grafana dashboards, Slack messages, a small approval web page, the terminal and GitHub.
 
@@ -62,7 +62,7 @@ Code push → CI (test, scan, build) → GitOps deploy (canary)
      ↓
 Metrics + logs → Alerts → Runbook engine ⇄ AI triage agent
                               ↓ (approval if risky)
-                     Fix → verify → audit log → postmortem PR
+                     Fix → verify → audit log → postmortem
 ```
 
 ---
@@ -127,6 +127,7 @@ self-healing-platform/
 │   ├── runbooks.md
 │   ├── results.md            # measured numbers
 │   ├── interview-notes.md    # concepts + talking points, per phase
+│   ├── demo-script.md        # 4-minute demo video
 │   └── postmortems/
 ├── app/
 │   ├── frontend/
