@@ -219,7 +219,7 @@
 
 ## Phase 10: Postmortems, docs and demo
 
-**What I built (30-second version):** Three blameless postmortems from my game days, a README that opens with measured results, and a four-minute demo in which the app breaks and heals live.
+**What I built (30-second version):** Three blameless postmortems from my game days, a README that opens with measured results, and a demo script under five minutes in which the app breaks and heals live.
 
 **Talking points**
 - **The best incidents were the platform's own failures:** a fix stuck behind an unanswered approval, a database alert that couldn't fire, and an alert that named the wrong cause.

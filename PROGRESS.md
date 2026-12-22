@@ -270,9 +270,9 @@
 
 ### Done
 - Three blameless postmortems in `docs/postmortems/`: unanswered AI approval, silent database alert, CPU starvation reported as OOM. Times come from the engine's audit log and `platform/chaos/results.jsonl`.
-- `README.md` (results first, limitations included), `docs/demo-script.md` (about 4 minutes), final interview sheet at the end of `docs/interview-notes.md`.
+- `README.md` (results first, limitations included), `docs/demo-script.md` (under 5 minutes), final interview sheet at the end of `docs/interview-notes.md`.
 - `docs/results.md`: 9 of 11 failure types recover without a human (82%).
-- Demo rehearsed live: API latency fault → alert at 1:34 → API restarted at 1:39 → page fast again by 1:50, no human. For the frontend alert the AI pointed at the API, so that one went to approval.
+- Demo rehearsed live: API latency fault → alert at 1:34 → API restarted at 1:39 → page fast again by 1:50, verified at 3:39, no human. For the frontend alert the AI pointed at the API, so that one went to approval.
 
 ### Decisions
 - **Automatic postmortem pull requests are not built.** Phase 10 only asks for written postmortems, and the feature would need GitHub write access from the cluster. `CLAUDE.md` and `docs/architecture.md` no longer claim it.

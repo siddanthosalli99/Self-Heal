@@ -127,7 +127,7 @@ self-healing-platform/
 │   ├── runbooks.md
 │   ├── results.md            # measured numbers
 │   ├── interview-notes.md    # concepts + talking points, per phase
-│   ├── demo-script.md        # 4-minute demo video
+│   ├── demo-script.md        # demo video, under 5 minutes
 │   └── postmortems/
 ├── app/
 │   ├── frontend/

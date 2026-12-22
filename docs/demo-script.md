@@ -1,8 +1,8 @@
-# Demo video script (about 4 minutes)
+# Demo video script (about 4 min 45 s)
 
 One live failure, from break to heal. The wait for the alert (about 95 s) is when you explain the architecture, so there is nothing to cut.
 
-Rehearsed on 2026-12-22 with the API latency fault: page slow at 0:00, alert at 1:34, fix at 1:39, page fast again by 1:50.
+Rehearsed on 2026-12-22 with the API latency fault: page slow at 0:00, alert at 1:34, fix at 1:39, page fast again by 1:50, fix logged as verified at 3:39 (all counted from the moment the fault is switched on).
 
 ## Before recording
 
@@ -57,21 +57,21 @@ curl -X POST "localhost:18081/faults/latency?on=true"
 >
 > *(refresh)* "And the page is fast again. I didn't touch anything."
 
-**3:00 – 3:25 · Proof** *(screen: terminal)*
+**3:00 – 3:50 · Numbers and honesty** *(screen: README results)*
+
+> "I tested it with chaos experiments. On a slow network path, the app never recovered without automation, and took 85 seconds with it. For a killed pod it made no difference, because Kubernetes already handles that. The AI is wrong about a third of the time, which is why it only advises. One game day showed a disagreement leaving the app broken for ten minutes. I wrote the postmortem and changed the engine."
+
+**3:50 – 4:25 · The same thing on AWS** *(screen: repo, `infra/terraform`, a postmortem)*
+
+> "The same repo rebuilds all of this on AWS with Terraform. The code, the postmortems and the raw results are public."
+
+**4:25 · Proof, and close** *(screen: terminal; not before 4:25, "verified" is logged 3 min 39 s after the break)*
 
 ```bash
 make audit
 ```
 
 > "Every decision is in the audit log: the alert, the diagnosis, the fix, and 'verified', which means the alert stayed clear for a minute. The approval link that's left over does nothing now, because the engine checks the alert again before acting."
-
-**3:25 – 4:00 · Numbers and honesty** *(screen: README results)*
-
-> "I tested it with chaos experiments. On a slow network path, the app never recovered without automation, and took 85 seconds with it. For a killed pod it made no difference, because Kubernetes already handles that. The AI is wrong about a third of the time, which is why it only advises. One game day showed a disagreement leaving the app broken for ten minutes. I wrote the postmortem and changed the engine."
-
-**4:00 · Close** *(screen: repo)*
-
-> "The same repo rebuilds all of this on AWS with Terraform. The code, the postmortems and the raw results are public."
 
 ## If something goes differently
 
