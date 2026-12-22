@@ -1,10 +1,12 @@
 """Safety behaviour of the runbook engine, against a fake cluster (no Kubernetes needed)."""
 import dataclasses
+import inspect
 import sys
 import time
 from pathlib import Path
 
 import pytest
+import yaml
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "engine"))
@@ -340,3 +342,10 @@ def test_click_after_expiry_still_runs_the_rules_fix(tmp_path):
     assert eng.decide(aid, token, True) == "expired"
     wait_for(lambda: ops.calls)
     assert ops.calls == [("restart", "frontend")]
+
+
+def test_approvals_expire_before_alertmanager_resends():
+    values = yaml.safe_load((Path(__file__).resolve().parents[3] / "platform/monitoring/values.yaml").read_text())
+    repeat = values["alertmanager"]["config"]["route"]["repeat_interval"]
+    ttl = inspect.signature(Engine).parameters["approval_ttl_seconds"].default
+    assert repeat.endswith("m") and ttl + 120 <= int(repeat[:-1]) * 60     # room for the fix to clear the alert

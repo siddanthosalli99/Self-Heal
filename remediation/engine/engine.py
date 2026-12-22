@@ -56,8 +56,9 @@ def safe(text, limit=300):
 
 
 class Engine:
+    # Approvals expire (12 min) before Alertmanager re-sends a firing alert (repeat_interval 15 min), or both start a fix.
     def __init__(self, runbooks, rules, ops, audit_path, dry_run=False, max_actions_per_hour=6,
-                 approval_ttl_seconds=900, public_url="http://localhost:8090",
+                 approval_ttl_seconds=720, public_url="http://localhost:8090",
                  settle_seconds=30, poll_seconds=15, clear_seconds=60):
         self.runbooks, self.rules, self.ops = runbooks, rules, ops
         self.audit_path = Path(audit_path)

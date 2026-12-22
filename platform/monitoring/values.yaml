@@ -33,7 +33,7 @@ alertmanager:
       group_by: [alertname, service]
       group_wait: 10s           # default 30s; faster hand-off = lower MTTR
       group_interval: 1m
-      repeat_interval: 15m      # still firing after the cooldown? the engine gets another go
+      repeat_interval: 15m      # still firing after the cooldown? the engine gets another go (keep above its 12 min approval expiry)
       routes:
         - receiver: runbook-engine
           matchers: ['alertname=~"Demo.*"']
