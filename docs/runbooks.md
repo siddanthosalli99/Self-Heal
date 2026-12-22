@@ -56,12 +56,13 @@ If it doesn't: undo when the action has an inverse (`scale-up`), then post "need
 ## Audit log
 
 Append-only JSON lines at `/data/audit.jsonl` (PVC) and on stdout (so Loki has a copy). `make audit` shows the last 30.
-Events: `alert_received`, `no_runbook`, `blocked` (+ reason), `approval_requested`, `approved`/`rejected`/`approval_expired`, `action_started`, `dry_run`, `requeued`, `action_done`, `verified`, `verify_failed`, `undone`, `action_failed`. Approval tokens are never logged there.
+Events: `alert_received`, `triage` (provider, pick, confidence, tokens) / `triage_failed`, `no_runbook`, `blocked` (+ reason), `approval_requested`, `approved`/`rejected`/`approval_expired`, `action_started`, `dry_run`, `requeued`, `action_done`, `verified`, `verify_failed`, `undone`, `action_failed`. Approval tokens are never logged there.
 
 ## Kill switches
 
 - `dryRun: true` in `charts/runbook-engine/values.yaml`: log what would be done, touch nothing.
 - Delete a rule from `rules.yaml` to stop automating one alert.
+- `triageUrl: ""` in `charts/runbook-engine/values.yaml`: no AI agent, rules only.
 
 ## GitOps and the engine
 
@@ -70,3 +71,17 @@ Argo CD self-heal would undo a restart or scale-up, so the demo-app Argo CD app 
 ## RBAC
 
 ServiceAccount `remediation/runbook-engine`, Role in `demo` only: `get, patch` on `rollouts`, `patch` on `rollouts/status`, `deletecollection` on pods (used only for a restart when no pod is available). It can't read Secrets or touch any other namespace.
+
+## The AI triage agent (Phase 7)
+
+On every firing alert the engine POSTs `{alert, service, runbook catalog, rules.yaml pick}` to `triage-agent` (60 s timeout) and gets back `{summary, root_cause, evidence, confidence, runbook, service}`.
+
+| Agent answer | What the engine does |
+|---|---|
+| same runbook + service as `rules.yaml` | normal path (low risk runs on its own) |
+| a different runbook or service, or a runbook for an alert with no rule | **waits for approval** (Slack link says "AI suggestion") |
+| `none`, timeout, error, malformed | `rules.yaml` decides, as before |
+
+Either way the pick goes through the same `check()`: allowlisted runbook, target inside its blast radius, cooldown, rate limit, alert really firing.
+The diagnosis is posted to Slack with links and Slack markup stripped (the model's text comes from untrusted logs).
+Agent RBAC: ServiceAccount `remediation/triage-agent`, `get, list` on pods, pods/log, events and Rollouts in `demo`. Nothing that writes.
