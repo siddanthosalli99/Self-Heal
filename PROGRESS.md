@@ -176,7 +176,7 @@
 - Restart downtime measured: ~7 s per restart with 1 replica (`docs/results.md`).
 
 ### Open / next
-- **Slack webhook not set up yet**: notifications only go to the engine log (including approval links with their token). To add it, the user runs:
-  `make slack-seal` (asks for the URL hidden, writes `charts/runbook-engine/templates/slack-sealed-secret.yaml`).
+- ~~Slack webhook~~ → **done 2026-12-22**: free workspace "Self Heal Lab", channel `#incidents`, webhook sealed with `make slack-seal` (URL never in chat or on a command line), committed as `charts/runbook-engine/templates/slack-sealed-secret.yaml`. The engine reads it at startup, so after re-sealing, delete the engine pod.
+- ~~db_exhaustion rerun~~ → **verified 2026-12-22**: alert 01:02:13 → api pod deleted and recreated the same second → verified 01:03:43, no human.
 - `scale-up` is tested in unit tests only (no rule maps to it); the Phase 7 agent can choose it.
 - Phase 7: AI triage agent. Add an engine endpoint around `Engine.propose()` so the agent only sends a runbook ID + service and gets the same checks.
