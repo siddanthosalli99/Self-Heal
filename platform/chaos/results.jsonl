@@ -1,0 +1,2 @@
+{"experiment": "pod-kill", "automation": true, "started": "2026-12-22T09:23:38", "mttd_s": null, "alerts": {}, "user_impact_from_s": 1.0, "mttr_s": 12.0, "bad_probes": 9, "probes": 148, "engine": []}
+{"experiment": "network-delay", "automation": true, "started": "2026-12-22T09:26:32", "mttd_s": 90, "alerts": {"DemoHighLatency/frontend": 90}, "user_impact_from_s": 0.8, "mttr_s": null, "bad_probes": 368, "probes": 368, "engine": [{"s": 90, "event": "approval_requested", "alert": "DemoHighLatency", "runbook": "restart-service", "service": "api"}]}
