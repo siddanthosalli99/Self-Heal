@@ -3,8 +3,8 @@ image:
   repository: ghcr.io/siddanthosalli99/triage-agent
   tag: 2c86a341d988ee652cc7677a4d7be8515a33f969
 providers: groq             # tried in order, then rule-based. e.g. "groq,ollama"
-groqModel: llama-3.3-70b-versatile
-maxCallsPerDay: 50          # quota guard per provider, well under the free tier's daily limit
+groqModel: openai/gpt-oss-120b
+maxCallsPerDay: 30          # quota guard: Groq free tier allows 100/day (2026-12), leave room for evals
 resources:
   requests: { cpu: 20m, memory: 64Mi }
   limits: { cpu: 250m, memory: 192Mi }

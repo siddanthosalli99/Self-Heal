@@ -40,7 +40,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--providers", default="groq,rules")
     ap.add_argument("--runs", type=int, default=3)
-    ap.add_argument("--pause", type=float, default=2.0, help="seconds between model calls (free-tier per-minute limits)")
+    ap.add_argument("--pause", type=float, default=20.0, help="seconds between model calls (free-tier per-minute limits)")
     args = ap.parse_args()
     catalog, rules = load_catalog()
     scenarios = [s for s in yaml.safe_load((HERE / "scenarios.yaml").read_text()) if (HERE / "evidence" / f"{s['id']}.txt").exists()]

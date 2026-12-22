@@ -12,7 +12,7 @@ from pathlib import Path
 import httpx
 
 DEFAULTS = {
-    "groq": ("https://api.groq.com/openai/v1", "llama-3.3-70b-versatile"),
+    "groq": ("https://api.groq.com/openai/v1", "openai/gpt-oss-120b"),
     "gemini": ("https://generativelanguage.googleapis.com/v1beta/openai", "gemini-2.5-flash"),
     "ollama": ("http://localhost:11434/v1", "qwen2.5:3b"),
 }
@@ -41,7 +41,7 @@ class LLM:
 
     def chat(self, system, user, cache_key=""):
         """Returns (text, tokens used). Raises on any HTTP or format problem: the caller falls back."""
-        body = {"model": self.model, "temperature": 0.2, "max_tokens": 500,
+        body = {"model": self.model, "temperature": 0.2, "max_tokens": 1000,
                 "response_format": {"type": "json_object"},
                 "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}]}
         path = None

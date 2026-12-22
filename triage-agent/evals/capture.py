@@ -39,6 +39,12 @@ def main(ids):
              forward(f"svc/{fault['service']}", "demo", 18000, 8000)]
     prom, app = "http://localhost:19090", "http://localhost:18000"
     try:
+        # Start clean: a Demo alert left over from the last fault would be captured as this one's evidence.
+        clean_by = time.time() + 300
+        while httpx.get(f"{prom}/api/v1/query", params={"query": 'ALERTS{alertname=~"Demo.*"}'}).json()["data"]["result"]:
+            if time.time() > clean_by:
+                sys.exit("alerts from an earlier fault are still active; try again later")
+            time.sleep(10)
         httpx.post(f"{app}/faults/{fault['name']}", params={"on": "true"}, timeout=10).raise_for_status()
         print(f"fault {fault['name']} on {fault['service']}: on", flush=True)
         todo, deadline = list(scenarios), time.time() + 360

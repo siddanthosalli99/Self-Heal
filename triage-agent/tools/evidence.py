@@ -55,7 +55,7 @@ def metrics():
 
 
 def logs(service, minutes=5, limit=200, top=12):
-    """Warnings/errors and failed requests from Loki, repeated lines collapsed into counts."""
+    """Warnings/errors, failed and slow requests from Loki, repeated lines collapsed into counts."""
     q = f'{{namespace="{NS}", app="{service}"}}'
     end = time.time_ns()
     data = _get(f"{LOKI}/loki/api/v1/query_range", query=q, limit=limit, direction="backward",
@@ -68,12 +68,14 @@ def logs(service, minutes=5, limit=200, top=12):
             except ValueError:
                 seen[line[:200]] += 1     # not JSON: keep it raw (a crash traceback, say)
                 continue
-            if e.get("level") == "INFO" and int(e.get("status", 0)) < 400:
-                continue                  # healthy traffic says nothing
+            slow = float(e.pop("duration_ms", 0) or 0) >= 1000   # dropped so equal requests collapse into one line
+            if e.get("level") == "INFO" and int(e.get("status", 0)) < 400 and not slow:
+                continue                  # fast, healthy traffic says nothing
+            if slow:
+                e["slow"] = "over 1 s"
             e.pop("ts", None)
-            e.pop("duration_ms", None)    # so equal requests collapse into one line
             seen[json.dumps(e)[:300]] += 1
-    return [f"{n}x {line}" for line, n in seen.most_common(top)] or ["(no warnings or errors)"]
+    return [f"{n}x {line}" for line, n in seen.most_common(top)] or ["(no warnings, errors or slow requests)"]
 
 
 def kubernetes(service):
@@ -83,6 +85,8 @@ def kubernetes(service):
     except config.ConfigException:
         config.load_kube_config()
     core, custom = client.CoreV1Api(), client.CustomObjectsApi()
+    now = datetime.now(timezone.utc)
+    ago = lambda t: f"{int((now - t).total_seconds() // 60)}m ago" if t else "?"  # noqa: E731
     out = []
     for p in core.list_namespaced_pod(NS).items:
         if p.status.phase == "Succeeded":
@@ -90,16 +94,19 @@ def kubernetes(service):
         for c in p.status.container_statuses or []:
             last = c.last_state.terminated
             waiting = c.state.waiting.reason if c.state.waiting else ""
-            out.append(f"pod {p.metadata.name}: ready={c.ready} restarts={c.restart_count} {waiting}"
+            out.append(f"pod {p.metadata.name} (started {ago(p.status.start_time)}): ready={c.ready} "
+                       f"restarts={c.restart_count} {waiting}"
                        + (f" last_exit={last.reason}/{last.exit_code}" if last else ""))
             if waiting == "CrashLoopBackOff" and p.metadata.labels.get("app") == service:
                 tail = core.read_namespaced_pod_log(p.metadata.name, NS, container=c.name, previous=True, tail_lines=3)
                 out += [f"  previous log: {line[:200]}" for line in tail.splitlines()]
-    cutoff = datetime.now(timezone.utc) - timedelta(minutes=15)
+    cutoff = now - timedelta(minutes=15)
     events = [e for e in core.list_namespaced_event(NS, field_selector="type=Warning").items
               if (e.last_timestamp or e.event_time or cutoff) > cutoff]
     events.sort(key=lambda e: e.last_timestamp or e.event_time)
-    out += [f"event {e.reason} {e.involved_object.name} (x{e.count or 1}): {e.message[:150]}" for e in events][-8:]
+    # The age matters: probe failures while a new pod starts are normal, not the incident.
+    out += [f"event {ago(e.last_timestamp or e.event_time)} {e.reason} {e.involved_object.name} (x{e.count or 1}): "
+            f"{e.message[:150]}" for e in events][-8:]
     try:
         ro = custom.get_namespaced_custom_object("argoproj.io", "v1alpha1", NS, "rollouts", service)
         s = ro.get("status", {})

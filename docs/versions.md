@@ -100,5 +100,5 @@ Pinned in `remediation/engine/requirements.txt`. The image uses the same `python
 |---|---|---|
 | `ollama/ollama` image | `0.40.25@sha256:d7716607…` (full digest in `Makefile`) | local model server, Docker, 127.0.0.1 only, 4 GB cap (`make ollama-up`) |
 | `qwen2.5:3b` (Ollama) | tag as pulled 2026-12-22 | local fallback model (~2 GB) |
-| Groq model | `llama-3.3-70b-versatile` (config: `groqModel`) | primary free cloud model; check it is still listed when the key is created |
+| Groq model | `openai/gpt-oss-120b` (config: `groqModel`) | primary free cloud model. Free tier seen 2026-12-22: 100 requests/day, 8,000 tokens/min |
 | fastapi / uvicorn / httpx / kubernetes | same as the runbook engine | agent API, model calls, read-only cluster access |
