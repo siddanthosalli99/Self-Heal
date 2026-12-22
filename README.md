@@ -16,7 +16,7 @@ The small shop app inside it (frontend, API, worker) is only a test patient. It 
 | The fix is risky, or the AI disagrees with the rules | A Slack message links to an approval page. The link works once and expires after 15 minutes |
 
 ```mermaid
-flowchart LR
+flowchart TB
   push[Code push] --> ci[CI: test, scan, build]
   ci --> git[(Git)]
   git --> argo[Argo CD]
