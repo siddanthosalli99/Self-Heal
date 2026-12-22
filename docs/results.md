@@ -133,3 +133,20 @@ The unused approval link stayed harmless: once the alert cleared, `check()` bloc
 Not comparable, kept in the raw data as `excluded`: the first cpu-stress pair (stress too weak, and leftover probes from the script added load). Not tested: a network that is slow for every pod; a restart would not fix that.
 
 Against the goals in `docs/slos.md`: MTTD under 2 min was met in every run where an alert was due, except the database run before the alert fix (other alerts fired, the right one didn't). MTTR under 5 min with automation was met in every run but the one that waited for approval.
+
+## Cloud cluster on AWS (Phase 9, 2026-12-22)
+
+One run on `m7i-flex.large` (2 vCPU, 8 GB) in Mumbai, k3s v1.37.4.
+
+| Step | Measured |
+|---|---|
+| Terraform creates 11 resources | 29 s |
+| Argo CD rebuilds the platform from Git, 13/13 apps Synced and Healthy | 4 min 6 s after `root` was applied |
+| Manual `kubectl scale` reverted by Argo CD | about 1 s |
+| API latency fault: fix applied / verified, no human | about 109 s / 214 s after the fault |
+| Terraform destroys 11 resources | 1 min 58 s, nothing billable left |
+| Memory in use with the full platform | about 55% of 8 GB |
+
+- **Not fully hands-off:** the first `make gitops` failed because the laptop's connection to GitHub was reset while downloading the Argo CD chart. The retry worked and isn't included in the 4 min 6 s.
+- **The AI got this one wrong.** It blamed "secret postgres not found", a startup event from a few minutes earlier that had already resolved, and suggested no fix. The `rules.yaml` fallback restarted the api and frontend. Same weakness as in the game days: old events mislead the model.
+- **Cost:** the cluster ran for about 14 minutes, roughly $0.03 of credits at $0.10075 an hour plus an estimate for the public IP and disk.

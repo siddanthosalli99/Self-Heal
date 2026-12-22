@@ -190,3 +190,29 @@
 **What I'd do differently / limitations**
 - One run per case, so the numbers are examples, not statistics.
 - A restart fixes a bad path for one pod. If the network were slow for every pod, it wouldn't help, and I didn't test that.
+
+## Phase 9: AWS with Terraform
+
+**What I built (30-second version):** Terraform creates a small network and one EC2 instance running k3s, and Argo CD rebuilds my whole platform on it from Git. It took 29 s to create the infrastructure and about 4 minutes to get all 13 apps healthy. I broke the API there, it healed itself, and I destroyed everything with nothing billable left (`docs/results.md`).
+
+**Talking points**
+- **No inbound ports.** kubectl goes through an AWS SSM tunnel that the instance opens outwards. There's no SSH key to leak and no public Kubernetes API.
+- **Cost guards are in the code.** The plan fails if the instance type isn't free-tier eligible, the instance deletes itself after 8 hours, and the budget counts usage before credits. A normal budget would show $0 until the credits ran out.
+- **Remote state in S3 with native locking**, so no DynamoDB table. The bucket is created by a separate small folder, because Terraform can't store state in a bucket that doesn't exist yet.
+- **The same Git repo runs both clusters.** I didn't change any platform config to move from kind to k3s.
+- **The secrets key never touches AWS config.** I apply it from my laptop through the tunnel, because user data and Terraform state can both be read by anyone with access to the account.
+
+**Likely questions**
+- Q: Why k3s on EC2 and not EKS?
+  A: EKS charges for the control plane by the hour, and my budget is zero. k3s is a certified Kubernetes distribution that fits on one VM. The trade-off is that I run the control plane myself and one node is a single point of failure.
+- Q: Why don't you let Terraform install Argo CD too?
+  A: It would need cluster access and the secrets key inside Terraform. I kept Terraform for AWS resources and Argo CD for everything in the cluster, with one bootstrap command between them.
+- Q: How do you test Terraform without spending money?
+  A: `terraform test` with a mocked AWS provider. It checks the guards offline, including that a paid instance type is refused.
+- Q: A problem you hit?
+  A: The bootstrap failed once because my connection to GitHub dropped during a chart download. Every step is safe to repeat, so I ran it again. Also, my AI agent blamed a startup error that had already resolved, and the rule-based fallback fixed the fault instead.
+
+**What I'd do differently / limitations**
+- I ran it as the AWS root user. A separate admin identity with MFA is the right way.
+- One node and one run, so no high availability, and the timings are examples.
+- Terraform isn't checked in CI yet, only with `make cloud-test`.

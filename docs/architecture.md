@@ -11,7 +11,7 @@ flowchart LR
   ci -->|image :sha| ghcr[(GHCR)]
   ci -->|bump image tag| gh
 
-  subgraph cluster[Kubernetes cluster — kind locally, k3s on EC2 in Phase 9]
+  subgraph cluster[Kubernetes cluster — kind locally, k3s on EC2 for cloud runs]
     argo[Argo CD<br/>app-of-apps] -->|sync| rollouts[Argo Rollouts<br/>canary]
     rollouts --> app[Demo app<br/>frontend · api · worker<br/>Postgres · Valkey]
 
