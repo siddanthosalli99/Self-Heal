@@ -3,7 +3,8 @@ CLUSTER    := self-heal
 # Pinned: default node image for kind v0.33.0 (see docs/versions.md)
 NODE_IMAGE := kindest/node:v1.37.0@sha256:a1ed56cfb0e7b93589bdf97c8cd566405a265939e3620fc4f5de89adff580ae5
 
-.PHONY: up down reset status build test lint gitops argocd-ui seal-backup approvals audit slack-seal groq-seal ollama-up ollama-down
+.PHONY: up down reset status build test lint gitops argocd-ui seal-backup approvals audit slack-seal groq-seal ollama-up ollama-down \
+  cloud-test cloud-bootstrap cloud-up cloud-connect cloud-down cloud-leftovers
 
 up: ## Create the local kind cluster (no-op if it exists)
 	@kind get clusters | grep -qx $(CLUSTER) || \
@@ -17,7 +18,7 @@ reset: down up ## Fresh cluster
 
 status:
 	@kind get clusters
-	@kubectl --context kind-$(CLUSTER) get nodes,pods -A 2>/dev/null || echo "cluster not running"
+	@kubectl $(KCTX) get nodes,pods -A 2>/dev/null || echo "cluster not running"
 
 SERVICES := frontend api worker
 TAG      ?= dev
@@ -39,13 +40,19 @@ lint: ## Same lint CI runs
 # Keep ARGOCD_CHART in step with platform/argocd/apps/argocd.yaml. SEALING_KEY lives outside the repo: never commit it.
 ARGOCD_CHART := 10.20.12
 SEALING_KEY  := $(HOME)/.config/self-heal/sealing-key.json
-KCTX         := --context kind-$(CLUSTER)
+# Which cluster to talk to. For the AWS one, add CTX=self-heal-cloud to any target below (needs `make cloud-connect`).
+CTX          ?= kind-$(CLUSTER)
+KCTX         := --context $(CTX)
+CLOUD_KUBECONFIG := $(HOME)/.kube/self-heal-cloud.yaml
+ifeq ($(CTX),self-heal-cloud)
+export KUBECONFIG := $(CLOUD_KUBECONFIG)
+endif
 
 gitops: ## Bootstrap Argo CD once; after this, Git is the only way to change the cluster
 	@if [ -f $(SEALING_KEY) ]; then kubectl $(KCTX) apply -f $(SEALING_KEY); \
 	  else echo "No sealing key backup: a new key will be made and sealed secrets in Git must be re-sealed"; fi
 	helm upgrade --install argocd argo-cd --repo https://argoproj.github.io/argo-helm --version $(ARGOCD_CHART) \
-	  --kube-context kind-$(CLUSTER) -n argocd --create-namespace -f platform/argocd/values.yaml --wait --timeout 5m
+	  --kube-context $(CTX) -n argocd --create-namespace -f platform/argocd/values.yaml --wait --timeout 5m
 	kubectl $(KCTX) apply -f platform/argocd/root.yaml
 	@echo "Admin password: $$(kubectl $(KCTX) -n argocd get secret argocd-initial-admin-secret -o jsonpath='{.data.password}' | base64 -d)"
 
@@ -95,3 +102,47 @@ ollama-up: ## Start the local model (first run downloads ~2 GB)
 
 ollama-down: ## Stop it and free the RAM (keeps the downloaded model)
 	docker stop ollama
+
+# ---- Phase 9: AWS (free plan credits only). Sign in first: aws login ----
+TF_BOOT    := terraform -chdir=infra/terraform/bootstrap
+TF_CLOUD   := terraform -chdir=infra/terraform/cluster
+AWS_REGION := ap-south-1
+
+cloud-test: ## Check the Terraform code offline (creates nothing, needs no AWS account)
+	terraform fmt -check -recursive infra/terraform
+	$(TF_BOOT) init -backend=false -input=false >/dev/null && $(TF_BOOT) validate
+	$(TF_CLOUD) init -backend=false -input=false >/dev/null && $(TF_CLOUD) validate && $(TF_CLOUD) test
+
+cloud-bootstrap: ## Once per account: budget alert + state bucket (shows the plan and asks first)
+	$(TF_BOOT) init -input=false
+	$(TF_BOOT) apply
+
+cloud-up: ## Create the EC2 + k3s node (shows the plan and asks first). Uses credits until cloud-down
+	acct=$$(aws sts get-caller-identity --query Account --output text) && \
+	  $(TF_CLOUD) init -input=false -reconfigure -backend-config="bucket=self-heal-tfstate-$$acct"
+	$(TF_CLOUD) apply
+
+# The node has no open ports. SSM carries both the kubeconfig and the tunnel to the Kubernetes API.
+cloud-connect: ## Fetch the kubeconfig, then hold a tunnel to the cluster open (leave it running)
+	@id=$$($(TF_CLOUD) output -raw instance_id) && mkdir -p $(dir $(CLOUD_KUBECONFIG)) && umask 077 && \
+	  for i in $$(seq 30); do \
+	    aws ssm start-session --region $(AWS_REGION) --target $$id --document-name AWS-StartNonInteractiveCommand \
+	      --parameters 'command=["sudo cat /etc/rancher/k3s/k3s.yaml"]' 2>/dev/null | tr -d '\r' \
+	      | sed -n '/^apiVersion/,/client-key-data/p' \
+	      | sed 's/: default$$/: self-heal-cloud/; s/127.0.0.1:6443/127.0.0.1:16443/' > $(CLOUD_KUBECONFIG); \
+	    [ -s $(CLOUD_KUBECONFIG) ] && break; echo "node not ready yet ($$i/30)"; sleep 10; \
+	  done; \
+	  [ -s $(CLOUD_KUBECONFIG) ] || { echo "Could not read the kubeconfig over SSM"; exit 1; }; \
+	  echo "Connected. In another terminal: make gitops CTX=self-heal-cloud"; \
+	  aws ssm start-session --region $(AWS_REGION) --target $$id --document-name AWS-StartPortForwardingSession \
+	    --parameters portNumber=6443,localPortNumber=16443
+
+cloud-down: ## Delete the cloud cluster, then list anything left that could use credits
+	$(TF_CLOUD) destroy
+	rm -f $(CLOUD_KUBECONFIG)
+	@$(MAKE) --no-print-directory cloud-leftovers
+
+cloud-leftovers: ## Everything billable we could have left behind in the region (all three should be empty)
+	@echo "Instances:";   aws ec2 describe-instances --region $(AWS_REGION) --filters Name=instance-state-name,Values=pending,running,stopping,stopped --query 'Reservations[].Instances[].[InstanceId,InstanceType,State.Name]' --output text
+	@echo "Disks:";       aws ec2 describe-volumes --region $(AWS_REGION) --query 'Volumes[].[VolumeId,Size,State]' --output text
+	@echo "Elastic IPs:"; aws ec2 describe-addresses --region $(AWS_REGION) --query 'Addresses[].[PublicIp,AllocationId]' --output text

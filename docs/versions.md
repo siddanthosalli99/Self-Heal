@@ -111,3 +111,11 @@ Pinned in `remediation/engine/requirements.txt`. The image uses the same `python
 | `registry.k8s.io/pause` | 3.10 | stand-in image for the "database down" pod-failure (chart default is an unpinned `:latest`) |
 
 Chart version lives in the `chaos-mesh.yaml` Argo CD app (`platform/chaos/README.md` says how to install and remove it).
+
+## AWS (Phase 9)
+
+| Item | Version | Used for |
+|---|---|---|
+| Terraform AWS provider | 6.75.0 (checksums in each `.terraform.lock.hcl`) | all AWS resources |
+| k3s | v1.37.4+k3s1 (installer pinned by sha256 in `infra/terraform/cluster/user-data.sh`) | Kubernetes on EC2, same minor version as kind |
+| Ubuntu AMI | newest 24.04 LTS when the node is created (not pinned, so it has current security fixes) | EC2 operating system |

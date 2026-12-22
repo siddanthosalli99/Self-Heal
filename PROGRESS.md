@@ -236,3 +236,20 @@
 ### Open / next
 - ~~Design gap: AI disagrees with `rules.yaml` and nobody clicks → no fix~~ → **done 2026-12-22**: on expiry the engine runs the rules fix if the alert is still firing (32 engine tests). Not yet seen live: it needs an AI disagreement left unanswered for 15 min.
 - Phase 9: AWS with Terraform. First: budget alert and remaining free-plan credits.
+
+## Session 10 — 2026-12-22 (Phase 9: AWS with Terraform, in progress)
+
+### Done
+- `infra/terraform/bootstrap` (budget alert, S3 state bucket) and `infra/terraform/cluster` (VPC, subnet, security group, IAM role, EC2 + k3s). How to use it: `infra/terraform/README.md`.
+- Makefile: `cloud-test`, `cloud-bootstrap`, `cloud-up`, `cloud-connect`, `cloud-down`, `cloud-leftovers`. Existing targets work on the cloud cluster with `CTX=self-heal-cloud`.
+- `make cloud-test` passes: both folders validate, 2 mocked tests cover the cost and security guards. **Nothing has been created in AWS and no real plan has been run yet.**
+
+### Decisions
+- Access through SSM instead of SSH or an open port 6443: no inbound rules, no key to lose, works when the home IP changes.
+- `aws login` (temporary credentials) instead of access keys.
+- The instance deletes itself after 8 hours, in case `make cloud-down` is forgotten.
+- Argo CD is installed from the laptop with the same `make gitops`, so the sealing key never goes into user data or state.
+
+### Open / next
+- Install the SSM plugin, run `aws login`, then confirm the credit balance and that `m7i-flex.large` is free-tier eligible.
+- `make cloud-bootstrap`, `make cloud-up`, check all Argo CD apps are Healthy, `make cloud-down`, confirm nothing is left. Then the Phase 9 interview notes.
