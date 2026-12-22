@@ -22,7 +22,9 @@ APP_PATHS = 'path!~"/healthz|/readyz|/metrics|/faults.*"'
 QUERIES = {
     "firing_alerts": 'ALERTS{alertstate="firing", alertname=~"Demo.*"}',
     "req_per_s": f'sum by (service) (rate(http_requests_total{{namespace="{NS}", {APP_PATHS}}}[2m]))',
-    "error_ratio": f'sum by (service) (rate(http_requests_total{{namespace="{NS}", status=~"5..", {APP_PATHS}}}[2m]))'
+    # "or 0 * total": a healthy service shows 0 instead of no line at all (missing data reads as "unknown")
+    "error_ratio": f'(sum by (service) (rate(http_requests_total{{namespace="{NS}", status=~"5..", {APP_PATHS}}}[2m]))'
+                   f' or 0 * sum by (service) (rate(http_requests_total{{namespace="{NS}", {APP_PATHS}}}[2m])))'
                    f' / sum by (service) (rate(http_requests_total{{namespace="{NS}", {APP_PATHS}}}[2m]))',
     "p95_seconds": f'histogram_quantile(0.95, sum by (service, le) (rate(http_request_duration_seconds_bucket'
                    f'{{namespace="{NS}", {APP_PATHS}}}[2m])))',
