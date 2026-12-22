@@ -102,3 +102,12 @@ Pinned in `remediation/engine/requirements.txt`. The image uses the same `python
 | `qwen2.5:3b` (Ollama) | tag as pulled 2026-12-22 | local fallback model (~2 GB) |
 | Groq model | `openai/gpt-oss-120b` (config: `groqModel`) | primary free cloud model. Free tier seen 2026-12-22: 100 requests/day, 8,000 tokens/min |
 | fastapi / uvicorn / httpx / kubernetes | same as the runbook engine | agent API, model calls, read-only cluster access |
+
+## Chaos testing (Phase 8, installed only for game days)
+
+| Item | Version | Repo / used for |
+|---|---|---|
+| chaos-mesh chart | 2.8.10 (app v2.8.10, images from `ghcr.io/chaos-mesh`) | https://charts.chaos-mesh.org, Apache-2.0 |
+| `registry.k8s.io/pause` | 3.10 | stand-in image for the "database down" pod-failure (chart default is an unpinned `:latest`) |
+
+Chart version lives in the `chaos-mesh.yaml` Argo CD app (`platform/chaos/README.md` says how to install and remove it).

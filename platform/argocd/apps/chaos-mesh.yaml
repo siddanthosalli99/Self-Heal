@@ -1,0 +1,43 @@
+# Chaos Mesh (Phase 8 only): breaks the demo app on purpose. Installed only for game days:
+# this file lives in platform/chaos/ and is moved into platform/argocd/apps/ while needed (platform/chaos/README.md).
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: chaos-mesh
+  namespace: argocd
+  finalizers: [resources-finalizer.argocd.argoproj.io]   # removing this file uninstalls everything, CRDs included
+spec:
+  project: default
+  source:
+    repoURL: https://charts.chaos-mesh.org
+    chart: chaos-mesh
+    targetRevision: 2.8.10
+    helm:
+      valuesObject:
+        images: { registry: ghcr.io }
+        clusterScoped: false              # blast radius: RBAC lets it touch the demo namespace only
+        controllerManager:
+          targetNamespace: demo
+          replicaCount: 1
+          leaderElection: { enabled: false }
+          podChaos: { podFailure: { pauseImage: registry.k8s.io/pause:3.10 } }   # default is an unpinned :latest
+          resources: { requests: { cpu: 25m, memory: 64Mi }, limits: { memory: 256Mi } }
+        chaosDaemon:                      # privileged: it enters pods' network/cgroups. One more reason to uninstall after.
+          runtime: containerd             # kind uses containerd, the chart defaults to docker
+          socketPath: /run/containerd/containerd.sock
+          resources: { requests: { cpu: 25m, memory: 64Mi }, limits: { memory: 512Mi } }
+        dashboard: { create: false }      # experiments are YAML in Git
+        dnsServer: { create: false }      # only for DNS chaos
+  destination: { server: https://kubernetes.default.svc, namespace: chaos-mesh }
+  # The chart makes new self-signed certificates (and a random "rollme" annotation) on every render;
+  # keep the ones already in the cluster.
+  ignoreDifferences:
+    - { kind: Secret, jsonPointers: [/data] }
+    - { group: admissionregistration.k8s.io, kind: MutatingWebhookConfiguration, jqPathExpressions: ['.webhooks[].clientConfig.caBundle'] }
+    - { group: admissionregistration.k8s.io, kind: ValidatingWebhookConfiguration, jqPathExpressions: ['.webhooks[].clientConfig.caBundle'] }
+    - { group: apps, kind: Deployment, jsonPointers: [/spec/template/metadata/annotations/rollme] }
+    - { group: apps, kind: DaemonSet, jsonPointers: [/spec/template/metadata/annotations/rollme] }
+  syncPolicy:
+    automated: { prune: true, selfHeal: true }
+    syncOptions: [CreateNamespace=true, ServerSideApply=true, RespectIgnoreDifferences=true]
+    retry: { limit: 10, backoff: { duration: 10s, factor: 2, maxDuration: 3m } }
