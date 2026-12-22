@@ -5,7 +5,7 @@ kind: Application
 metadata:
   name: chaos-mesh
   namespace: argocd
-  finalizers: [resources-finalizer.argocd.argoproj.io]   # removing this file uninstalls everything, CRDs included
+  finalizers: [resources-finalizer.argocd.argoproj.io]   # removing this file uninstalls it (CRDs stay, see README)
 spec:
   project: default
   source:

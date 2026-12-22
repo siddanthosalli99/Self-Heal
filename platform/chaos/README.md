@@ -9,7 +9,13 @@ Chaos Mesh is not left running: its daemon is privileged and it uses RAM. Its Ar
 
 ```bash
 git mv platform/chaos/chaos-mesh.yaml platform/argocd/apps/    # commit + push = install
-git mv platform/argocd/apps/chaos-mesh.yaml platform/chaos/    # commit + push = uninstall, CRDs included
+git mv platform/argocd/apps/chaos-mesh.yaml platform/chaos/    # commit + push = uninstall
+```
+
+Argo CD leaves the (empty) CRDs and the namespace behind. After the uninstall:
+
+```bash
+kubectl get crd -o name | grep 'chaos-mesh.org$' | xargs kubectl delete && kubectl delete ns chaos-mesh
 ```
 
 It can only touch the `demo` namespace (`clusterScoped: false`, so its RBAC is a RoleBinding there).
