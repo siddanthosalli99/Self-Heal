@@ -138,7 +138,7 @@ class Engine:
         """Run or queue a runbook on `service`. `alert_service` is the alert's own service label, which can
         differ (DB alert -> fix api). The AI agent's picks come through here too: same checks, and
         force_approval makes even a low-risk runbook wait for a human; `fallback` is the rules.yaml pick
-        that runs instead if the human rejects the AI's suggestion."""
+        that runs instead if the human rejects the AI's suggestion or lets the link expire."""
         alert_service = alert_service or service
         rb = self.runbooks.get(runbook_id)
         reason = "unknown runbook" if rb is None else self.check(rb, service, alert, alert_service)
@@ -258,19 +258,38 @@ class Engine:
             self.approvals[aid] = dict(token=token, expires=expires, incident=incident, alert=alert,
                                        runbook=rb.id, risk=rb.risk, service=service, alert_service=alert_service,
                                        description=rb.description, fallback=fallback,
-                                       if_rejected=f"{fallback[0]} on {fallback[1]} (rules.yaml)" if fallback else "nothing")
+                                       if_rejected_or_expired=f"{fallback[0]} on {fallback[1]} (rules.yaml)"
+                                       if fallback else "nothing")
         # the token is never written to the audit log
         self.audit("approval_requested", incident=incident, alert=alert, runbook=rb.id, service=service, ai=ai,
                    approval=aid, expires=round(expires))
+        if fallback:     # nobody clicks -> the rules.yaml fix still runs (Phase 8: it used to run nothing)
+            timer = threading.Timer(self.approval_ttl, self.expire, args=(aid,))
+            timer.daemon = True
+            timer.start()
+        otherwise = f"; then {fallback[0]} on {fallback[1]} runs instead" if fallback else ""
         why = "AI suggestion (differs from rules.yaml)" if ai else f"{rb.risk}-risk runbook"
         self.ops.notify(f":warning: {alert} on {service}: {why} {rb.id} needs approval "
-                        f"(expires in {self.approval_ttl // 60} min): {self.public_url}/approvals/{aid}?token={token}")
+                        f"(expires in {self.approval_ttl // 60} min{otherwise}): {self.public_url}/approvals/{aid}?token={token}")
 
     def get_approval(self, aid, token):
         a = self.approvals.get(aid)
         if a and secrets.compare_digest(a["token"], token) and time.time() < a["expires"]:
             return a
         return None
+
+    def expire(self, aid):
+        with self.lock:
+            a = self.approvals.pop(aid, None)
+        if a:                    # None = already approved or rejected
+            self.on_expired(a, aid)
+
+    def on_expired(self, a, aid):
+        self.audit("approval_expired", incident=a["incident"], alert=a["alert"], runbook=a["runbook"],
+                   service=a["service"], approval=aid)
+        # Cleared in the meantime = nothing left to fix; don't bother anyone with a "blocked" message.
+        if a["fallback"] and self.ops.alert_firing(a["alert"], a["alert_service"]):
+            self.propose(a["incident"], a["alert"], *a["fallback"], alert_service=a["alert_service"])
 
     def decide(self, aid, token, approve):
         """Approve or reject. Single use: the request is removed whatever the outcome."""
@@ -281,7 +300,7 @@ class Engine:
             del self.approvals[aid]
         ids = dict(incident=a["incident"], alert=a["alert"], runbook=a["runbook"], service=a["service"], approval=aid)
         if time.time() >= a["expires"]:
-            self.audit("approval_expired", **ids)
+            threading.Thread(target=self.on_expired, args=(a, aid), daemon=True).start()
             return "expired"
         if not approve:
             self.audit("rejected", **ids)
@@ -289,7 +308,7 @@ class Engine:
             if a["fallback"]:     # an AI suggestion was turned down: do what rules.yaml would have done
                 args = (a["incident"], a["alert"], *a["fallback"], a["alert_service"])
                 threading.Thread(target=self.propose, args=args, daemon=True).start()
-                return f"rejected; running the rules.yaml fix instead: {a['if_rejected']}"
+                return f"rejected; running the rules.yaml fix instead: {a['if_rejected_or_expired']}"
             return "rejected"
         self.audit("approved", **ids)
         rb = self.runbooks[a["runbook"]]

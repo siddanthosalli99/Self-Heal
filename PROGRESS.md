@@ -234,5 +234,5 @@
 - `DemoContainerOOMKilled` also fires on a liveness SIGKILL (exit 137); wording corrected, name kept.
 
 ### Open / next
-- **Design gap:** when the AI disagrees with `rules.yaml` and nobody clicks, no fix runs even after the link expires. Idea: on expiry, run the rules fix if the alert is still firing (what a rejection already does).
+- ~~Design gap: AI disagrees with `rules.yaml` and nobody clicks → no fix~~ → **done 2026-12-22**: on expiry the engine runs the rules fix if the alert is still firing (32 engine tests). Not yet seen live: it needs an AI disagreement left unanswered for 15 min.
 - Phase 9: AWS with Terraform. First: budget alert and remaining free-plan credits.

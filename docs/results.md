@@ -128,7 +128,7 @@ The unused approval link stayed harmless: once the alert cleared, `check()` bloc
 |---|---|
 | `DemoPostgresDown` never fired with the database down 4 min: the exporter lives in the same pod, so `pg_up` disappeared instead of turning 0 | Yes: `or absent(pg_up)`. Fires after 75–85 s in the reruns |
 | `DemoContainerOOMKilled` fired for a CPU-starved container: failed liveness probe → SIGTERM ignored → SIGKILL = exit 137, same as an OOM kill. The AI believed it ("memory limit too low") | Partly: the alert text now names both causes; the name is unchanged |
-| If the AI disagrees with the rules and nobody clicks, no fix runs, even after the link expires | No, open |
+| If the AI disagrees with the rules and nobody clicks, no fix runs, even after the link expires | Yes (after the game days, unit-tested only): when the link expires and the alert is still firing, the `rules.yaml` fix runs. Worst case is now ~17 min instead of never |
 
 Not comparable, kept in the raw data as `excluded`: the first cpu-stress pair (stress too weak, and leftover probes from the script added load). Not tested: a network that is slow for every pod; a restart would not fix that.
 

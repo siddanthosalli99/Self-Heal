@@ -42,7 +42,7 @@ def approval_page(aid: str, token: str = ""):
     if not a:
         return page("<h2>Link invalid, already used or expired.</h2>")
     rows = "".join(f"<tr><th align=left>{k}</th><td>{escape(str(a[k]))}</td></tr>"
-                   for k in ("alert", "service", "runbook", "description", "risk", "if_rejected", "incident"))
+                   for k in ("alert", "service", "runbook", "description", "risk", "if_rejected_or_expired", "incident"))
     act = f"/approvals/{escape(aid)}?token={escape(token)}"
     buttons = "".join(f"<form method=post action='{act}&decision={d}' style='display:inline'>"
                       f"<button style='font-size:1.2em;margin:.5em'>{d.title()}</button></form>"

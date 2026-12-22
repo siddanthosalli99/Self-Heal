@@ -45,7 +45,7 @@ Approval requests are re-checked when approved, because the world may have chang
 Messages (fixes, blocks, escalations, approval links) go to Slack `#incidents` through an incoming webhook (SealedSecret `slack-webhook`, made with `make slack-seal`). Without it, they go to the engine log.
 
 - Link: `http://localhost:8090/approvals/<id>?token=<random>`. Run `make approvals` (port-forward) and open it.
-- Expires after 15 min, works once, wrong token = invalid. GET only shows the request; the buttons POST, so a link preview can't approve anything.
+- Expires after 15 min, works once, wrong token = invalid. An AI suggestion that is rejected, or expires with the alert still firing, is replaced by the `rules.yaml` fix (same safety checks); any other request just lapses. GET only shows the request; the buttons POST, so a link preview can't approve anything.
 - Pending approvals live in memory: an engine restart cancels them (the safe direction). Alertmanager re-sends a still-firing alert every 15 min, which makes a new request.
 
 ## Verify and undo
@@ -79,7 +79,7 @@ On every firing alert the engine POSTs `{alert, service, runbook catalog, rules.
 | Agent answer | What the engine does |
 |---|---|
 | same runbook + service as `rules.yaml` | normal path (low risk runs on its own) |
-| a different runbook or service, or a runbook for an alert with no rule | **waits for approval** (Slack link says "AI suggestion") |
+| a different runbook or service, or a runbook for an alert with no rule | **waits for approval** (Slack link says "AI suggestion"); rejected or ignored → the `rules.yaml` fix, if there is one |
 | `none`, timeout, error, malformed | `rules.yaml` decides, as before |
 
 Either way the pick goes through the same `check()`: allowlisted runbook, target inside its blast radius, cooldown, rate limit, alert really firing.

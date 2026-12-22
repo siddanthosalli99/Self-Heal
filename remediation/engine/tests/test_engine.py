@@ -289,3 +289,54 @@ def test_rejecting_a_normal_approval_runs_nothing(tmp_path):
     assert eng.decide(aid, token, False) == "rejected"
     time.sleep(0.05)
     assert ops.calls == []
+
+
+def wait_for(condition):
+    deadline = time.time() + 5
+    while not condition() and time.time() < deadline:          # timers and fixes run in background threads
+        time.sleep(0.01)
+    assert condition()
+
+
+def test_ignored_ai_suggestion_runs_the_rules_fix_on_expiry(tmp_path):
+    # Regression (Phase 8 network-delay): AI disagreed, nobody clicked, nothing was ever fixed.
+    eng, ops = make(tmp_path, approval_ttl_seconds=0.2)
+    ops.diagnosis = diag("restart-service", "api")      # AI blames api, rules.yaml says frontend
+    assert eng.handle_alert(alert("DemoHighLatency", "frontend")) == "pending"
+    assert ops.calls == []                              # not before the link expires
+    wait_for(lambda: "verified" in events(tmp_path))
+    assert ops.calls == [("restart", "frontend")] and "approval_expired" in events(tmp_path)
+
+
+def test_expiry_after_the_alert_cleared_is_silent(tmp_path):
+    eng, ops = make(tmp_path, approval_ttl_seconds=0.1)
+    ops.diagnosis = diag("restart-service", "api")
+    eng.handle_alert(alert("DemoHighLatency", "frontend"))
+    ops.firing, sent = False, len(ops.messages)
+    wait_for(lambda: "approval_expired" in events(tmp_path))
+    time.sleep(0.05)
+    assert ops.calls == [] and len(ops.messages) == sent
+
+
+def test_answered_ai_suggestion_does_not_also_expire(tmp_path):
+    eng, ops = make(tmp_path, approval_ttl_seconds=0.3)
+    ops.diagnosis = diag("restart-service", "api")
+    eng.handle_alert(alert("DemoHighLatency", "frontend"))
+    aid, token = approval_link(ops)
+    assert eng.decide(aid, token, True) == "approved"
+    wait_for(lambda: ops.calls)
+    ops.firing = True                                   # even if the alert is still there at expiry time
+    time.sleep(0.4)
+    assert ops.calls == [("restart", "api")] and "approval_expired" not in events(tmp_path)
+
+
+def test_click_after_expiry_still_runs_the_rules_fix(tmp_path):
+    # The click can win the race against the timer; the fallback must not get lost.
+    eng, ops = make(tmp_path, approval_ttl_seconds=60)
+    ops.diagnosis = diag("restart-service", "api")
+    eng.handle_alert(alert("DemoHighLatency", "frontend"))
+    aid, token = approval_link(ops)
+    eng.approvals[aid]["expires"] = 0
+    assert eng.decide(aid, token, True) == "expired"
+    wait_for(lambda: ops.calls)
+    assert ops.calls == [("restart", "frontend")]
