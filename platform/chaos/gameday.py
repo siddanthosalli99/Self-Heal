@@ -127,7 +127,9 @@ def main(name, manual):
                                                 "cat", "/data/audit.jsonl").splitlines() if x.strip()]
         actions = [{"s": round(e["ts"] - t0), **{k: e[k] for k in ("event", "alert", "runbook", "service", "reason") if k in e}}
                    for e in audit if e["ts"] >= t0 and e["event"] not in ("alert_received", "triage")]
-        result = {"experiment": name, "automation": not manual,
+        ai = kubectl("-n", "remediation", "get", "deploy", "runbook-engine", "-o",
+                     "jsonpath={.spec.template.spec.containers[0].env[?(@.name=='TRIAGE_URL')].value}")
+        result = {"experiment": name, "automation": "none" if manual else "ai+rules" if ai else "rules",
                   "started": datetime.fromtimestamp(t0).isoformat(timespec="seconds"),
                   "mttd_s": min(fired.values(), default=None), "alerts": {f"{a}/{s}": t for (a, s), t in fired.items()},
                   "user_impact_from_s": first_bad and round(first_bad, 1), "mttr_s": recovered and round(recovered, 1),
