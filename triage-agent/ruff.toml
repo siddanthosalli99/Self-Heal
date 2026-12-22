@@ -7,3 +7,6 @@ select = ["E", "F", "B", "I"]
 
 [lint.isort]
 known-first-party = ["agent", "providers", "tools"]
+
+[lint.per-file-ignores]
+"**/evals/*" = ["E501"]   # report-printing lines
