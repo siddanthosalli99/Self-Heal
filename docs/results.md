@@ -93,6 +93,24 @@ Right fix per scenario (prompt v2):
 - **Cost: zero.** About 2,000 tokens per incident; the whole eval used 54 of Groq's 100 free requests/day. Repeat runs are cached.
 - Not covered: a crash-looping or bad-canary release (needs a bad commit + revert).
 
+### Leaving out stale evidence (2026-12-22, after Phase 10)
+
+Old, already resolved warnings had misled the AI in Phases 7, 8 and 9. The agent now leaves out warnings that stopped more than 3 minutes ago if their pod is ready again or gone, lifetime restart counts, and exit codes older than 15 minutes.
+Measured by removing exactly those lines from the same nine recordings (`evals/evidence-no-stale/`), same model and prompt. Only 2 runs per scenario, because the day's free quota was nearly used up.
+
+| Groq, prompt v2 | With stale lines (27 answers) | Without (18 answers) |
+|---|---|---|
+| Right fix | 67% (18) | 56% (10) |
+| Right root cause | 89% (24) | 89% (16) |
+| Wrong fix applied on its own (with the engine) | 0 | 0 |
+| Wrong suggestion sent to a human | 7 (26%) | 4 (22%) |
+
+- **No overall improvement was measured.** The samples are too small to call the lower score a real drop, either.
+- **What it did fix:** in `errors-frontend` the AI blamed the healthy api in 2 of 3 answers before, and in 0 of 2 now.
+- **What it did not fix:** `injection-frontend` still blames the api (2 of 2). That recording has a startup warning only 2 minutes old, inside the window.
+- **What got worse:** `db-exhaustion` (2/3 → 0/2) and `latency-api` (3/3 → 1/2), all by answering "none". `rules.yaml` then decides, and is right in both.
+- The filter was not tuned further on these scenarios: that would only fit it to the test.
+
 ### Live end-to-end check (2026-12-22, engine + agent in the cluster, Groq)
 
 api `errors` fault on at 09:12:44 (IST). From the engine's audit log:
@@ -105,6 +123,21 @@ api `errors` fault on at 09:12:44 (IST). From the engine's audit log:
 | 09:16:31 | verified. **Fault → verified: 3 min 47 s, no human** |
 
 The unused approval link stayed harmless: once the alert cleared, `check()` blocks it either way. Groq's root-cause text mentioned an "OOM kill" that hadn't happened: diagnoses are a starting point for a human, not a fact.
+
+### Unanswered approval, tested live (2026-12-22, after Phase 10)
+
+The api was made slow with its own alert silenced, so the AI suggested the api for the frontend's alert. The fault was then moved to the frontend, and nobody answered the approval.
+
+| Seconds after the fault | Event |
+|---|---|
+| 96 | approval requested (AI: api, rules: frontend) |
+| 990 | Alertmanager re-sends the alert (15 min). Asked again, the AI now agrees with the rules, so the frontend restarts at 993 |
+| 996 | the approval expires and the fallback starts, but the frontend is busy: "blocked", with a false "needs a human" in Slack |
+| 1050 / 1113 | alert resolved / verified |
+
+- **The app healed in about 17.5 minutes with no human, but through the re-send.** The fallback lost by 3 seconds.
+- **Fix:** approvals now expire after 12 minutes, and a unit test keeps that below the re-send interval.
+- **Not proven live yet:** the fallback making the repair itself. Two repeat runs were invalid. In one the AI agreed with the rules, in the other the api was in cooldown from the run before.
 
 ## Chaos game days (Phase 8, 2026-12-22)
 

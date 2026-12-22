@@ -45,7 +45,7 @@ Approval requests are re-checked when approved, because the world may have chang
 Messages (fixes, blocks, escalations, approval links) go to Slack `#incidents` through an incoming webhook (SealedSecret `slack-webhook`, made with `make slack-seal`). Without it, they go to the engine log.
 
 - Link: `http://localhost:8090/approvals/<id>?token=<random>`. Run `make approvals` (port-forward) and open it.
-- Expires after 15 min, works once, wrong token = invalid. An AI suggestion that is rejected, or expires with the alert still firing, is replaced by the `rules.yaml` fix (same safety checks); any other request just lapses. GET only shows the request; the buttons POST, so a link preview can't approve anything.
+- Expires after 12 min (before Alertmanager re-sends the alert at 15), works once, wrong token = invalid. An AI suggestion that is rejected, or expires with the alert still firing, is replaced by the `rules.yaml` fix (same safety checks); any other request just lapses. GET only shows the request; the buttons POST, so a link preview can't approve anything.
 - Pending approvals live in memory: an engine restart cancels them (the safe direction). Alertmanager re-sends a still-firing alert every 15 min, which makes a new request.
 
 ## Verify and undo

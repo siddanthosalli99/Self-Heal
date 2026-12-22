@@ -281,5 +281,11 @@
 ### Open / next
 - Record the demo video and link it in the README.
 - README quick start for other people (own passwords, no sealing key) is written but not tested on a second machine.
-- Open postmortem actions: give the AI only recent events, rename `DemoContainerOOMKilled`, add CPU throttling to the evidence, avoid a frontend restart when the database is down.
+- Open postmortem actions: rename `DemoContainerOOMKilled`, add CPU throttling to the evidence, avoid a frontend restart when the database is down.
 - AWS: turn on MFA for the root user. The Free plan expires 2027-03-08.
+
+### Later the same day: two known gaps
+- **Stale evidence:** the agent leaves out resolved warnings, lifetime restart counts and old exit codes. Groq on the same recordings: 10/18 right fixes, was 18/27. No overall improvement measured; it no longer blames the api in `errors-frontend`.
+- **Unanswered approval, live:** Alertmanager's 15-min re-send beat the 15-min expiry by 3 s. Approvals now expire after 12 min, with a test guarding the gap (33 engine tests).
+- **Still open:** seeing the fallback make the repair itself. Two repeat runs were invalid (the AI agreed; the api was in cooldown from the previous run). Before a retry, wait until all alerts are clear and 10 min have passed since the last restart.
+- Learned: a sleeping laptop pauses the approval timer. Groq's free quota was nearly used up on this day.

@@ -13,7 +13,7 @@ The small shop app inside it (frontend, API, worker) is only a test patient. It 
 | Normal deploy | GitHub Actions tests, builds and scans the image, then writes the new tag to Git. Argo CD deploys it |
 | Bad deploy | Half the pods get the new version. If errors or latency rise, it rolls back on its own |
 | Something breaks in production | An alert fires, the AI agent investigates, the runbook engine checks the proposed fix, runs it, and confirms that the alert cleared |
-| The fix is risky, or the AI disagrees with the rules | A Slack message links to an approval page. The link works once and expires after 15 minutes |
+| The fix is risky, or the AI disagrees with the rules | A Slack message links to an approval page. The link works once and expires after 12 minutes |
 
 ```mermaid
 flowchart TB
@@ -118,7 +118,7 @@ kind and k3s, Terraform, GitHub Actions, Trivy, Argo CD, Argo Rollouts, Sealed S
 
 - **One node and one replica of each service.** Nothing here is highly available, and every automatic restart costs about 7 s of downtime.
 - **Restarts treat symptoms.** They clear a stuck or leaking process. They don't fix the bug behind it.
-- **The AI is wrong about a third of the time**, and old events mislead it. If it disagrees with the rules and nobody answers, the fix waits up to 15 minutes.
+- **The AI picks the wrong fix a third of the time or more.** I filtered out old events that misled it, but measured no overall improvement. If it disagrees with the rules and nobody answers, the fix waits 12 minutes.
 - **Detection takes 70–100 s**, which is most of the recovery time.
 - **Small samples.** Mostly one run per experiment, nine AI scenarios, and failures I injected myself.
 - **Postmortems are written by hand** from the audit log. The platform doesn't draft them.
