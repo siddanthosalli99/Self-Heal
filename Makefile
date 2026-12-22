@@ -3,7 +3,7 @@ CLUSTER    := self-heal
 # Pinned: default node image for kind v0.33.0 (see docs/versions.md)
 NODE_IMAGE := kindest/node:v1.37.0@sha256:a1ed56cfb0e7b93589bdf97c8cd566405a265939e3620fc4f5de89adff580ae5
 
-.PHONY: up down reset status build test lint gitops argocd-ui seal-backup approvals audit slack-seal groq-seal eval
+.PHONY: up down reset status build test lint gitops argocd-ui seal-backup approvals audit slack-seal groq-seal ollama-up ollama-down
 
 up: ## Create the local kind cluster (no-op if it exists)
 	@kind get clusters | grep -qx $(CLUSTER) || \
@@ -81,3 +81,17 @@ groq-seal: ## Seal your free Groq API key into the agent chart (asked for, never
 	  | kubeseal --context kind-$(CLUSTER) --controller-namespace kube-system --controller-name sealed-secrets-controller -o yaml \
 	  > charts/triage-agent/templates/groq-sealed-secret.yaml
 	@echo "Sealed: charts/triage-agent/templates/groq-sealed-secret.yaml (encrypted, safe to commit)"
+
+# Local model for the agent eval (offline fallback). Runs in Docker, bound to localhost, capped at 4 GB RAM.
+# Start it only when needed: it competes with the cluster for RAM. Model data stays in the `ollama` volume.
+OLLAMA_IMAGE := ollama/ollama:0.40.25@sha256:d77166071334b4e4f1047054cbf9492e444b2d34dcd4b4dea571ef3aeeed896d
+OLLAMA_MODEL := qwen2.5:3b
+
+ollama-up: ## Start the local model (first run downloads ~2 GB)
+	@docker start ollama 2>/dev/null || docker run -d --name ollama -p 127.0.0.1:11434:11434 --memory 4g \
+	  -v ollama:/root/.ollama $(OLLAMA_IMAGE)
+	@until docker exec ollama ollama list >/dev/null 2>&1; do sleep 1; done   # server takes a moment
+	docker exec ollama ollama pull $(OLLAMA_MODEL)
+
+ollama-down: ## Stop it and free the RAM (keeps the downloaded model)
+	docker stop ollama

@@ -93,3 +93,12 @@ Chart version lives in `platform/argocd/apps/argo-rollouts.yaml`.
 | fastapi / uvicorn / httpx / redis | same as the demo app | webhook + approval page, Prometheus/Slack, Valkey requeue |
 
 Pinned in `remediation/engine/requirements.txt`. The image uses the same `python:3.14-slim` digest as the demo app (`remediation/Dockerfile`). CI: `.github/workflows/engine.yml`, image `ghcr.io/siddanthosalli99/runbook-engine:<sha>`.
+
+## AI triage agent (Phase 7)
+
+| Item | Version | Used for |
+|---|---|---|
+| `ollama/ollama` image | `0.40.25@sha256:d7716607…` (full digest in `Makefile`) | local model server, Docker, 127.0.0.1 only, 4 GB cap (`make ollama-up`) |
+| `qwen2.5:3b` (Ollama) | tag as pulled 2026-12-22 | local fallback model (~2 GB) |
+| Groq model | `llama-3.3-70b-versatile` (config: `groqModel`) | primary free cloud model; check it is still listed when the key is created |
+| fastapi / uvicorn / httpx / kubernetes | same as the runbook engine | agent API, model calls, read-only cluster access |
