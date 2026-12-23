@@ -12,13 +12,14 @@ spec:
     path: charts/demo-app
   destination: { server: https://kubernetes.default.svc, namespace: demo }
   # The runbook engine owns these two fields (like an HPA owns replicas): a restart or scale-up
-  # it makes must not be reverted by self-heal. Git still sets them when a Rollout is created.
+  # it makes must not be reverted by self-heal. A new deploy does set replicas back to Git's value.
+  # Don't add RespectIgnoreDifferences=true: it copied the live containers over Git's (because of an
+  # empty env value), so new api and worker images were never deployed while the sync said "succeeded".
   ignoreDifferences:
     - { group: argoproj.io, kind: Rollout, jsonPointers: [/spec/replicas, /spec/restartAt] }
   syncPolicy:
     automated: { prune: true, selfHeal: true }
     syncOptions:
       - CreateNamespace=true
-      - RespectIgnoreDifferences=true      # ...also during syncs, not only in the diff
       - SkipDryRunOnMissingResource=true   # SealedSecret CRD may not exist yet on a fresh cluster
     retry: { limit: 10, backoff: { duration: 10s, factor: 2, maxDuration: 3m } }
