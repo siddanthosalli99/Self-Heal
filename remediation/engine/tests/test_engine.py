@@ -19,7 +19,7 @@ class FakeOps:
     def __init__(self, firing=True, clears=True):
         self.firing, self.clears = firing, clears
         self.calls, self.messages, self.reps = [], [], 1
-        self.in_progress = True
+        self.in_progress, self.enrolled = True, True
         self.diagnosis = None      # what the fake triage agent answers (None = no agent)
 
     def triage(self, request):
@@ -35,7 +35,10 @@ class FakeOps:
         if self.clears:
             self.firing = False
 
-    def requeue_stuck(self):
+    def opted_in(self, service):
+        return self.enrolled
+
+    def requeue_stuck(self, service):
         self.calls.append(("requeue",))
         return 2
 
@@ -443,3 +446,38 @@ def test_approvals_expire_before_alertmanager_resends():
     repeat = values["alertmanager"]["config"]["route"]["repeat_interval"]
     ttl = inspect.signature(Engine).parameters["approval_ttl_seconds"].default
     assert repeat.endswith("m") and ttl + 120 <= int(repeat[:-1]) * 60     # room for the fix to clear the alert
+
+
+# ---- services outside the demo ----
+def outside(name="ServiceHighErrorRate", service="orders", namespace="svc-orders"):
+    return {"status": "firing", "labels": {"alertname": name, "service": service, "namespace": namespace}}
+
+
+def test_a_service_that_opted_in_is_repaired(tmp_path):
+    eng, ops = make(tmp_path)
+    assert eng.handle_alert(outside()) == "done"
+    assert ops.calls == [("restart", "svc-orders/orders")]
+
+
+def test_a_service_that_did_not_opt_in_is_never_touched(tmp_path):
+    eng, ops = make(tmp_path)
+    ops.enrolled = False
+    assert eng.handle_alert(outside()) == "blocked"
+    ops.opted_in = lambda service: 1 / 0          # no permission to read it
+    assert eng.handle_alert(outside()) == "blocked"
+    assert ops.calls == []
+
+
+def test_the_same_name_in_two_namespaces_is_two_services(tmp_path):
+    eng, ops = make(tmp_path)
+    eng.handle_alert(alert("DemoHighErrorRate", "api"))
+    ops.firing = True
+    eng.handle_alert(outside(service="api", namespace="svc-api"))
+    assert ops.calls == [("restart", "api"), ("restart", "svc-api/api")]   # no cooldown from the other one
+
+
+@pytest.mark.parametrize("namespace, service", [('x"} or vector(1)', "a"), ("svc-a", 'a"}'), ("a/b", "c"), ("", "orders")])
+def test_strange_labels_never_reach_a_query(tmp_path, namespace, service):
+    eng, ops = make(tmp_path)
+    ops.alert_firing = lambda *a: pytest.fail("asked Prometheus")
+    assert eng.handle_alert(outside(service=service, namespace=namespace)) == "blocked"

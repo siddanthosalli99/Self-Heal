@@ -99,7 +99,10 @@ class Engine:
         if status != "firing":
             return "ignored"
         rule = self.rules.get(name)
-        service = labels.get("service")
+        # From here on, a service outside the demo is written "namespace/name", so equal names never get mixed up
+        service, namespace = labels.get("service"), labels.get("namespace", "demo")
+        if namespace != "demo":
+            service = f"{namespace}/{service}"
         rule_pick = (rule["runbook"], rule.get("service", service)) if rule else None
         diag = self.ask_agent(incident, name, service, rule_pick)
         # The AI may only redirect a fix through a human: a pick that differs from rules.yaml (or an
@@ -161,12 +164,18 @@ class Engine:
     def check(self, rb, service, alert, alert_service):
         """Return why the runbook must NOT run, or None if it may."""
         # Allowlist checks first: they also keep webhook text out of the PromQL query below.
-        if service not in rb.targets:
-            return f"{service!r} is outside this runbook's targets {rb.targets}"
-        if not re.fullmatch(r"Demo[A-Za-z]+", alert):   # our own alerts only; also keeps the PromQL safe
+        if not re.fullmatch(r"(Demo|Service)[A-Za-z]+", alert):   # our own alerts only; also keeps the PromQL safe
             return f"unknown alert {alert!r}"
-        if not re.fullmatch(r"[a-z0-9-]+", alert_service or ""):
+        if not re.fullmatch(r"([a-z0-9-]+/)?[a-z0-9-]+", alert_service or ""):
             return f"bad service label {alert_service!r}"
+        if "/" in service:
+            try:
+                if not self.ops.opted_in(service):
+                    return f"{service} has not opted in"
+            except Exception as exc:
+                return f"could not read the settings of {service} ({type(exc).__name__})"
+        elif service not in rb.targets:
+            return f"{service!r} is outside this runbook's targets {rb.targets}"
         now = time.time()
         with self.lock:
             if service in self.busy:
@@ -241,7 +250,7 @@ class Engine:
         elif rb.action == "restart_and_requeue":
             # Requeue first: the hung worker keeps its job in memory, not in `processing`, so the
             # new pod picks the job up from `jobs`. (Orders are idempotent if one is done twice.)
-            self.audit("requeued", jobs=self.ops.requeue_stuck(), **ids)
+            self.audit("requeued", jobs=self.ops.requeue_stuck(service), **ids)
             self.ops.restart(service)
         elif rb.action == "scale_up":
             before = self.ops.replicas(service)

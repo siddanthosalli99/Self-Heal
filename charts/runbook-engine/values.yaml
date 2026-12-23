@@ -2,6 +2,9 @@
 image:
   repository: ghcr.io/siddanthosalli99/runbook-engine
   tag: 05171a5b0a051b5740c5bd264d539defc4236da9
+name: runbook-engine        # another name lets a new version run beside this one while it is tested
+demo: true                  # rights in the demo's namespace
+slack: true                 # false = messages only go to the log
 dryRun: false               # true = log what would be done, touch nothing
 maxActionsPerHour: 6        # global rate limit across all runbooks
 publicUrl: http://localhost:8090   # approval links; reach it with `make approvals`

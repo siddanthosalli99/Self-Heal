@@ -9,3 +9,8 @@ DemoCrashLooping: { runbook: abort-rollout }
 DemoDBConnectionsExhausted: { runbook: restart-service, service: api }
 # DemoContainerOOMKilled: none, the kubelet already restarted the container.
 # DemoPostgresDown: none, a human looks at the database.
+# The same for services that opted in (Launchpad, docs/healing-contract.md)
+ServiceHighErrorRate: { runbook: restart-service }
+ServiceHighLatency: { runbook: restart-service }
+ServiceQueueStuck: { runbook: restart-worker-requeue }
+ServiceCrashLooping: { runbook: abort-rollout }

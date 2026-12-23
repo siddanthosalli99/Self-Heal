@@ -1,11 +1,13 @@
-# Least privilege: Rollouts (get/patch) and pods (deletecollection) in `demo`, nothing else, nowhere else.
+# Least privilege: Rollouts (get/patch) and pods (deletecollection) in `demo`, nothing else.
+# Rights in the namespace of a service that opted in come from that service's own chart, and go away with it.
 apiVersion: v1
 kind: ServiceAccount
-metadata: { name: runbook-engine }
+metadata: { name: {{ .Values.name }} }
+{{- if .Values.demo }}
 ---
 apiVersion: rbac.authorization.k8s.io/v1
 kind: Role
-metadata: { name: runbook-engine, namespace: demo }
+metadata: { name: {{ .Values.name }}, namespace: demo }
 rules:
   - apiGroups: [argoproj.io]
     resources: [rollouts]
@@ -19,29 +21,30 @@ rules:
 ---
 apiVersion: rbac.authorization.k8s.io/v1
 kind: RoleBinding
-metadata: { name: runbook-engine, namespace: demo }
-roleRef: { apiGroup: rbac.authorization.k8s.io, kind: Role, name: runbook-engine }
-subjects: [{ kind: ServiceAccount, name: runbook-engine, namespace: {{ .Release.Namespace }} }]
+metadata: { name: {{ .Values.name }}, namespace: demo }
+roleRef: { apiGroup: rbac.authorization.k8s.io, kind: Role, name: {{ .Values.name }} }
+subjects: [{ kind: ServiceAccount, name: {{ .Values.name }}, namespace: {{ .Release.Namespace }} }]
+{{- end }}
 ---
 # Audit log lives here, so it survives pod restarts (and cooldowns are rebuilt from it).
 apiVersion: v1
 kind: PersistentVolumeClaim
-metadata: { name: runbook-engine-audit }
+metadata: { name: {{ .Values.name }}-audit }
 spec:
   accessModes: [ReadWriteOnce]
   resources: { requests: { storage: 100Mi } }
 ---
 apiVersion: apps/v1
 kind: Deployment
-metadata: { name: runbook-engine, labels: { app: runbook-engine } }
+metadata: { name: {{ .Values.name }}, labels: { app: {{ .Values.name }} } }
 spec:
   replicas: 1                      # one writer for the audit log and the approval list
   strategy: { type: Recreate }     # RWO volume: old pod must let go before the new one starts
-  selector: { matchLabels: { app: runbook-engine } }
+  selector: { matchLabels: { app: {{ .Values.name }} } }
   template:
-    metadata: { labels: { app: runbook-engine } }
+    metadata: { labels: { app: {{ .Values.name }} } }
     spec:
-      serviceAccountName: runbook-engine
+      serviceAccountName: {{ .Values.name }}
       securityContext: { runAsNonRoot: true, runAsUser: 10001, runAsGroup: 10001, fsGroup: 10001 }
       containers:
         - name: engine
@@ -53,8 +56,10 @@ spec:
             - { name: PUBLIC_URL, value: {{ .Values.publicUrl | quote }} }
             - { name: AUDIT_PATH, value: /data/audit.jsonl }
             - { name: TRIAGE_URL, value: {{ .Values.triageUrl | quote }} }
+            {{- if .Values.slack }}
             - name: SLACK_WEBHOOK_URL    # optional: without it, notifications only go to the log
               valueFrom: { secretKeyRef: { name: slack-webhook, key: url, optional: true } }
+            {{- end }}
           volumeMounts: [{ name: audit, mountPath: /data }]
           livenessProbe: { httpGet: { path: /healthz, port: http }, periodSeconds: 10 }
           readinessProbe: { httpGet: { path: /healthz, port: http }, periodSeconds: 5 }
@@ -65,11 +70,11 @@ spec:
             capabilities: { drop: [ALL] }
       volumes:
         - name: audit
-          persistentVolumeClaim: { claimName: runbook-engine-audit }
+          persistentVolumeClaim: { claimName: {{ .Values.name }}-audit }
 ---
 apiVersion: v1
 kind: Service
-metadata: { name: runbook-engine }
+metadata: { name: {{ .Values.name }} }
 spec:
-  selector: { app: runbook-engine }
+  selector: { app: {{ .Values.name }} }
   ports: [{ name: http, port: 8080, targetPort: http }]
