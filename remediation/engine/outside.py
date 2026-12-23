@@ -73,6 +73,10 @@ class Outside:
             return done
         if alert == "ServiceCrashLooping":
             return self.crash_loop(ids)
+        # A repair that is already running, or a new version on trial, may settle this alert too. Acting now would disturb it
+        for happening, why in ((self.repairing, "repair"), (self.on_trial, "trial")):
+            if happening(service) and (done := self.wait_out(ids, happening, why)):
+                return done
         rule = self.rules.get(alert)
         if not rule:
             return self.leave(ids, "Its container was killed, and Kubernetes has already restarted it."
@@ -115,6 +119,33 @@ class Outside:
                 return None
         return self.leave(ids, f"The cause is {cause}, and it is still broken after {self.wait_for_dependency // 60} minutes.",
                           cause=cause)
+
+    def repairing(self, service):
+        with self.lock:
+            return service in self.busy
+
+    def on_trial(self, service):
+        """Is a new version being tried? Argo Rollouts watches it, and goes back by itself if it is bad."""
+        try:
+            return self.ops.rollout_in_progress(service)
+        except Exception:
+            return False         # no answer: check() and the last look before acting decide
+
+    def wait_out(self, ids, happening, why):
+        """Wait until it is over. None = it is over, and the alert still fires."""
+        service = ids["service"]
+        self.audit("waiting_out", on=why, **ids)
+        end, over_since = time.time() + self.wait_for_dependency, None
+        while time.time() < end:
+            time.sleep(self.poll)
+            if not self.maybe_firing(ids["alert"], service):
+                by = "the repair that was already running helped" if why == "repair" else "the new version was settled"
+                self.audit("resolved", by=by, **ids)
+                return "resolved"
+            over_since = None if happening(service) else over_since or time.time()
+            if over_since and time.time() - over_since >= self.clear:
+                return None
+        return self.leave(ids, f"The {why} of this service is not over after {self.wait_for_dependency // 60} minutes.")
 
     def crash_loop(self, ids):
         """A new version that crashes is stopped by Argo Rollouts itself. The old one must not be touched meanwhile."""

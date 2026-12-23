@@ -24,7 +24,7 @@ class Cluster(FakeOps):
 
     def __init__(self, **levels):
         super().__init__()
-        self.alerts, self.cures = {}, True
+        self.alerts, self.cures, self.in_progress = {}, True, False
         self.meta = {
             ORDERS: self.enrol("auto"),
             INVOICES: self.enrol("auto", **{"depends-on": "orders"}),
@@ -240,6 +240,44 @@ def test_alerts_where_a_restart_cannot_help(world, alert, new, words):
     assert world.calls == [] and words in world.messages[-1]
 
 
+def test_a_new_version_on_trial_is_not_disturbed(world):
+    world.in_progress = True  # errors come from the new version
+    eng = world.engine()
+
+    def stopped():  # Argo Rollouts goes back by itself
+        world.in_progress = False
+        world.alerts.clear()
+
+    threading.Timer(0.05, stopped).start()
+    assert fire(world, eng, ORDERS) == "resolved" and world.calls == []
+
+
+def test_a_fault_that_outlives_the_trial_is_repaired(world):
+    world.in_progress = True
+    threading.Timer(0.05, lambda: setattr(world, "in_progress", False)).start()
+    assert fire(world, world.engine(), ORDERS) == "done" and world.calls == [("restart", ORDERS)]
+
+
+def test_a_trial_that_never_ends_is_reported(world):
+    world.in_progress = True
+    assert fire(world, world.engine(), ORDERS) == "left_alone" and "not over" in world.messages[-1] and world.calls == []
+
+
+def test_two_alerts_of_one_service_are_one_repair(world):
+    eng = world.engine(settle_seconds=0.1)
+    first = threading.Thread(target=fire, args=(world, eng, ORDERS))
+    world.alerts[ORDERS] = {"ServiceHighLatency": None}
+    first.start()
+    wait(lambda: eng.busy)
+    world.alerts[ORDERS] = {"ServiceHighLatency": None}
+    threading.Timer(0.03, world.alerts.clear).start()
+    second = eng.handle_alert(
+        {"status": "firing", "labels": {"alertname": "ServiceHighLatency", "service": "orders", "namespace": "svc-orders"}}
+    )
+    first.join(2)
+    assert second == "resolved" and world.calls == [("restart", ORDERS)] and world.messages[-1].startswith(":white_check_mark:")
+
+
 # ---- limits ----
 def test_a_fix_that_did_not_help_is_not_repeated_even_after_a_restart_of_the_engine(world):
     world.cures = False
@@ -352,7 +390,7 @@ def test_advice_never_gets_past_watch_or_opt_in(world):
     world.diagnosis = advice("scale-up", ORDERS)
     assert fire(world, world.engine(), ORDERS) == "left_alone"
     world.meta[ORDERS] = Cluster.enrol("auto", ai="true")
-    world.diagnosis = advice("restart-service", EMAILS)      # another service altogether, not opted in
+    world.diagnosis = advice("restart-service", EMAILS)  # another service altogether, not opted in
     del world.meta[EMAILS]
     fire(world, world.engine(), ORDERS)
     assert ("restart", EMAILS) not in world.calls

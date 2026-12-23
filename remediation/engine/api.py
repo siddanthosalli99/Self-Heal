@@ -16,6 +16,7 @@ SHOWN = 100  # incidents in one answer
 STATES = {
     "alert_received": "looking",
     "waiting_for": "waiting",
+    "waiting_out": "waiting",
     "action_started": "repairing",
     "verified": "healed",
     "resolved": "healed",
