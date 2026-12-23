@@ -38,7 +38,7 @@ QUERIES = {
 
 
 def _get(url, **params):
-    r = httpx.get(url, params=params, timeout=10)
+    r = httpx.get(url, params=params, timeout=httpx.Timeout(10, connect=3))
     r.raise_for_status()
     return r.json()
 

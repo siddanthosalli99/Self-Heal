@@ -66,6 +66,6 @@ def triage(alert, service, runbooks, rule, evidence, providers, cache_key=""):
                 return {**result, "provider": f"{p.name}/{p.model}", "tokens": tokens,
                         "seconds": round(time.time() - start, 1), "fallbacks": fallbacks}
             except Exception as exc:     # noqa: BLE001 - HTTP error, timeout, 429, bad JSON: next provider
-                fallbacks.append(f"{p.name}: {type(exc).__name__}: {str(exc)[:120]}")
+                fallbacks.append(f"{p.name}: {type(exc).__name__}: {str(exc)[:300]}")
     return {**rules.triage(alert, service, rule), "provider": "rules", "tokens": tokens,
             "seconds": round(time.time() - start, 1), "fallbacks": fallbacks}

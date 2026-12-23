@@ -6,6 +6,7 @@ for Ollama), so swapping models is config only. No vendor SDK: one HTTPS POST is
 import hashlib
 import json
 import os
+import re
 import time
 from pathlib import Path
 
@@ -53,9 +54,11 @@ class LLM:
                 return hit["text"], hit["tokens"]
         self.calls += 1
         headers = {"Authorization": f"Bearer {self.key}"} if self.key else {}
-        r = httpx.post(f"{self.base}/chat/completions", json=body, headers=headers, timeout=self.timeout)
+        timeout = httpx.Timeout(self.timeout, connect=5)   # unreachable: give up fast, the rules are waiting
+        r = httpx.post(f"{self.base}/chat/completions", json=body, headers=headers, timeout=timeout)
         if r.status_code >= 400:   # keep the provider's reason (e.g. a 400 for JSON it couldn't validate)
-            raise RuntimeError(f"HTTP {r.status_code}: {r.text[:200]}")
+            # Which limit was hit matters; the account id in Groq's message must not reach logs.
+            raise RuntimeError(f"HTTP {r.status_code}: " + re.sub(r"\borg_\w+", "org_(hidden)", r.text)[:300])
         data = r.json()
         text, tokens = data["choices"][0]["message"]["content"], data.get("usage", {}).get("total_tokens", 0)
         if path:

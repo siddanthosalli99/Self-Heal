@@ -1,0 +1,60 @@
+alert: DemoDBConnectionsExhausted on service postgres
+## metrics
+firing_alerts{alertname=DemoHighErrorRate,service=frontend} = 1
+firing_alerts{alertname=DemoDBConnectionsExhausted,service=postgres} = 1
+req_per_s{service=api} = 0.781
+req_per_s{service=frontend} = 1.45
+error_ratio{service=api} = 0.22
+error_ratio{service=frontend} = 0.539
+p95_seconds{service=api} = 0.0407
+p95_seconds{service=frontend} = 2.06
+memory_vs_limit{container=exporter} = 0.204
+memory_vs_limit{container=loadgen} = 0.253
+memory_vs_limit{container=postgres} = 0.276
+memory_vs_limit{container=valkey} = 0.0449
+memory_vs_limit{container=worker} = 0.259
+memory_vs_limit{container=frontend} = 0.199
+memory_vs_limit{container=api} = 0.29
+queue_depth{container=worker,queue=jobs} = 0
+queue_depth{container=worker,queue=processing} = 1
+db_connections_used{} = 0.9
+## logs
+1x 2026-12-22 02:03:17.100 UTC [23609] FATAL:  remaining connection slots are reserved for roles with the SUPERUSER attribute
+
+1x 2026-12-22 02:03:12.099 UTC [23600] FATAL:  remaining connection slots are reserved for roles with the SUPERUSER attribute
+
+1x 2026-12-22 02:03:07.101 UTC [23585] FATAL:  remaining connection slots are reserved for roles with the SUPERUSER attribute
+
+1x 2026-12-22 02:03:02.100 UTC [23576] FATAL:  remaining connection slots are reserved for roles with the SUPERUSER attribute
+
+1x 2026-12-22 02:02:57.099 UTC [23561] FATAL:  remaining connection slots are reserved for roles with the SUPERUSER attribute
+
+1x 2026-12-22 02:02:52.099 UTC [23552] FATAL:  remaining connection slots are reserved for roles with the SUPERUSER attribute
+
+1x 2026-12-22 02:02:47.101 UTC [23536] FATAL:  remaining connection slots are reserved for roles with the SUPERUSER attribute
+
+1x 2026-12-22 02:02:42.099 UTC [23528] FATAL:  remaining connection slots are reserved for roles with the SUPERUSER attribute
+
+1x 2026-12-22 02:02:37.100 UTC [23513] FATAL:  remaining connection slots are reserved for roles with the SUPERUSER attribute
+
+1x 2026-12-22 02:02:32.101 UTC [23503] FATAL:  remaining connection slots are reserved for roles with the SUPERUSER attribute
+
+1x 2026-12-22 02:02:27.101 UTC [23488] FATAL:  remaining connection slots are reserved for roles with the SUPERUSER attribute
+
+1x 2026-12-22 02:02:22.100 UTC [23480] FATAL:  remaining connection slots are reserved for roles with the SUPERUSER attribute
+
+## kubernetes
+pod api-57cb9bf848-tt5l2 (started 43m ago): ready=False 
+pod frontend-6b7f66f6b6-f5rbp (started 31m ago): ready=True 
+pod loadgen-5b9b4b8cb5-2c8vq (started 573m ago): ready=True 
+pod postgres-0 (started 615m ago): ready=True 
+pod postgres-0 (started 615m ago): ready=True 
+pod valkey-6b44fcd4bd-vqz69 (started 641m ago): ready=True 
+pod worker-8489cbbcbd-ptjg5 (started 35m ago): ready=True 
+event 1m ago Unhealthy api-57cb9bf848-tt5l2 (x27): Readiness probe failed: HTTP probe failed with statuscode: 503
+## recent_commits
+2026-12-22T01:52:31Z ci: deploy triage-agent e87bceb
+2026-12-22T01:50:42Z triage-agent: capture creates evidence/; provider errors keep the reason
+2026-12-22T01:39:46Z docs: how the engine uses the AI agent's answer
+2026-12-22T01:37:21Z ci: deploy triage-agent d5097d5
+2026-12-22T01:35:32Z triage-agent: evidence shows event/pod age and slow requests; gpt-oss-120b (llama-3.3 gone from Groq

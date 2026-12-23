@@ -1,0 +1,36 @@
+alert: DemoHighErrorRate on service frontend
+## metrics
+firing_alerts{alertname=DemoHighErrorRate,service=frontend} = 1
+req_per_s{service=frontend} = 1.87
+req_per_s{service=api} = 1.89
+error_ratio{service=frontend} = 0.311
+p95_seconds{service=frontend} = 0.049
+p95_seconds{service=api} = 0.0462
+memory_vs_limit{container=exporter} = 0.209
+memory_vs_limit{container=loadgen} = 0.263
+memory_vs_limit{container=postgres} = 0.119
+memory_vs_limit{container=valkey} = 0.0451
+memory_vs_limit{container=worker} = 0.258
+memory_vs_limit{container=frontend} = 0.196
+memory_vs_limit{container=api} = 0.245
+queue_depth{container=worker,queue=jobs} = 0
+queue_depth{container=worker,queue=processing} = 1
+db_connections_used{} = 0.0333
+## logs
+29x {"level": "INFO", "service": "frontend", "msg": "request", "method": "GET", "path": "/", "status": 500}
+18x {"level": "INFO", "service": "frontend", "msg": "request", "method": "POST", "path": "/order", "status": 500}
+## kubernetes
+pod api-57cb9bf848-kbtxq (started 5m ago): ready=True 
+pod frontend-6b7f66f6b6-f5rbp (started 36m ago): ready=True 
+pod loadgen-5b9b4b8cb5-2c8vq (started 578m ago): ready=True 
+pod postgres-0 (started 621m ago): ready=True 
+pod postgres-0 (started 621m ago): ready=True 
+pod valkey-6b44fcd4bd-vqz69 (started 646m ago): ready=True 
+pod worker-8489cbbcbd-ptjg5 (started 40m ago): ready=True 
+rollout frontend: phase=Healthy step=2 canary_in_progress=False aborted=False
+## recent_commits
+2026-12-22T01:52:31Z ci: deploy triage-agent e87bceb
+2026-12-22T01:50:42Z triage-agent: capture creates evidence/; provider errors keep the reason
+2026-12-22T01:39:46Z docs: how the engine uses the AI agent's answer
+2026-12-22T01:37:21Z ci: deploy triage-agent d5097d5
+2026-12-22T01:35:32Z triage-agent: evidence shows event/pod age and slow requests; gpt-oss-120b (llama-3.3 gone from Groq

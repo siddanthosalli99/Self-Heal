@@ -3,10 +3,12 @@ import json
 import sys
 from pathlib import Path
 
+import httpx
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from agent.triage import build_prompt, triage, validate  # noqa: E402
+from providers.llm import LLM  # noqa: E402
 from tools.evidence import resolved  # noqa: E402
 
 RUNBOOKS = [{"id": "restart-service", "description": "restart", "risk": "low", "targets": ["frontend", "api", "worker"]},
@@ -85,3 +87,12 @@ def test_no_rule_and_no_model_means_none():
 ])
 def test_only_old_and_resolved_events_are_dropped(age, pod_ready, old_news):
     assert resolved(age, pod_ready) is old_news
+
+
+def test_provider_error_names_the_limit_but_not_the_account(monkeypatch):
+    body = '{"error":{"message":"Rate limit reached for model `m` in organization `org_01abc` on tokens per day (TPD)"}}'
+    monkeypatch.setattr("providers.llm.httpx.post", lambda *a, **k: httpx.Response(429, text=body))
+    monkeypatch.setenv("GROQ_API_KEY", "x")
+    r = triage("DemoHighErrorRate", "api", RUNBOOKS, RULE, "evidence", [LLM("groq")])
+    assert r["provider"] == "rules"
+    assert "tokens per day" in r["fallbacks"][0] and "org_01abc" not in r["fallbacks"][0]
