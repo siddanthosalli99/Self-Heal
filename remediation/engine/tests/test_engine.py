@@ -354,6 +354,54 @@ def test_click_after_expiry_still_runs_the_rules_fix(tmp_path):
     assert ops.calls == [("restart", "frontend")]
 
 
+class PerServiceOps(FakeOps):
+    """Each service has its own alert; restarting a service clears that one (plus whatever `also` says)."""
+    def __init__(self, also=()):
+        super().__init__()
+        self.broken, self.also = {"api", "frontend"}, set(also)
+
+    def alert_firing(self, alert, service):
+        return service in self.broken
+
+    def restart(self, service):
+        self.calls.append(("restart", service))
+        self.broken -= {service} | self.also
+
+
+def suggest_api_for_frontend(tmp_path, ops):
+    eng, _ = make(tmp_path, ops)
+    ops.diagnosis = diag("restart-service", "api")      # AI blames api, rules.yaml says frontend
+    assert eng.handle_alert(alert("DemoHighErrorRate", "frontend")) == "pending"
+    return eng
+
+
+def test_used_up_ai_suggestion_runs_the_rules_fix_early(tmp_path):
+    # Regression (live test 2026-12-23): api was restarted for its own alert, the frontend kept waiting for a click.
+    ops = PerServiceOps()
+    eng = suggest_api_for_frontend(tmp_path, ops)
+    assert eng.handle_alert(alert("DemoHighErrorRate", "api")) == "done"
+    assert ops.calls == [("restart", "api"), ("restart", "frontend")]
+    assert not eng.approvals and events(tmp_path).count("verified") == 2
+
+
+def test_used_up_ai_suggestion_with_a_cleared_alert_restarts_nothing_else(tmp_path):
+    ops = PerServiceOps(also=["frontend"])              # api was the real cause: the frontend recovers with it
+    eng = suggest_api_for_frontend(tmp_path, ops)
+    assert eng.handle_alert(alert("DemoHighErrorRate", "api")) == "done"
+    assert ops.calls == [("restart", "api")] and "approval_expired" not in events(tmp_path)
+
+
+def test_other_pending_approvals_are_not_ended_early(tmp_path):
+    ops = PerServiceOps()
+    eng = suggest_api_for_frontend(tmp_path, ops)
+    ops.diagnosis = None
+    eng.handle_alert(alert("DemoCrashLooping", "api"))  # high risk: only a human may answer this one
+    (suggestion, crash) = eng.approvals
+    eng.approvals[suggestion]["risk"] = "high"
+    eng.handle_alert(alert("DemoHighErrorRate", "api"))
+    assert ops.calls == [("restart", "api")] and set(eng.approvals) == {suggestion, crash}
+
+
 def test_unanswered_normal_approval_is_logged_and_reported(tmp_path):
     # Regression (live test 2026-12-22): a crash-loop approval lapsed with no audit entry and no message.
     eng, ops = make(tmp_path, approval_ttl_seconds=0.1)

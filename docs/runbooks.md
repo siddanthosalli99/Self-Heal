@@ -45,7 +45,7 @@ Approval requests are re-checked when approved, because the world may have chang
 Messages (fixes, blocks, escalations, approval links) go to Slack `#incidents` through an incoming webhook (SealedSecret `slack-webhook`, made with `make slack-seal`). Without it, they go to the engine log.
 
 - Link: `http://localhost:8090/approvals/<id>?token=<random>`. Run `make approvals` (port-forward) and open it.
-- Expires after 12 min (before Alertmanager re-sends the alert at 15), works once, wrong token = invalid. An AI suggestion that is blocked by a safety check, rejected, or expires with the alert still firing is replaced by the `rules.yaml` fix (same safety checks). Any other request that expires with the alert still firing does nothing, but is logged and reported in Slack. GET only shows the request; the buttons POST, so a link preview can't approve anything.
+- Expires after 12 min (before Alertmanager re-sends the alert at 15), works once, wrong token = invalid. An AI suggestion that is blocked by a safety check, rejected, or expires with the alert still firing is replaced by the `rules.yaml` fix (same safety checks). It also ends early if the suggested fix has meanwhile run for another alert and its own alert still fires: approving it would only hit the cooldown. High-risk requests never end early. Any other request that expires with the alert still firing does nothing, but is logged and reported in Slack. GET only shows the request; the buttons POST, so a link preview can't approve anything.
 - Pending approvals live in memory: an engine restart cancels them (the safe direction). Alertmanager re-sends a still-firing alert every 15 min, which makes a new request.
 
 ## Verify and undo
@@ -68,6 +68,8 @@ Events: `alert_received`, `triage` (provider, pick, confidence, tokens) / `triag
 
 Argo CD self-heal would undo a restart or scale-up, so the demo-app Argo CD app ignores `/spec/replicas` and `/spec/restartAt` on Rollouts (like it would for an HPA). An abort only writes `status`, which Argo CD never touches. After an abort, Git still has the bad version: revert the commit.
 
+The next real deploy applies the whole manifest, so it also sets the replica count back to Git's value. Don't add `RespectIgnoreDifferences=true` to prevent that: it silently dropped new api and worker images (see the comment in `platform/argocd/apps/demo-app.yaml`).
+
 ## RBAC
 
 ServiceAccount `remediation/runbook-engine`, Role in `demo` only: `get, patch` on `rollouts`, `patch` on `rollouts/status`, `deletecollection` on pods (used only for a restart when no pod is available). It can't read Secrets or touch any other namespace.
@@ -79,7 +81,7 @@ On every firing alert the engine POSTs `{alert, service, runbook catalog, rules.
 | Agent answer | What the engine does |
 |---|---|
 | same runbook + service as `rules.yaml` | normal path (low risk runs on its own) |
-| a different runbook or service, or a runbook for an alert with no rule | **waits for approval** (Slack link says "AI suggestion"); blocked, rejected or ignored → the `rules.yaml` fix, if there is one |
+| a different runbook or service, or a runbook for an alert with no rule | **waits for approval** (Slack link says "AI suggestion"); blocked, rejected, ignored or already used up → the `rules.yaml` fix, if there is one |
 | `none`, timeout, error, malformed | `rules.yaml` decides, as before |
 
 Either way the pick goes through the same `check()`: allowlisted runbook, target inside its blast radius, cooldown, rate limit, alert really firing.

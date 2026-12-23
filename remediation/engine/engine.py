@@ -187,12 +187,12 @@ class Engine:
             return f"could not check the cluster ({type(exc).__name__})"
         return None
 
-    def maybe_firing(self, alert, service):
+    def maybe_firing(self, alert, service, if_unknown=True):
         """Like ops.alert_firing, but an unreachable Prometheus counts as "still firing": never call that fixed."""
         try:
             return self.ops.alert_firing(alert, service)
         except Exception:
-            return True
+            return if_unknown
 
     # ---- doing it ----
     def run(self, incident, alert, rb, service, alert_service=None):
@@ -231,6 +231,7 @@ class Engine:
         finally:
             with self.lock:
                 self.busy.discard(service)
+            self.end_used_up_suggestions(rb.id, service)
 
     def execute(self, rb, service, ids):
         """Do the action. Returns a function that undoes it, or None if it can't be undone."""
@@ -293,15 +294,25 @@ class Engine:
             return a
         return None
 
-    def expire(self, aid):
+    def end_used_up_suggestions(self, runbook_id, service):
+        """This fix just ran for another alert, so an AI suggestion to run it again is pointless (cooldown).
+        If its own alert still fires, don't wait for a click: expire it now, which runs the rules.yaml fix."""
+        with self.lock:
+            used_up = [(aid, a) for aid, a in self.approvals.items() if a["fallback"] and a["risk"] != "high"
+                       and (a["runbook"], a["service"]) == (runbook_id, service)]
+        for aid, a in used_up:       # Prometheus down: leave it to the normal expiry
+            if self.maybe_firing(a["alert"], a["alert_service"], if_unknown=False):
+                self.expire(aid, reason="the suggested fix already ran and the alert is still firing")
+
+    def expire(self, aid, reason="nobody answered in time"):
         with self.lock:
             a = self.approvals.pop(aid, None)
-        if a:                    # None = already approved or rejected
-            self.on_expired(a, aid)
+        if a:                    # None = already approved, rejected or ended early
+            self.on_expired(a, aid, reason)
 
-    def on_expired(self, a, aid):
+    def on_expired(self, a, aid, reason="nobody answered in time"):
         self.audit("approval_expired", incident=a["incident"], alert=a["alert"], runbook=a["runbook"],
-                   service=a["service"], approval=aid)
+                   service=a["service"], approval=aid, reason=reason)
         # Cleared in the meantime = nothing left to fix; don't bother anyone with a "blocked" message.
         if not self.maybe_firing(a["alert"], a["alert_service"]):
             return
