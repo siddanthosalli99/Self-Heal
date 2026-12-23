@@ -158,7 +158,7 @@
 - **Verified live:** errors, stall, latency fixed with no human (~2 min 40 s fault → fixed); crash-looping release aborted after one approval click. Phase 6 "Done when" met. Numbers in `docs/results.md`.
 
 ### Decisions
-- Argo CD ignores `/spec/replicas` and `/spec/restartAt` on Rollouts (`RespectIgnoreDifferences`), so self-heal doesn't revert the engine's fixes. Abort writes `status` only.
+- Argo CD ignores `/spec/replicas` and `/spec/restartAt` on Rollouts, so self-heal doesn't revert the engine's fixes. Abort writes `status` only.
 - The webhook is a hint only: the engine re-checks `ALERTS{...}` in Prometheus before acting (no forged-alert actions, no NetworkPolicy needed).
 - Cooldowns/rate limit rebuilt from the audit log at startup; pending approvals are in memory and die with the pod (safe direction).
 - Requeue before restarting the worker (the hung job is in the old process's memory, not in `processing`).
@@ -289,3 +289,28 @@
 - **Unanswered approval, live:** Alertmanager's 15-min re-send beat the 15-min expiry by 3 s. Approvals now expire after 12 min, with a test guarding the gap (33 engine tests).
 - **Still open:** seeing the fallback make the repair itself. Two repeat runs were invalid (the AI agreed; the api was in cooldown from the previous run). Before a retry, wait until all alerts are clear and 10 min have passed since the last restart.
 - Learned: a sleeping laptop pauses the approval timer. Groq's free quota was nearly used up on this day.
+
+## Session 12 — 2026-12-22 and 2026-12-23 (live end-to-end test, fixes, full check)
+
+### Done
+- Real faults on the kind cluster, three runs each, full path from broken app to verified recovery. Report: `docs/live-test-report.md`. Raw evidence and scripts: `docs/test-evidence/`.
+- **15 of 15 runs of the five runtime faults healed with no human.** The crash loop never does (0 of 3): its fix needs a click, by design.
+- 16 bugs found and fixed, listed in the report with how each was retested. The ones that mattered most:
+  - A blocked AI suggestion dropped the alert, so the API stayed broken for 40 minutes. Now the `rules.yaml` fix is tried.
+  - `RespectIgnoreDifferences` made Argo CD report "synced" while it kept the old API and worker images, since phase 6. Removed.
+  - Three faults at once: the engine waited 12 minutes for a click on an AI suggestion whose fix had already run. It now ends that wait early (`124ac62`). Failed at 600 s before, healed in 382 s after.
+  - With Valkey down, the API hung for up to a minute instead of failing in 3 s: redis-py retries 10 times on its own (`e57cd38`).
+- First live proof that an unanswered AI suggestion runs the rules fix.
+- AI eval repeated without the fault names in the logs: right fix 56%, right root cause 93% (keyword check).
+- README, results and interview notes corrected to what was measured.
+- Phases 0–10 checked again (list in the report).
+
+### Decisions
+- An unanswered high-risk approval still does nothing. It is now logged and reported in Slack.
+- No runbook was changed to get a pass, and the approval gate was not bypassed to test the undo.
+
+### Open / next
+- Not proven live: undo of a failed `scale-up`, and the engine's behaviour while Prometheus is down (unit tests only).
+- `make down` / `make up` from nothing was not repeated: it would delete the cluster and the audit log.
+- Record the demo video and link it in the README.
+- With one replica each restart costs a few seconds of downtime. Two replicas would fix that, for about 64 MiB each.

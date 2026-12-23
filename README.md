@@ -34,9 +34,22 @@ The full diagram and the safety boundaries are in [docs/architecture.md](docs/ar
 
 ## Results
 
-Measured on real injected failures. Most numbers come from **one run each**, so read them as examples, not averages. Method and raw data: [docs/results.md](docs/results.md).
+Measured on real injected failures. Method and raw data: [docs/results.md](docs/results.md). Everything that failed is in the [live test report](docs/live-test-report.md).
 
-**Recovery time with and without the automation** (chaos experiments, seen by a user probe):
+**Does it heal itself?** Three runs per fault, counted in seconds from the moment it is switched on. "Usable" = the page loads in under 1 s and stays that way (for the worker: the queue drains).
+
+| Fault | Alert fires | Usable again | Healed without a human | By |
+|---|---|---|---|---|
+| API errors | 102–110 s | 110–119 s | 3 of 3 | Runbook engine |
+| API slow | 98–111 s | 107–118 s | 3 of 3 | Runbook engine |
+| Database connections used up | 83–95 s | 101–102 s | 3 of 3 | Runbook engine |
+| Worker stuck | 90–102 s | 103–111 s | 3 of 3 | Runbook engine |
+| Memory leak | 69–77 s | 47–53 s | 3 of 3 | Kubernetes, before the alert |
+| Release that crashes at startup | 110–135 s | users weren't affected | **0 of 3**: needs one approval click | A human, then the engine |
+
+As a control, the slow API was still broken after 10 minutes with the alerts silenced. With healing switched back on, the page was good again within 52 s.
+
+**Recovery time with and without the automation** (chaos experiments, one run each, seen by a user probe):
 
 | Failure | Time to detect | Recovery without automation | Recovery with automation | Fixed by |
 |---|---|---|---|---|
@@ -54,7 +67,7 @@ The automation made a difference in one of these four. Kubernetes already handle
 | What | Result |
 |---|---|
 | Failure types that recover without a human | 9 of 11 (82%): 5 by the engine, 3 by Kubernetes, 1 by canary rollback |
-| Bad release rolled back | about 90 s after the canary started |
+| Bad release rolled back | 90 s and 99 s after the canary started (2 runs). In the second, 9% of page loads failed meanwhile |
 | Full platform rebuilt from Git on AWS | 13 of 13 apps healthy in 4 min 6 s |
 
 **Is the AI any good?** Nine recorded failures, same evidence for everyone:
@@ -62,16 +75,19 @@ The automation made a difference in one of these four. Kubernetes already handle
 | Approach | Right fix | Right root cause | Time per answer | Wrong fixes the platform would run on its own |
 |---|---|---|---|---|
 | Rules only | **78%** | no diagnosis | 0 s | 6 of 27 |
-| Free cloud model (Groq, `gpt-oss-120b`) | 67% | **89%** | 0.9 s | **0 of 27**, combined with rules |
-| Local 3B model (Ollama) | 26% | 44% | 13 s | 6 of 27, combined with rules |
+| Free cloud model (Groq, `gpt-oss-120b`) | 56% | **93%*** | 1.2 s | **0 of 27**, combined with rules |
+| Local 3B model (Ollama)† | 26% | 44% | 13 s | 6 of 27, combined with rules |
 
-The rules alone beat the AI at picking a fix. The AI is worth having because it catches the cases the rules get wrong, such as a frontend that only fails because the API is broken. When the two disagree, a human decides, which costs time.
+\* A keyword check. At least two of these answers name the wrong cause and still pass.
+† Measured on the first recordings, where Groq scored 67% and 89%. Those contained old events and, in 3 of 9 cases, the name of the fault.
+
+The rules alone beat the AI at picking a fix. The AI is worth having because it catches the cases the rules get wrong, such as a frontend that only fails because the API is broken. When the two disagree, a human decides, which costs time. When the AI doesn't answer, the rules decide alone, mistakes included. In the live test the free tier answered only 12 of 31 times.
 
 ## How it stays safe
 
 - **The AI only advises.** It has read-only access and must pick from the approved runbook list. Logs are treated as untrusted text, and this was tested with injected instructions.
 - **The engine checks everything.** Allowed targets, a cooldown per service, at most 6 actions an hour, and the alert must really be firing in Prometheus.
-- **Every fix is verified.** The alert must stay clear for 60 s. If not, the engine undoes the action where it can and calls a human.
+- **Every fix is verified.** The alert must stay clear for 60 s. If not, the engine calls a human. Only adding a replica can be undone, and that undo is unit-tested, not proven live.
 - **It works without AI.** If no model is available, fixed rules map alerts to runbooks.
 - **Everything is logged** in an append-only audit log.
 
@@ -117,10 +133,10 @@ kind and k3s, Terraform, GitHub Actions, Trivy, Argo CD, Argo Rollouts, Sealed S
 ## Honest limitations
 
 - **One node and one replica of each service.** Nothing here is highly available, and every automatic restart costs about 7 s of downtime.
-- **Restarts treat symptoms.** They clear a stuck or leaking process. They don't fix the bug behind it.
-- **The AI picks the wrong fix a third of the time or more.** I filtered out old events that misled it, but measured no overall improvement. If it disagrees with the rules and nobody answers, the fix waits 12 minutes.
-- **Detection takes 70–100 s**, which is most of the recovery time.
-- **Small samples.** Mostly one run per experiment, nine AI scenarios, and failures I injected myself.
+- **Restarts treat symptoms.** They clear a stuck or leaking process. They don't fix the bug behind it, and a bug that comes back ends with a human.
+- **The AI picks the wrong fix almost half the time.** I filtered out old events that misled it, but measured no overall improvement. If it disagrees with the rules and nobody answers, the fix can wait up to 12 minutes.
+- **Detection takes 70–110 s**, and up to 135 s for a crash loop. That is most of the recovery time.
+- **Small samples.** One to three runs per experiment, nine AI scenarios, and failures I injected myself.
 - **Postmortems are written by hand** from the audit log. The platform doesn't draft them.
 
 ## More

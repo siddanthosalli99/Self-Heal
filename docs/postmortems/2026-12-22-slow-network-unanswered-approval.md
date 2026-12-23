@@ -50,7 +50,7 @@ It was an experiment with an end time. A real slow path would have stayed slow u
 
 | Action | Status |
 |---|---|
-| When an AI suggestion expires and the alert is still firing, run the `rules.yaml` fix | Done (`f780d2c`), covered by unit tests. In a live test it started 3 s after Alertmanager's re-send had already triggered the fix, so approvals now expire after 12 min instead of 15. Not yet seen making the repair itself |
+| When an AI suggestion expires and the alert is still firing, run the `rules.yaml` fix | Done (`f780d2c`), covered by unit tests. In a live test it started 3 s after Alertmanager's re-send had already triggered the fix, so approvals now expire after 12 min instead of 15. Seen making the repair itself on 2026-12-22, 828 s after the fault (`docs/live-test-report.md`) |
 | Leave 15 minutes between experiments so old events age out | Done. In the repeat run the AI chose the frontend and it healed in 110 s |
 | Give the AI only recent or unresolved events | Done (`b486d6d`). It stopped one kind of wrong answer, but no overall improvement was measured (`docs/results.md`) |
 

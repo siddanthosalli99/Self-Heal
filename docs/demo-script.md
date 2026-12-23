@@ -59,7 +59,7 @@ curl -X POST "localhost:18081/faults/latency?on=true"
 
 **3:00 – 3:50 · Numbers and honesty** *(screen: README results)*
 
-> "I tested it with chaos experiments. On a slow network path, the app never recovered without automation, and took 85 seconds with it. For a killed pod it made no difference, because Kubernetes already handles that. The AI is wrong about a third of the time, which is why it only advises. One game day showed a disagreement leaving the app broken for ten minutes. I wrote the postmortem and changed the engine."
+> "I tested it with chaos experiments. On a slow network path, the app never recovered without automation, and took 85 seconds with it. For a killed pod it made no difference, because Kubernetes already handles that. The AI picks the wrong fix almost half the time, which is why it only advises. One game day showed a disagreement leaving the app broken for ten minutes. I wrote the postmortem and changed the engine."
 
 **3:50 – 4:25 · The same thing on AWS** *(screen: repo, `infra/terraform`, a postmortem)*
 
