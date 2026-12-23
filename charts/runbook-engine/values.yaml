@@ -1,7 +1,7 @@
 # CI (.github/workflows/engine.yml) overwrites `tag` with the commit SHA.
 image:
   repository: ghcr.io/siddanthosalli99/runbook-engine
-  tag: 05171a5b0a051b5740c5bd264d539defc4236da9
+  tag: a2198e73153561cf9797c609a14b07f17b11076a
 name: runbook-engine        # another name lets a new version run beside this one while it is tested
 demo: true                  # rights in the demo's namespace
 slack: true                 # false = messages only go to the log
