@@ -10,7 +10,8 @@ from app_common import create_app, log_event
 
 DB_DSN = (f"host={os.getenv('DB_HOST', 'localhost')} dbname={os.getenv('DB_NAME', 'demo')} "
           f"user={os.getenv('DB_USER', 'demo')} password={os.getenv('DB_PASSWORD', '')} connect_timeout=3")
-queue = redis.Redis(host=os.getenv("VALKEY_HOST", "localhost"), socket_timeout=3)
+# Fail before the frontend gives up (5 s). The client's own defaults (10 retries, 5 s to connect) hung for a minute.
+queue = redis.Redis(host=os.getenv("VALKEY_HOST", "localhost"), socket_connect_timeout=2, socket_timeout=3, retry=None)
 
 SCHEMA = ("CREATE TABLE IF NOT EXISTS orders (id serial PRIMARY KEY, item text NOT NULL,"
           " status text NOT NULL DEFAULT 'queued', created_at timestamptz DEFAULT now())")

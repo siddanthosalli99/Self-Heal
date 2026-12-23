@@ -18,7 +18,8 @@ from app_common import create_app, log_event
 
 DB_DSN = (f"host={os.getenv('DB_HOST', 'localhost')} dbname={os.getenv('DB_NAME', 'demo')} "
           f"user={os.getenv('DB_USER', 'demo')} password={os.getenv('DB_PASSWORD', '')} connect_timeout=3")
-queue = redis.Redis(host=os.getenv("VALKEY_HOST", "localhost"), socket_timeout=5)
+# No client retries: work_loop retries itself, and /metrics must answer within the 10 s scrape when Valkey is down.
+queue = redis.Redis(host=os.getenv("VALKEY_HOST", "localhost"), socket_connect_timeout=2, socket_timeout=5, retry=None)
 
 JOBS_DONE = Counter("worker_jobs_processed_total", "Jobs processed", ["result"])
 QUEUE_DEPTH = Gauge("worker_queue_depth", "Jobs waiting", ["queue"])
