@@ -56,7 +56,7 @@ def _leak_memory(app):
 
 def create_app(extra_faults=(), on_fault_change=None):
     if os.getenv("CRASH_ON_START", "false").lower() == "true":
-        log_event("CRASH_ON_START is set, exiting", logging.ERROR, fault="crash_loop")
+        log_event("CRASH_ON_START is set, exiting", logging.ERROR)
         sys.exit(1)
 
     app = FastAPI(title=SERVICE)
@@ -110,7 +110,8 @@ def create_app(extra_faults=(), on_fault_change=None):
             raise HTTPException(404, f"unknown fault, choose from {list(app.state.faults)}")
         was_on = app.state.faults[name]
         app.state.faults[name] = on
-        log_event("fault switched", logging.WARNING, fault=name, on=on)
+        # INFO on purpose: the triage agent reads warnings, and this line would hand it the answer.
+        log_event("fault switched", fault=name, on=on)
         if name == "memory_leak" and on and not was_on:
             threading.Thread(target=_leak_memory, args=(app,), daemon=True).start()
         if on_fault_change:

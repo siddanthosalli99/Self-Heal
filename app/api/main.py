@@ -28,7 +28,7 @@ def on_fault_change(name, on):
                 held_connections.append(psycopg.connect(DB_DSN))
         except psycopg.OperationalError:
             pass
-        log_event("holding db connections", logging.WARNING, count=len(held_connections))
+        log_event("holding db connections", count=len(held_connections))
     else:
         while held_connections:
             held_connections.pop().close()
@@ -72,7 +72,8 @@ def order_stats():
     try:
         with db() as conn:
             rows = conn.execute("SELECT status, count(*) FROM orders GROUP BY status").fetchall()
-    except psycopg.OperationalError as exc:
+        depth = queue.llen("jobs")
+    except (psycopg.OperationalError, redis.RedisError) as exc:
         log_event("stats failed", logging.ERROR, error=str(exc))
-        raise HTTPException(503, "database unavailable") from exc
-    return {"by_status": dict(rows), "queue_depth": queue.llen("jobs")}
+        raise HTTPException(503, "dependency unavailable") from exc
+    return {"by_status": dict(rows), "queue_depth": depth}

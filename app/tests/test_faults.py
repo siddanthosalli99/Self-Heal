@@ -43,3 +43,12 @@ def test_faults_on_start(monkeypatch):
     monkeypatch.setenv("FAULTS_ON_START", "errors")
     import app_common
     assert app_common.create_app().state.faults["errors"] is True
+
+
+def test_fault_switch_is_not_logged_as_a_warning(caplog):
+    # The triage agent reads warnings: naming the fault there would hand the AI the answer.
+    with caplog.at_level("INFO"):
+        client.post("/faults/errors?on=true")
+        client.post("/faults/errors?on=false")
+    switched = [r for r in caplog.records if r.getMessage() == "fault switched"]
+    assert len(switched) == 2 and all(r.levelname == "INFO" for r in switched)
