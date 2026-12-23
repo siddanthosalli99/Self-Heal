@@ -1,0 +1,16 @@
+LAST                   EVENTTIME                     TYPE      REASON             OBJ                       COUNT    MSG
+<nil>                  2026-12-23T04:47:13.376332Z   Normal    Scheduled          worker-56f57bb8fd-5tcw7   <none>   Successfully assigned demo/worker-56f57bb8fd-5tcw7 to self-heal-control-plane
+<nil>                  2026-12-23T04:59:47.485704Z   Normal    Scheduled          api-645bbbd56b-rsv77      <none>   Successfully assigned demo/api-645bbbd56b-rsv77 to self-heal-control-plane
+2026-12-23T04:47:13Z   <nil>                         Normal    SuccessfulCreate   worker-56f57bb8fd         1        Created pod: worker-56f57bb8fd-5tcw7
+2026-12-23T04:47:13Z   <nil>                         Normal    Killing            worker-56f57bb8fd-ksm7b   1        Stopping container worker
+2026-12-23T04:47:13Z   <nil>                         Normal    Created            worker-56f57bb8fd-5tcw7   1        Container created
+2026-12-23T04:47:13Z   <nil>                         Normal    Pulled             worker-56f57bb8fd-5tcw7   1        Container image "ghcr.io/siddanthosalli99/demo-worker:40134359c10093a7d6207bf678625e3e2e058e01" already present on machine and can be accessed by the pod
+2026-12-23T04:47:14Z   <nil>                         Normal    Started            worker-56f57bb8fd-5tcw7   1        Container started
+2026-12-23T04:47:19Z   <nil>                         Warning   Unhealthy          worker-56f57bb8fd-5tcw7   3        Readiness probe failed: Get "http://10.244.0.118:8000/readyz": dial tcp 10.244.0.118:8000: connect: connection refused
+2026-12-23T04:59:47Z   <nil>                         Normal    Killing            api-645bbbd56b-v9znz      1        Stopping container api
+2026-12-23T04:59:47Z   <nil>                         Normal    SuccessfulCreate   api-645bbbd56b            1        Created pod: api-645bbbd56b-rsv77
+2026-12-23T05:35:43Z   <nil>                         Normal    Created            api-645bbbd56b-rsv77      2        Container created
+2026-12-23T05:35:43Z   <nil>                         Normal    Pulled             api-645bbbd56b-rsv77      2        Container image "ghcr.io/siddanthosalli99/demo-api:40134359c10093a7d6207bf678625e3e2e058e01" already present on machine and can be accessed by the pod
+2026-12-23T05:35:44Z   <nil>                         Normal    Started            api-645bbbd56b-rsv77      2        Container started
+2026-12-23T05:35:47Z   <nil>                         Warning   Unhealthy          api-645bbbd56b-rsv77      1        Liveness probe failed: Get "http://10.244.0.119:8000/healthz": dial tcp 10.244.0.119:8000: connect: connection refused
+2026-12-23T05:35:49Z   <nil>                         Warning   Unhealthy          api-645bbbd56b-rsv77      7        Readiness probe failed: Get "http://10.244.0.119:8000/readyz": dial tcp 10.244.0.119:8000: connect: connection refused

@@ -1,0 +1,52 @@
+2026-12-22T11:24:02Z
+kind-self-heal
+NAME                      STATUS   ROLES           AGE   VERSION   INTERNAL-IP   EXTERNAL-IP   OS-IMAGE                       KERNEL-VERSION             CONTAINER-RUNTIME
+self-heal-control-plane   Ready    control-plane   20h   v1.37.0   172.18.0.2    <none>        Debian GNU/Linux 13 (trixie)   7.0.0-48-generic (amd64)   containerd://2.3.4
+NAME                SYNC STATUS   HEALTH STATUS
+alloy               Synced        Healthy
+argo-rollouts       Synced        Healthy
+argocd              Synced        Healthy
+demo-app            Synced        Healthy
+loki                Synced        Healthy
+monitoring          Synced        Healthy
+monitoring-config   Synced        Healthy
+root                Synced        Healthy
+runbook-engine      Synced        Healthy
+sealed-secrets      Synced        Healthy
+slos                Synced        Healthy
+sloth               Synced        Healthy
+triage-agent        Synced        Healthy
+NAMESPACE            NAME                                                        READY   STATUS      RESTARTS         AGE
+argo-rollouts        argo-rollouts-576bbf6f47-l2q8n                              1/1     Running     2 (10h ago)      19h
+argocd               argocd-application-controller-0                             1/1     Running     3 (5h50m ago)    20h
+argocd               argocd-redis-7444f544-d7f8g                                 1/1     Running     2 (10h ago)      20h
+argocd               argocd-repo-server-75795d6455-rnw47                         1/1     Running     2 (10h ago)      20h
+argocd               argocd-server-69db547bc4-4rj4b                              1/1     Running     2 (10h ago)      20h
+demo                 api-57cb9bf848-fjft9                                        1/1     Running     0                28m
+demo                 frontend-6b7f66f6b6-snf4n                                   1/1     Running     0                39m
+demo                 loadgen-5b9b4b8cb5-2c8vq                                    1/1     Running     3 (6h59m ago)    18h
+demo                 postgres-0                                                  2/2     Running     16 (6h25m ago)   19h
+demo                 postgres-app-role-wplhf                                     0/1     Completed   0                18h
+demo                 valkey-6b44fcd4bd-vqz69                                     1/1     Running     2 (10h ago)      20h
+demo                 worker-8489cbbcbd-ptjg5                                     1/1     Running     0                9h
+kube-system          coredns-559f6c778d-8dhms                                    1/1     Running     2 (10h ago)      20h
+kube-system          coredns-559f6c778d-dtnjw                                    1/1     Running     2 (10h ago)      20h
+kube-system          etcd-self-heal-control-plane                                1/1     Running     2 (10h ago)      20h
+kube-system          kindnet-x68hm                                               1/1     Running     2 (10h ago)      20h
+kube-system          kube-apiserver-self-heal-control-plane                      1/1     Running     2 (10h ago)      20h
+kube-system          kube-controller-manager-self-heal-control-plane             1/1     Running     2 (10h ago)      20h
+kube-system          kube-proxy-8h6sl                                            1/1     Running     2 (10h ago)      20h
+kube-system          kube-scheduler-self-heal-control-plane                      1/1     Running     2 (10h ago)      20h
+kube-system          sealed-secrets-controller-6885746f44-nvzck                  1/1     Running     4 (10h ago)      20h
+local-path-storage   local-path-provisioner-75f7fc7dc5-n4d49                     1/1     Running     4 (10h ago)      20h
+logging              alloy-586d47fb5-457cd                                       2/2     Running     4 (10h ago)      19h
+logging              loki-0                                                      1/1     Running     2 (10h ago)      19h
+monitoring           alertmanager-kube-prometheus-stack-alertmanager-0           2/2     Running     4 (10h ago)      19h
+monitoring           kube-prometheus-stack-grafana-7d66bd4c46-mcv54              3/3     Running     6 (10h ago)      19h
+monitoring           kube-prometheus-stack-kube-state-metrics-8548564d86-7t7jg   1/1     Running     3 (10h ago)      19h
+monitoring           kube-prometheus-stack-operator-659ff48ff7-2bg45             1/1     Running     3 (10h ago)      19h
+monitoring           kube-prometheus-stack-prometheus-node-exporter-cnt6j        1/1     Running     2 (10h ago)      19h
+monitoring           prometheus-kube-prometheus-stack-prometheus-0               2/2     Running     4 (10h ago)      19h
+monitoring           sloth-856d8f8b65-db5jz                                      1/1     Running     2 (10h ago)      19h
+remediation          runbook-engine-65cd457b56-kghk9                             1/1     Running     0                34m
+remediation          triage-agent-6db7477d9c-t4pbt                               1/1     Running     0                33m

@@ -1,0 +1,60 @@
+LAST SEEN   TYPE      REASON                 OBJECT                              MESSAGE
+30m         Normal    Scheduled              pod/frontend-7b8968cf44-wdbgg       Successfully assigned demo/frontend-7b8968cf44-wdbgg to self-heal-control-plane
+43m         Normal    Scheduled              pod/worker-8489cbbcbd-xzv7p         Successfully assigned demo/worker-8489cbbcbd-xzv7p to self-heal-control-plane
+15m         Normal    Scheduled              pod/postgres-app-role-kv564         Successfully assigned demo/postgres-app-role-kv564 to self-heal-control-plane
+15m         Normal    Scheduled              pod/frontend-697745f56c-fzd6t       Successfully assigned demo/frontend-697745f56c-fzd6t to self-heal-control-plane
+30m         Normal    Scheduled              pod/postgres-app-role-g6x4r         Successfully assigned demo/postgres-app-role-g6x4r to self-heal-control-plane
+27m         Normal    Scheduled              pod/postgres-app-role-8bhd2         Successfully assigned demo/postgres-app-role-8bhd2 to self-heal-control-plane
+43m         Normal    SuccessfulCreate       replicaset/worker-8489cbbcbd        Created pod: worker-8489cbbcbd-xzv7p
+43m         Normal    Started                pod/worker-8489cbbcbd-xzv7p         Container started
+43m         Normal    Created                pod/worker-8489cbbcbd-xzv7p         Container created
+43m         Normal    Pulled                 pod/worker-8489cbbcbd-xzv7p         Container image "ghcr.io/siddanthosalli99/demo-worker:2bbd2d3c96bda181a81b76c2493bb6978a2aa550" already present on machine and can be accessed by the pod
+43m         Normal    Killing                pod/worker-8489cbbcbd-ptjg5         Stopping container worker
+43m         Warning   Unhealthy              pod/worker-8489cbbcbd-xzv7p         Readiness probe failed: Get "http://10.244.0.69:8000/readyz": dial tcp 10.244.0.69:8000: connect: connection refused
+30m         Normal    Started                pod/postgres-app-role-g6x4r         Container started
+30m         Normal    Pulled                 pod/frontend-7b8968cf44-wdbgg       Container image "ghcr.io/siddanthosalli99/demo-frontend:2bbd2d3c96bda181a81b76c2493bb6978a2aa550" already present on machine and can be accessed by the pod
+30m         Normal    Created                pod/frontend-7b8968cf44-wdbgg       Container created
+30m         Normal    Started                pod/frontend-7b8968cf44-wdbgg       Container started
+30m         Normal    SuccessfulCreate       job/postgres-app-role               Created pod: postgres-app-role-g6x4r
+30m         Normal    SuccessfulCreate       replicaset/frontend-7b8968cf44      Created pod: frontend-7b8968cf44-wdbgg
+30m         Normal    Created                pod/postgres-app-role-g6x4r         Container created
+30m         Normal    RolloutUpdated         rollout/frontend                    Rollout updated to revision 9
+30m         Normal    RolloutNotCompleted    rollout/frontend                    Rollout not completed, started update to revision 9 (7b8968cf44)
+30m         Normal    ScalingReplicaSet      rollout/frontend                    Scaled up ReplicaSet frontend-7b8968cf44 (revision 9) from 0 to 1
+30m         Normal    Pulled                 pod/postgres-app-role-g6x4r         Container image "postgres:18-alpine@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5" already present on machine and can be accessed by the pod
+30m         Normal    Completed              job/postgres-app-role               Job completed
+30m         Normal    RolloutPaused          rollout/frontend                    Rollout is paused (CanaryPauseStep)
+30m         Normal    AnalysisRunRunning     rollout/frontend                    Background Analysis Run 'frontend-7b8968cf44-9' Status New: 'Running' Previous: ''
+30m         Normal    RolloutStepCompleted   rollout/frontend                    Rollout step 1/2 completed (setWeight: 50)
+29m         Normal    MetricSuccessful       analysisrun/frontend-7b8968cf44-9   Metric 'p95-latency' Completed. Result: Successful
+29m         Warning   AnalysisRunFailed      rollout/frontend                    Background Analysis Run 'frontend-7b8968cf44-9' Status New: 'Failed' Previous: 'Running'
+29m         Warning   RolloutAborted         rollout/frontend                    Rollout aborted update to revision 9: Background analysis phase error/failed: Metric "error-rate" assessed Failed due to failed (2) > failureLimit (1)
+29m         Normal    ScalingReplicaSet      rollout/frontend                    Scaled down ReplicaSet frontend-7b8968cf44 (revision 9) from 1 to 0
+29m         Normal    Killing                pod/frontend-7b8968cf44-wdbgg       Stopping container frontend
+29m         Warning   MetricFailed           analysisrun/frontend-7b8968cf44-9   Metric 'error-rate' Completed. Result: Failed
+29m         Normal    SuccessfulDelete       replicaset/frontend-7b8968cf44      Deleted pod: frontend-7b8968cf44-wdbgg
+29m         Warning   Unhealthy              pod/frontend-7b8968cf44-wdbgg       Readiness probe failed: Get "http://10.244.0.71:8000/readyz": dial tcp 10.244.0.71:8000: connect: connection refused
+29m         Warning   AnalysisRunFailed      analysisrun/frontend-7b8968cf44-9   Analysis Completed. Result: Failed
+27m         Normal    RolloutUpdated         rollout/frontend                    Rollout updated to revision 10
+27m         Normal    SuccessfulCreate       job/postgres-app-role               Created pod: postgres-app-role-8bhd2
+27m         Normal    SkipSteps              rollout/frontend                    Rollback to stable ReplicaSets
+27m         Normal    Started                pod/postgres-app-role-8bhd2         Container started
+27m         Normal    Created                pod/postgres-app-role-8bhd2         Container created
+27m         Normal    Pulled                 pod/postgres-app-role-8bhd2         Container image "postgres:18-alpine@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5" already present on machine and can be accessed by the pod
+27m         Normal    Completed              job/postgres-app-role               Job completed
+16m         Normal    SuccessfulCreate       replicaset/frontend-697745f56c      Created pod: frontend-697745f56c-fzd6t
+16m         Normal    ScalingReplicaSet      rollout/frontend                    Scaled up ReplicaSet frontend-697745f56c (revision 11) from 0 to 1
+16m         Normal    RolloutNotCompleted    rollout/frontend                    Rollout not completed, started update to revision 11 (697745f56c)
+16m         Normal    RolloutUpdated         rollout/frontend                    Rollout updated to revision 11
+16m         Normal    SuccessfulCreate       job/postgres-app-role               Created pod: postgres-app-role-kv564
+15m         Normal    Pulled                 pod/postgres-app-role-kv564         Container image "postgres:18-alpine@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5" already present on machine and can be accessed by the pod
+15m         Normal    Created                pod/postgres-app-role-kv564         Container created
+15m         Normal    Started                pod/postgres-app-role-kv564         Container started
+15m         Normal    Completed              job/postgres-app-role               Job completed
+14m         Warning   Unhealthy              pod/frontend-697745f56c-fzd6t       Liveness probe failed: Get "http://10.244.0.74:8000/healthz": dial tcp 10.244.0.74:8000: connect: connection refused
+14m         Warning   Unhealthy              pod/frontend-697745f56c-fzd6t       Readiness probe failed: Get "http://10.244.0.74:8000/readyz": dial tcp 10.244.0.74:8000: connect: connection refused
+4m42s       Normal    Created                pod/frontend-697745f56c-fzd6t       Container created
+4m41s       Normal    Started                pod/frontend-697745f56c-fzd6t       Container started
+4m39s       Normal    Killing                pod/frontend-697745f56c-fzd6t       Container frontend failed liveness probe, will be restarted
+4m34s       Normal    Pulled                 pod/frontend-697745f56c-fzd6t       Container image "ghcr.io/siddanthosalli99/demo-frontend:2bbd2d3c96bda181a81b76c2493bb6978a2aa550" already present on machine and can be accessed by the pod
+41s         Warning   BackOff                pod/frontend-697745f56c-fzd6t       Back-off restarting failed container frontend in pod frontend-697745f56c-fzd6t_demo(45a11c3e-cf8c-405b-8c22-36fdb0aba0fd)

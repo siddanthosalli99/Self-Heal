@@ -1,0 +1,27 @@
+20:23:57 waiting: alerts {'DemoCrashLooping/frontend': 'firing'}
+20:26:41 === crash_loop-approved: pushed bad commit 8f7918c at 2026-12-22T14:56:41Z
+20:26:41   +0.2s {"rollout": {"phase": "Healthy", "abort": false, "canary": false, "message": ""}, "pods": {"frontend-6b7f66f6b6-tqkdh": [true, 0, null]}, "alerts": {}}
+20:26:46   +4.4s {"rollout": {"phase": "Progressing", "abort": false, "canary": true, "message": "old replicas are pending termination"}, "pods": {"frontend-697745f56c-v54fx": [false, 0, null], "frontend-6b7f66f6b6-tqkdh": [true, 0, null]}, "alerts": {}}
+20:26:54   +12.8s {"rollout": {"phase": "Progressing", "abort": false, "canary": true, "message": "old replicas are pending termination"}, "pods": {"frontend-697745f56c-v54fx": [false, 1, null], "frontend-6b7f66f6b6-tqkdh": [true, 0, null]}, "alerts": {}}
+20:27:07   +25.5s {"rollout": {"phase": "Progressing", "abort": false, "canary": true, "message": "old replicas are pending termination"}, "pods": {"frontend-697745f56c-v54fx": [false, 1, "CrashLoopBackOff"], "frontend-6b7f66f6b6-tqkdh": [true, 0, null]}, "alerts": {}}
+20:27:11   +29.7s {"rollout": {"phase": "Progressing", "abort": false, "canary": true, "message": "old replicas are pending termination"}, "pods": {"frontend-697745f56c-v54fx": [false, 2, null], "frontend-6b7f66f6b6-tqkdh": [true, 0, null]}, "alerts": {}}
+20:27:15   +34.0s {"rollout": {"phase": "Progressing", "abort": false, "canary": true, "message": "old replicas are pending termination"}, "pods": {"frontend-697745f56c-v54fx": [false, 2, "CrashLoopBackOff"], "frontend-6b7f66f6b6-tqkdh": [true, 0, null]}, "alerts": {}}
+20:27:32   +50.9s {"rollout": {"phase": "Progressing", "abort": false, "canary": true, "message": "old replicas are pending termination"}, "pods": {"frontend-697745f56c-v54fx": [false, 2, "CrashLoopBackOff"], "frontend-6b7f66f6b6-tqkdh": [true, 0, null]}, "alerts": {"DemoCrashLooping/frontend": "pending"}}
+20:27:41   +59.4s {"rollout": {"phase": "Progressing", "abort": false, "canary": true, "message": "old replicas are pending termination"}, "pods": {"frontend-697745f56c-v54fx": [false, 3, null], "frontend-6b7f66f6b6-tqkdh": [true, 0, null]}, "alerts": {"DemoCrashLooping/frontend": "pending"}}
+20:27:57   +76.3s {"rollout": {"phase": "Progressing", "abort": false, "canary": true, "message": "old replicas are pending termination"}, "pods": {"frontend-697745f56c-v54fx": [false, 3, "CrashLoopBackOff"], "frontend-6b7f66f6b6-tqkdh": [true, 0, null]}, "alerts": {"DemoCrashLooping/frontend": "pending"}}
+20:28:27   +105.9s {"rollout": {"phase": "Progressing", "abort": false, "canary": true, "message": "old replicas are pending termination"}, "pods": {"frontend-697745f56c-v54fx": [false, 4, null], "frontend-6b7f66f6b6-tqkdh": [true, 0, null]}, "alerts": {"DemoCrashLooping/frontend": "pending"}}
+20:28:31   +110.0s {"rollout": {"phase": "Progressing", "abort": false, "canary": true, "message": "old replicas are pending termination"}, "pods": {"frontend-697745f56c-v54fx": [false, 4, null], "frontend-6b7f66f6b6-tqkdh": [true, 0, null]}, "alerts": {"DemoCrashLooping/frontend": "firing"}}
+20:28:35   +114.2s {"rollout": {"phase": "Progressing", "abort": false, "canary": true, "message": "old replicas are pending termination"}, "pods": {"frontend-697745f56c-v54fx": [false, 4, "CrashLoopBackOff"], "frontend-6b7f66f6b6-tqkdh": [true, 0, null]}, "alerts": {"DemoCrashLooping/frontend": "firing"}}
+20:29:05   +143.9s {"rollout": {"phase": "Degraded", "abort": true, "canary": true, "message": "RolloutAborted: Rollout aborted update to revision 15"}, "pods": {"frontend-6b7f66f6b6-tqkdh": [true, 0, null]}, "alerts": {"DemoCrashLooping/frontend": "firing"}}
+20:31:16   +274.7s {"rollout": {"phase": "Degraded", "abort": true, "canary": true, "message": "RolloutAborted: Rollout aborted update to revision 15"}, "pods": {"frontend-6b7f66f6b6-tqkdh": [true, 0, null]}, "alerts": {}}
+20:32:03   PASS (rolled back): canary +4.4s, aborted +143.9s, 0/321 bad probes
+20:32:03     108.1 alert_received DemoCrashLooping None frontend 
+20:32:03     108.1 alert_received DemoCrashLooping None frontend 
+20:32:03     108.9 triage DemoCrashLooping abort-rollout frontend unknown (rule-based, no diagnosis)
+20:32:03     108.9 approval_requested DemoCrashLooping abort-rollout frontend 
+20:32:03     139.6 approved DemoCrashLooping abort-rollout frontend 
+20:32:03     139.6 action_started DemoCrashLooping abort-rollout frontend 
+20:32:03     139.7 action_done DemoCrashLooping abort-rollout frontend 
+20:32:03     288.1 alert_received DemoCrashLooping None frontend 
+20:32:03     288.1 alert_received DemoCrashLooping None frontend 
+20:32:05   reverted and pushed a587e60

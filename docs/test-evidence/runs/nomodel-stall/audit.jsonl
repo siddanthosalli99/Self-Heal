@@ -1,0 +1,7 @@
+{"ts": 1797995519.772, "event": "alert_received", "incident": "91a2cd4c", "alert": "DemoWorkerQueueBacklog", "service": "worker", "status": "firing"}
+{"ts": 1797995579.792, "event": "triage_failed", "incident": "91a2cd4c", "alert": "DemoWorkerQueueBacklog", "error": "timed out"}
+{"ts": 1797995579.808, "event": "action_started", "dry_run": false, "incident": "91a2cd4c", "alert": "DemoWorkerQueueBacklog", "runbook": "restart-worker-requeue", "service": "worker"}
+{"ts": 1797995579.808, "event": "requeued", "jobs": 1, "incident": "91a2cd4c", "alert": "DemoWorkerQueueBacklog", "runbook": "restart-worker-requeue", "service": "worker"}
+{"ts": 1797995579.829, "event": "action_done", "incident": "91a2cd4c", "alert": "DemoWorkerQueueBacklog", "runbook": "restart-worker-requeue", "service": "worker"}
+{"ts": 1797995639.775, "event": "alert_received", "incident": "53bead6c", "alert": "DemoWorkerQueueBacklog", "service": "worker", "status": "resolved"}
+{"ts": 1797995684.921, "event": "verified", "incident": "91a2cd4c", "alert": "DemoWorkerQueueBacklog", "runbook": "restart-worker-requeue", "service": "worker"}

@@ -1,0 +1,133 @@
+LAST SEEN   TYPE      REASON                  OBJECT                               MESSAGE
+23m         Normal    Scheduled               pod/frontend-584696cb56-gmndx        Successfully assigned demo/frontend-584696cb56-gmndx to self-heal-control-plane
+23m         Normal    Scheduled               pod/loadgen-5f559bdb67-298x4         Successfully assigned demo/loadgen-5f559bdb67-298x4 to self-heal-control-plane
+52m         Normal    Scheduled               pod/frontend-6b7f66f6b6-2dcdk        Successfully assigned demo/frontend-6b7f66f6b6-2dcdk to self-heal-control-plane
+14m         Normal    Scheduled               pod/frontend-fc989c865-v6kqh         Successfully assigned demo/frontend-fc989c865-v6kqh to self-heal-control-plane
+23m         Normal    Scheduled               pod/postgres-app-role-78pcx          Successfully assigned demo/postgres-app-role-78pcx to self-heal-control-plane
+18m         Normal    Scheduled               pod/api-645bbbd56b-5ztbh             Successfully assigned demo/api-645bbbd56b-5ztbh to self-heal-control-plane
+15m         Normal    Scheduled               pod/postgres-app-role-v582h          Successfully assigned demo/postgres-app-role-v582h to self-heal-control-plane
+46m         Normal    Scheduled               pod/worker-8489cbbcbd-tw4pw          Successfully assigned demo/worker-8489cbbcbd-tw4pw to self-heal-control-plane
+18m         Normal    Scheduled               pod/postgres-app-role-h78zz          Successfully assigned demo/postgres-app-role-h78zz to self-heal-control-plane
+21m         Normal    Scheduled               pod/postgres-app-role-r4msc          Successfully assigned demo/postgres-app-role-r4msc to self-heal-control-plane
+18m         Normal    Scheduled               pod/worker-56f57bb8fd-ksm7b          Successfully assigned demo/worker-56f57bb8fd-ksm7b to self-heal-control-plane
+52m         Normal    SuccessfulCreate        replicaset/frontend-6b7f66f6b6       Created pod: frontend-6b7f66f6b6-2dcdk
+52m         Normal    Killing                 pod/frontend-6b7f66f6b6-tmrnq        Stopping container frontend
+52m         Normal    Created                 pod/frontend-6b7f66f6b6-2dcdk        Container created
+52m         Normal    Started                 pod/frontend-6b7f66f6b6-2dcdk        Container started
+52m         Normal    Pulled                  pod/frontend-6b7f66f6b6-2dcdk        Container image "ghcr.io/siddanthosalli99/demo-frontend:2bbd2d3c96bda181a81b76c2493bb6978a2aa550" already present on machine and can be accessed by the pod
+52m         Warning   Unhealthy               pod/frontend-6b7f66f6b6-2dcdk        Readiness probe failed: Get "http://10.244.0.100:8000/readyz": dial tcp 10.244.0.100:8000: connect: connection refused
+46m         Normal    Killing                 pod/worker-8489cbbcbd-q27qq          Stopping container worker
+46m         Normal    Pulled                  pod/worker-8489cbbcbd-tw4pw          Container image "ghcr.io/siddanthosalli99/demo-worker:2bbd2d3c96bda181a81b76c2493bb6978a2aa550" already present on machine and can be accessed by the pod
+46m         Normal    Created                 pod/worker-8489cbbcbd-tw4pw          Container created
+46m         Normal    Started                 pod/worker-8489cbbcbd-tw4pw          Container started
+46m         Normal    SuccessfulCreate        replicaset/worker-8489cbbcbd         Created pod: worker-8489cbbcbd-tw4pw
+46m         Warning   Unhealthy               pod/worker-8489cbbcbd-q27qq          Readiness probe failed: Get "http://10.244.0.99:8000/readyz": dial tcp 10.244.0.99:8000: connect: connection refused
+46m         Warning   Unhealthy               pod/worker-8489cbbcbd-tw4pw          Readiness probe failed: Get "http://10.244.0.101:8000/readyz": dial tcp 10.244.0.101:8000: connect: connection refused
+23m         Normal    ScalingReplicaSet       deployment/loadgen                   Scaled up replica set loadgen-5f559bdb67 from 0 to 1
+23m         Normal    Pulled                  pod/postgres-app-role-78pcx          Container image "postgres:18-alpine@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5" already present on machine and can be accessed by the pod
+23m         Normal    ScalingReplicaSet       rollout/frontend                     Scaled up ReplicaSet frontend-584696cb56 (revision 17) from 0 to 1
+23m         Normal    Pulling                 pod/frontend-584696cb56-gmndx        Pulling image "ghcr.io/siddanthosalli99/demo-frontend:40134359c10093a7d6207bf678625e3e2e058e01"
+23m         Normal    SuccessfulCreate        job/postgres-app-role                Created pod: postgres-app-role-78pcx
+23m         Normal    RolloutUpdated          rollout/frontend                     Rollout updated to revision 17
+23m         Normal    RolloutNotCompleted     rollout/frontend                     Rollout not completed, started update to revision 17 (584696cb56)
+23m         Normal    NewReplicaSetCreated    rollout/frontend                     Created ReplicaSet frontend-584696cb56 (revision 17)
+23m         Normal    SuccessfulCreate        replicaset/frontend-584696cb56       Created pod: frontend-584696cb56-gmndx
+23m         Normal    Created                 pod/postgres-app-role-78pcx          Container created
+23m         Normal    SuccessfulCreate        replicaset/loadgen-5f559bdb67        Created pod: loadgen-5f559bdb67-298x4
+23m         Normal    Started                 pod/postgres-app-role-78pcx          Container started
+23m         Normal    Pulling                 pod/loadgen-5f559bdb67-298x4         Pulling image "ghcr.io/siddanthosalli99/demo-frontend:40134359c10093a7d6207bf678625e3e2e058e01"
+23m         Normal    Completed               job/postgres-app-role                Job completed
+22m         Normal    Started                 pod/frontend-584696cb56-gmndx        Container started
+22m         Normal    Created                 pod/frontend-584696cb56-gmndx        Container created
+22m         Normal    Pulled                  pod/frontend-584696cb56-gmndx        Successfully pulled image "ghcr.io/siddanthosalli99/demo-frontend:40134359c10093a7d6207bf678625e3e2e058e01" in 3.177s (21.5s including waiting). Image size: 61398548 bytes.
+22m         Normal    SuccessfulDelete        replicaset/loadgen-5b9b4b8cb5        Deleted pod: loadgen-5b9b4b8cb5-2c8vq
+22m         Normal    ScalingReplicaSet       deployment/loadgen                   Scaled down replica set loadgen-5b9b4b8cb5 from 1 to 0
+22m         Normal    Killing                 pod/loadgen-5b9b4b8cb5-2c8vq         Stopping container loadgen
+22m         Warning   Unhealthy               pod/frontend-584696cb56-gmndx        Readiness probe failed: Get "http://10.244.0.105:8000/readyz": dial tcp 10.244.0.105:8000: connect: connection refused
+22m         Normal    Pulled                  pod/loadgen-5f559bdb67-298x4         Successfully pulled image "ghcr.io/siddanthosalli99/demo-frontend:40134359c10093a7d6207bf678625e3e2e058e01" in 923ms (22.09s including waiting). Image size: 61398548 bytes.
+22m         Normal    Created                 pod/loadgen-5f559bdb67-298x4         Container created
+22m         Normal    Started                 pod/loadgen-5f559bdb67-298x4         Container started
+22m         Normal    RolloutStepCompleted    rollout/frontend                     Rollout step 1/2 completed (setWeight: 50)
+22m         Normal    AnalysisRunRunning      rollout/frontend                     Background Analysis Run 'frontend-584696cb56-17' Status New: 'Running' Previous: ''
+22m         Normal    RolloutPaused           rollout/frontend                     Rollout is paused (CanaryPauseStep)
+21m         Normal    SuccessfulCreate        job/postgres-app-role                Created pod: postgres-app-role-r4msc
+21m         Normal    Pulled                  pod/postgres-app-role-r4msc          Container image "postgres:18-alpine@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5" already present on machine and can be accessed by the pod
+21m         Normal    Created                 pod/postgres-app-role-r4msc          Container created
+21m         Normal    Started                 pod/postgres-app-role-r4msc          Container started
+21m         Normal    Completed               job/postgres-app-role                Job completed
+20m         Normal    Killing                 pod/frontend-6b7f66f6b6-2dcdk        Stopping container frontend
+20m         Normal    AnalysisRunSuccessful   analysisrun/frontend-584696cb56-17   Analysis Completed. Result: Successful
+20m         Normal    RolloutStepCompleted    rollout/frontend                     Rollout step 2/2 completed (pause: 120s)
+20m         Normal    RolloutResumed          rollout/frontend                     Rollout is resumed
+20m         Normal    ScalingReplicaSet       rollout/frontend                     Scaled down ReplicaSet frontend-6b7f66f6b6 (revision 16) from 1 to 0
+20m         Normal    RolloutCompleted        rollout/frontend                     Rollout completed update to revision 17 (584696cb56): Completed all 2 canary steps
+20m         Normal    MetricSuccessful        analysisrun/frontend-584696cb56-17   Metric 'p95-latency' Completed. Result: Successful
+20m         Normal    SuccessfulDelete        replicaset/frontend-6b7f66f6b6       Deleted pod: frontend-6b7f66f6b6-2dcdk
+20m         Normal    MetricSuccessful        analysisrun/frontend-584696cb56-17   Metric 'error-rate' Completed. Result: Successful
+18m         Normal    RolloutUpdated          rollout/worker                       Rollout updated to revision 4
+18m         Normal    NewReplicaSetCreated    rollout/worker                       Created ReplicaSet worker-56f57bb8fd (revision 4)
+18m         Normal    RolloutNotCompleted     rollout/worker                       Rollout not completed, started update to revision 4 (56f57bb8fd)
+18m         Normal    NewReplicaSetCreated    rollout/api                          Created ReplicaSet api-645bbbd56b (revision 4)
+18m         Normal    RolloutNotCompleted     rollout/api                          Rollout not completed, started update to revision 4 (645bbbd56b)
+18m         Normal    RolloutUpdated          rollout/api                          Rollout updated to revision 4
+18m         Normal    ScalingReplicaSet       rollout/api                          Scaled up ReplicaSet api-645bbbd56b (revision 4) from 0 to 1
+18m         Normal    SuccessfulCreate        replicaset/api-645bbbd56b            Created pod: api-645bbbd56b-5ztbh
+18m         Normal    SuccessfulCreate        replicaset/worker-56f57bb8fd         Created pod: worker-56f57bb8fd-ksm7b
+18m         Normal    ScalingReplicaSet       rollout/worker                       Scaled up ReplicaSet worker-56f57bb8fd (revision 4) from 0 to 1
+18m         Normal    Pulling                 pod/api-645bbbd56b-5ztbh             Pulling image "ghcr.io/siddanthosalli99/demo-api:40134359c10093a7d6207bf678625e3e2e058e01"
+18m         Normal    SuccessfulCreate        job/postgres-app-role                Created pod: postgres-app-role-h78zz
+18m         Normal    Pulled                  pod/postgres-app-role-h78zz          Container image "postgres:18-alpine@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5" already present on machine and can be accessed by the pod
+18m         Normal    Created                 pod/postgres-app-role-h78zz          Container created
+18m         Normal    Started                 pod/postgres-app-role-h78zz          Container started
+18m         Normal    Pulling                 pod/worker-56f57bb8fd-ksm7b          Pulling image "ghcr.io/siddanthosalli99/demo-worker:40134359c10093a7d6207bf678625e3e2e058e01"
+17m         Normal    Pulled                  pod/api-645bbbd56b-5ztbh             Successfully pulled image "ghcr.io/siddanthosalli99/demo-api:40134359c10093a7d6207bf678625e3e2e058e01" in 3.41s (3.41s including waiting). Image size: 61398865 bytes.
+17m         Normal    Completed               job/postgres-app-role                Job completed
+17m         Normal    Created                 pod/api-645bbbd56b-5ztbh             Container created
+17m         Normal    Started                 pod/api-645bbbd56b-5ztbh             Container started
+17m         Warning   Unhealthy               pod/api-645bbbd56b-5ztbh             Readiness probe failed: Get "http://10.244.0.110:8000/readyz": dial tcp 10.244.0.110:8000: connect: connection refused
+17m         Normal    Pulled                  pod/worker-56f57bb8fd-ksm7b          Successfully pulled image "ghcr.io/siddanthosalli99/demo-worker:40134359c10093a7d6207bf678625e3e2e058e01" in 3.292s (6.627s including waiting). Image size: 61398849 bytes.
+17m         Normal    Created                 pod/worker-56f57bb8fd-ksm7b          Container created
+17m         Normal    Started                 pod/worker-56f57bb8fd-ksm7b          Container started
+17m         Warning   Unhealthy               pod/worker-56f57bb8fd-ksm7b          Readiness probe failed: Get "http://10.244.0.111:8000/readyz": dial tcp 10.244.0.111:8000: connect: connection refused
+17m         Normal    RolloutPaused           rollout/api                          Rollout is paused (CanaryPauseStep)
+17m         Warning   Unhealthy               pod/worker-56f57bb8fd-ksm7b          Liveness probe failed: Get "http://10.244.0.111:8000/healthz": dial tcp 10.244.0.111:8000: connect: connection refused
+17m         Normal    AnalysisRunRunning      rollout/api                          Background Analysis Run 'api-645bbbd56b-4' Status New: 'Running' Previous: ''
+17m         Normal    RolloutStepCompleted    rollout/api                          Rollout step 1/2 completed (setWeight: 50)
+17m         Normal    RolloutStepCompleted    rollout/worker                       Rollout step 1/2 completed (setWeight: 50)
+17m         Normal    RolloutPaused           rollout/worker                       Rollout is paused (CanaryPauseStep)
+17m         Normal    AnalysisRunRunning      rollout/worker                       Background Analysis Run 'worker-56f57bb8fd-4' Status New: 'Running' Previous: ''
+15m         Normal    RolloutStepCompleted    rollout/api                          Rollout step 2/2 completed (pause: 120s)
+15m         Normal    RolloutResumed          rollout/api                          Rollout is resumed
+15m         Normal    SuccessfulDelete        replicaset/api-57cb9bf848            Deleted pod: api-57cb9bf848-dpdb2
+15m         Normal    MetricSuccessful        analysisrun/api-645bbbd56b-4         Metric 'error-rate' Completed. Result: Successful
+15m         Normal    MetricSuccessful        analysisrun/api-645bbbd56b-4         Metric 'p95-latency' Completed. Result: Successful
+15m         Normal    AnalysisRunSuccessful   analysisrun/api-645bbbd56b-4         Analysis Completed. Result: Successful
+15m         Normal    ScalingReplicaSet       rollout/api                          Scaled down ReplicaSet api-57cb9bf848 (revision 3) from 1 to 0
+15m         Normal    RolloutCompleted        rollout/api                          Rollout completed update to revision 4 (645bbbd56b): Completed all 2 canary steps
+15m         Normal    Killing                 pod/api-57cb9bf848-dpdb2             Stopping container api
+15m         Normal    SuccessfulDelete        replicaset/worker-8489cbbcbd         Deleted pod: worker-8489cbbcbd-tw4pw
+15m         Normal    AnalysisRunSuccessful   analysisrun/worker-56f57bb8fd-4      Analysis Completed. Result: Successful
+15m         Normal    RolloutStepCompleted    rollout/worker                       Rollout step 2/2 completed (pause: 120s)
+15m         Normal    Killing                 pod/worker-8489cbbcbd-tw4pw          Stopping container worker
+15m         Normal    MetricSuccessful        analysisrun/worker-56f57bb8fd-4      Metric 'error-rate' Completed. Result: Successful
+15m         Normal    MetricSuccessful        analysisrun/worker-56f57bb8fd-4      Metric 'p95-latency' Completed. Result: Successful
+15m         Normal    RolloutCompleted        rollout/worker                       Rollout completed update to revision 4 (56f57bb8fd): Completed all 2 canary steps
+15m         Normal    ScalingReplicaSet       rollout/worker                       Scaled down ReplicaSet worker-8489cbbcbd (revision 3) from 1 to 0
+15m         Normal    RolloutResumed          rollout/worker                       Rollout is resumed
+15m         Normal    SuccessfulCreate        replicaset/frontend-fc989c865        Created pod: frontend-fc989c865-v6kqh
+15m         Normal    SuccessfulCreate        job/postgres-app-role                Created pod: postgres-app-role-v582h
+15m         Normal    RolloutUpdated          rollout/frontend                     Rollout updated to revision 18
+15m         Normal    ScalingReplicaSet       rollout/frontend                     Scaled up ReplicaSet frontend-fc989c865 (revision 18) from 0 to 1
+15m         Normal    RolloutNotCompleted     rollout/frontend                     Rollout not completed, started update to revision 18 (fc989c865)
+15m         Normal    NewReplicaSetCreated    rollout/frontend                     Created ReplicaSet frontend-fc989c865 (revision 18)
+14m         Normal    Created                 pod/postgres-app-role-v582h          Container created
+14m         Normal    Started                 pod/postgres-app-role-v582h          Container started
+14m         Normal    Pulled                  pod/postgres-app-role-v582h          Container image "postgres:18-alpine@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5" already present on machine and can be accessed by the pod
+14m         Normal    Completed               job/postgres-app-role                Job completed
+14m         Warning   Unhealthy               pod/frontend-fc989c865-v6kqh         Liveness probe failed: Get "http://10.244.0.113:8000/healthz": dial tcp 10.244.0.113:8000: connect: connection refused
+11m         Normal    Killing                 pod/frontend-fc989c865-v6kqh         Container frontend failed liveness probe, will be restarted
+8m57s       Warning   Unhealthy               pod/frontend-fc989c865-v6kqh         Readiness probe failed: Get "http://10.244.0.113:8000/readyz": dial tcp 10.244.0.113:8000: connect: connection refused
+4m32s       Warning   BackOff                 pod/frontend-fc989c865-v6kqh         Back-off restarting failed container frontend in pod frontend-fc989c865-v6kqh_demo(8b1bdf9b-4379-457d-829a-4adf1cd5f530)
+3m42s       Normal    Pulled                  pod/frontend-fc989c865-v6kqh         Container image "ghcr.io/siddanthosalli99/demo-frontend:40134359c10093a7d6207bf678625e3e2e058e01" already present on machine and can be accessed by the pod
+3m41s       Normal    Created                 pod/frontend-fc989c865-v6kqh         Container created
+3m41s       Normal    Started                 pod/frontend-fc989c865-v6kqh         Container started

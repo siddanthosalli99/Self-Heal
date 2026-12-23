@@ -1,0 +1,10 @@
+19:34:58 === stall-2: stall on worker
+19:35:26   fault ON in worker-8489cbbcbd-xzv7p at 2026-12-22T14:05:24Z
+19:37:02   +98s FIRING DemoWorkerQueueBacklog/worker
+19:37:32   +127s cleared DemoWorkerQueueBacklog/worker
+19:38:40   PASS: alert +98s, recovered +110.5s, switches {'frontend': [], 'api': [], 'worker': []}
+19:38:40     97.1 triage DemoWorkerQueueBacklog restart-worker-requeue worker groq/openai/gpt-oss-120b The worker service has entered a stall state (log warning) causing jobs to accumulate in the "jobs" queue
+19:38:40     97.6 action_started DemoWorkerQueueBacklog restart-worker-requeue worker  
+19:38:40     97.6 requeued DemoWorkerQueueBacklog restart-worker-requeue worker  
+19:38:40     97.6 action_done DemoWorkerQueueBacklog restart-worker-requeue worker  
+19:38:40     187.7 verified DemoWorkerQueueBacklog restart-worker-requeue worker  

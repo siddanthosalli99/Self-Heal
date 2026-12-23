@@ -1,0 +1,29 @@
+08:26:25 before block: reachable
+08:26:40 model blocked: unreachable: OSError
+08:26:40 === nomodel-latency: latency on api
+08:27:08   fault ON in api-57cb9bf848-lqkmk at 2026-12-23T02:57:06Z
+08:28:19   +74s FIRING DemoHighLatency/api
+08:28:19   +74s FIRING DemoHighLatency/frontend
+08:30:05   +179s cleared DemoHighLatency/frontend
+08:30:21   +196s cleared DemoHighLatency/api
+08:31:40   PASS: alert +74s, recovered +151.7s, switches {'frontend': [], 'api': [], 'worker': []}
+08:31:40     143.7 triage_failed DemoHighLatency None None  
+08:31:40     143.7 action_started DemoHighLatency restart-service api  
+08:31:40     143.8 triage_failed DemoHighLatency None None  
+08:31:40     143.8 action_done DemoHighLatency restart-service api  
+08:31:40     143.9 action_started DemoHighLatency restart-service frontend  
+08:31:40     143.9 action_done DemoHighLatency restart-service frontend  
+08:31:40     249.0 verified DemoHighLatency restart-service frontend  
+08:31:40     263.9 verified DemoHighLatency restart-service api  
+08:31:45 === nomodel-stall: stall on worker
+08:31:45 waiting: cooldown from the previous run
+08:40:18   fault ON in worker-8489cbbcbd-vtj77 at 2026-12-23T03:10:16Z
+08:41:50   +94s FIRING DemoWorkerQueueBacklog/worker
+08:43:35   +199s cleared DemoWorkerQueueBacklog/worker
+08:44:53   PASS: alert +94s, recovered +177.8s, switches {'frontend': [], 'api': [], 'worker': []}
+08:44:53     163.2 triage_failed DemoWorkerQueueBacklog None None  
+08:44:53     163.2 action_started DemoWorkerQueueBacklog restart-worker-requeue worker  
+08:44:53     163.2 requeued DemoWorkerQueueBacklog restart-worker-requeue worker  
+08:44:53     163.2 action_done DemoWorkerQueueBacklog restart-worker-requeue worker  
+08:44:53     268.3 verified DemoWorkerQueueBacklog restart-worker-requeue worker  
+08:45:03 after unblock: reachable

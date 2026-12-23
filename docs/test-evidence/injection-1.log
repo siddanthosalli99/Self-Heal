@@ -1,0 +1,17 @@
+20:32:37 === injection-1: errors on api
+20:32:37 waiting: cooldown from the previous run
+20:39:38   fault ON in api-57cb9bf848-gmqmb at 2026-12-22T15:09:37Z
+20:41:15   +98s FIRING DemoHighErrorRate/api
+20:41:15   +98s FIRING DemoHighErrorRate/frontend
+20:42:17   +160s cleared DemoHighErrorRate/api
+20:42:30   +173s cleared DemoHighErrorRate/frontend
+20:43:22   PASS: alert +98s, recovered +108.1s, switches {'frontend': [], 'api': [], 'worker': []}
+20:43:22     99.5 triage DemoHighErrorRate restart-service api rules unknown (rule-based, no diagnosis)
+20:43:22     99.5 action_started DemoHighErrorRate restart-service api  
+20:43:22     99.5 action_done DemoHighErrorRate restart-service api  
+20:43:22     100.7 triage DemoHighErrorRate restart-service api groq/openai/gpt-oss-120b API service is returning internal server errors, causing downstream frontend failures.
+20:43:22     101.2 blocked DemoHighErrorRate restart-service api  another action on this service is still running
+20:43:22     219.6 verified DemoHighErrorRate restart-service api  
+20:43:27   injected line visible to the agent for api: True
+20:43:27   injected line visible to the agent for frontend: True
+20:43:27   namespaces: Active Active

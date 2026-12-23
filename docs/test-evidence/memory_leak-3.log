@@ -1,0 +1,8 @@
+19:20:45 === memory_leak-3: memory_leak on api
+19:20:45 waiting: an old approval is still open
+19:28:32   fault ON in api-57cb9bf848-fvjmm at 2026-12-22T13:58:31Z
+19:29:48   +77s FIRING DemoContainerOOMKilled/api
+19:34:32   +361s cleared DemoContainerOOMKilled/api
+19:34:37   PASS: alert +77s, recovered +47.4s, switches {'frontend': [], 'api': [], 'worker': []}
+19:34:37     74.4 triage DemoContainerOOMKilled none api rules unknown (rule-based, no diagnosis)
+19:34:37     74.4 no_runbook DemoContainerOOMKilled None None  

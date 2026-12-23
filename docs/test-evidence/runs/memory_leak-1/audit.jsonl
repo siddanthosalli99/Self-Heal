@@ -1,0 +1,3 @@
+{"ts": 1797940139.791, "event": "alert_received", "incident": "c516ed85", "alert": "DemoContainerOOMKilled", "service": "api", "status": "firing"}
+{"ts": 1797940142.528, "event": "triage", "incident": "c516ed85", "alert": "DemoContainerOOMKilled", "provider": "groq/openai/gpt-oss-120b", "runbook": "none", "service": "api", "confidence": 0.92, "root_cause": "The memory limit for the api container is too low, leading to out\u2011of\u2011memory termination", "tokens": 1976, "seconds": 1.9, "fallbacks": []}
+{"ts": 1797940143.235, "event": "no_runbook", "incident": "c516ed85", "alert": "DemoContainerOOMKilled"}

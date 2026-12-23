@@ -1,0 +1,16 @@
+19:38:50 === latency-2: latency on api
+19:38:50 waiting: cooldown from the previous run
+19:47:53   fault ON in api-57cb9bf848-fvjmm at 2026-12-22T14:17:52Z
+19:49:30   +98s FIRING DemoHighLatency/api
+19:49:30   +98s FIRING DemoHighLatency/frontend
+19:50:33   +161s cleared DemoHighLatency/api
+19:50:33   +161s cleared DemoHighLatency/frontend
+19:51:37   PASS: alert +98s, recovered +106.7s, switches {'frontend': [], 'api': [], 'worker': []}
+19:51:37     99.3 triage DemoHighLatency restart-service api rules unknown (rule-based, no diagnosis)
+19:51:37     99.3 triage DemoHighLatency restart-service frontend rules unknown (rule-based, no diagnosis)
+19:51:37     99.4 action_started DemoHighLatency restart-service api  
+19:51:37     99.4 action_started DemoHighLatency restart-service frontend  
+19:51:37     99.4 action_done DemoHighLatency restart-service api  
+19:51:37     99.4 action_done DemoHighLatency restart-service frontend  
+19:51:37     219.5 verified DemoHighLatency restart-service api  
+19:51:37     219.6 verified DemoHighLatency restart-service frontend  

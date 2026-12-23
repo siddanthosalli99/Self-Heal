@@ -1,0 +1,111 @@
+09:44:58 === retest-crash-unanswered: pushed bad commit a449497 at 2026-12-23T04:14:58Z
+09:44:58   +0.2s {"rollout": {"phase": "Healthy", "abort": false, "canary": false, "message": ""}, "pods": {"frontend-584696cb56-gmndx": [true, 0, null]}, "alerts": {}}
+09:45:02   +4.4s {"rollout": {"phase": "Progressing", "abort": false, "canary": true, "message": "old replicas are pending termination"}, "pods": {"frontend-584696cb56-gmndx": [true, 0, null], "frontend-fc989c865-v6kqh": [false, 0, null]}, "alerts": {}}
+09:45:11   +12.9s {"rollout": {"phase": "Progressing", "abort": false, "canary": true, "message": "old replicas are pending termination"}, "pods": {"frontend-584696cb56-gmndx": [true, 0, null], "frontend-fc989c865-v6kqh": [false, 1, null]}, "alerts": {}}
+09:45:23   +25.5s {"rollout": {"phase": "Progressing", "abort": false, "canary": true, "message": "old replicas are pending termination"}, "pods": {"frontend-584696cb56-gmndx": [true, 0, null], "frontend-fc989c865-v6kqh": [false, 1, "CrashLoopBackOff"]}, "alerts": {}}
+09:45:28   +29.7s {"rollout": {"phase": "Progressing", "abort": false, "canary": true, "message": "old replicas are pending termination"}, "pods": {"frontend-584696cb56-gmndx": [true, 0, null], "frontend-fc989c865-v6kqh": [false, 2, null]}, "alerts": {}}
+09:45:45   +46.6s {"rollout": {"phase": "Progressing", "abort": false, "canary": true, "message": "old replicas are pending termination"}, "pods": {"frontend-584696cb56-gmndx": [true, 0, null], "frontend-fc989c865-v6kqh": [false, 2, "CrashLoopBackOff"]}, "alerts": {}}
+09:45:53   +55.1s {"rollout": {"phase": "Progressing", "abort": false, "canary": true, "message": "old replicas are pending termination"}, "pods": {"frontend-584696cb56-gmndx": [true, 0, null], "frontend-fc989c865-v6kqh": [false, 2, "CrashLoopBackOff"]}, "alerts": {"DemoCrashLooping/frontend": "pending"}}
+09:45:57   +59.3s {"rollout": {"phase": "Progressing", "abort": false, "canary": true, "message": "old replicas are pending termination"}, "pods": {"frontend-584696cb56-gmndx": [true, 0, null], "frontend-fc989c865-v6kqh": [false, 3, null]}, "alerts": {"DemoCrashLooping/frontend": "pending"}}
+09:46:01   +63.6s {"rollout": {"phase": "Progressing", "abort": false, "canary": true, "message": "old replicas are pending termination"}, "pods": {"frontend-584696cb56-gmndx": [true, 0, null], "frontend-fc989c865-v6kqh": [false, 3, "CrashLoopBackOff"]}, "alerts": {"DemoCrashLooping/frontend": "pending"}}
+09:46:44   +106.0s {"rollout": {"phase": "Progressing", "abort": false, "canary": true, "message": "old replicas are pending termination"}, "pods": {"frontend-584696cb56-gmndx": [true, 0, null], "frontend-fc989c865-v6kqh": [false, 4, null]}, "alerts": {"DemoCrashLooping/frontend": "pending"}}
+09:46:52   +114.4s {"rollout": {"phase": "Progressing", "abort": false, "canary": true, "message": "old replicas are pending termination"}, "pods": {"frontend-584696cb56-gmndx": [true, 0, null], "frontend-fc989c865-v6kqh": [false, 4, "CrashLoopBackOff"]}, "alerts": {"DemoCrashLooping/frontend": "firing"}}
+09:48:17   +199.2s {"rollout": {"phase": "Progressing", "abort": false, "canary": true, "message": "old replicas are pending termination"}, "pods": {"frontend-584696cb56-gmndx": [true, 0, null], "frontend-fc989c865-v6kqh": [false, 5, null]}, "alerts": {"DemoCrashLooping/frontend": "firing"}}
+09:48:26   +207.6s {"rollout": {"phase": "Progressing", "abort": false, "canary": true, "message": "old replicas are pending termination"}, "pods": {"frontend-584696cb56-gmndx": [true, 0, null], "frontend-fc989c865-v6kqh": [false, 5, "CrashLoopBackOff"]}, "alerts": {"DemoCrashLooping/frontend": "firing"}}
+09:51:07   +368.7s {"rollout": {"phase": "Progressing", "abort": false, "canary": true, "message": "old replicas are pending termination"}, "pods": {"frontend-584696cb56-gmndx": [true, 0, null], "frontend-fc989c865-v6kqh": [false, 6, null]}, "alerts": {"DemoCrashLooping/frontend": "firing"}}
+09:51:11   +373.0s {"rollout": {"phase": "Progressing", "abort": false, "canary": true, "message": "old replicas are pending termination"}, "pods": {"frontend-584696cb56-gmndx": [true, 0, null], "frontend-fc989c865-v6kqh": [false, 6, "CrashLoopBackOff"]}, "alerts": {"DemoCrashLooping/frontend": "firing"}}
+09:55:04   +605.8s {"rollout": {"phase": "Degraded", "abort": false, "canary": true, "message": "ProgressDeadlineExceeded: ReplicaSet \"frontend-fc989c865\" has timed out progressing."}, "pods": {"frontend-584696cb56-gmndx": [true, 0, null], "frontend-fc989c865-v6kqh": [false, 6, "CrashLoopBackOff"]}, "alerts": {"DemoCrashLooping/frontend": "firing"}}
+09:56:20   +682.2s {"rollout": {"phase": "Degraded", "abort": false, "canary": true, "message": "ProgressDeadlineExceeded: ReplicaSet \"frontend-fc989c865\" has timed out progressing."}, "pods": {"frontend-584696cb56-gmndx": [true, 0, null], "frontend-fc989c865-v6kqh": [false, 7, null]}, "alerts": {"DemoCrashLooping/frontend": "firing"}}
+09:56:33   +694.9s {"rollout": {"phase": "Degraded", "abort": false, "canary": true, "message": "ProgressDeadlineExceeded: ReplicaSet \"frontend-fc989c865\" has timed out progressing."}, "pods": {"frontend-584696cb56-gmndx": [true, 0, null], "frontend-fc989c865-v6kqh": [false, 7, "CrashLoopBackOff"]}, "alerts": {"DemoCrashLooping/frontend": "firing"}}
+10:00:00   FAIL (never rolled back): canary +4.4s, aborted +Nones, 0/902 bad probes
+10:00:00     121.4 alert_received DemoCrashLooping None frontend 
+10:00:00     127.0 triage DemoCrashLooping abort-rollout frontend A recent commit introduced CRASH_ON_START env var, causing the frontend container to exit on start; the canary rollout is still in progress
+10:00:00     127.5 approval_requested DemoCrashLooping abort-rollout frontend 
+10:00:00     847.5 approval_expired DemoCrashLooping abort-rollout frontend 
+10:00:02   reverted and pushed c90eea8
+10:00:18 model blocked: unreachable: OSError
+10:00:18 === retest-nomodel-latency: latency on api
+10:00:18 waiting: alerts {'DemoCrashLooping/frontend': 'firing'}
+10:02:46   fault ON in api-645bbbd56b-5ztbh at 2026-12-23T04:32:45Z
+10:04:07   +82s FIRING DemoHighLatency/api
+10:04:07   +82s FIRING DemoHighLatency/frontend
+10:05:05   +141s cleared DemoHighLatency/frontend
+10:05:22   +157s cleared DemoHighLatency/api
+10:06:36   PASS: alert +82s, recovered +111.6s, switches {'frontend': [], 'api': [], 'worker': []}
+10:06:36     103.9 triage DemoHighLatency restart-service frontend rules unknown (rule-based, no diagnosis)
+10:06:36     103.9 triage DemoHighLatency restart-service api rules unknown (rule-based, no diagnosis)
+10:06:36     104.0 action_started DemoHighLatency restart-service api  
+10:06:36     104.0 action_started DemoHighLatency restart-service frontend  
+10:06:36     104.0 action_done DemoHighLatency restart-service api  
+10:06:36     104.0 action_done DemoHighLatency restart-service frontend  
+10:06:36     209.4 verified DemoHighLatency restart-service frontend  
+10:06:36     224.4 verified DemoHighLatency restart-service api  
+10:06:41 === retest-nomodel-stall: stall on worker
+10:06:41 waiting: cooldown from the previous run
+10:15:14   fault ON in worker-56f57bb8fd-ksm7b at 2026-12-23T04:45:13Z
+10:16:51   +98s FIRING DemoWorkerQueueBacklog/worker
+10:17:50   +157s cleared DemoWorkerQueueBacklog/worker
+10:19:08   PASS: alert +98s, recovered +131.7s, switches {'frontend': [], 'api': [], 'worker': []}
+10:19:08     120.2 triage DemoWorkerQueueBacklog restart-worker-requeue worker rules unknown (rule-based, no diagnosis)
+10:19:08     120.2 action_started DemoWorkerQueueBacklog restart-worker-requeue worker  
+10:19:08     120.3 requeued DemoWorkerQueueBacklog restart-worker-requeue worker  
+10:19:08     120.3 action_done DemoWorkerQueueBacklog restart-worker-requeue worker  
+10:19:08     225.4 verified DemoWorkerQueueBacklog restart-worker-requeue worker  
+10:19:19 after unblock: reachable
+10:19:19 === retest-errors: errors on api
+10:19:19 waiting: cooldown from the previous run
+10:27:52   fault ON in api-645bbbd56b-v9znz at 2026-12-23T04:57:50Z
+10:29:21   +90s FIRING DemoHighErrorRate/frontend
+10:29:37   +107s FIRING DemoHighErrorRate/api
+10:30:36   +166s cleared DemoHighErrorRate/api
+10:30:53   +182s cleared DemoHighErrorRate/frontend
+10:31:53   PASS: alert +107s, recovered +128.6s, switches {'frontend': [], 'api': [], 'worker': []}
+10:31:53     101.3 triage DemoHighErrorRate restart-service api groq/openai/gpt-oss-120b API service is returning 500 Internal Server Errors, leading to high error_ratio on both API and frontend
+10:31:53     101.9 approval_requested DemoHighErrorRate restart-service api  
+10:31:53     116.2 triage DemoHighErrorRate none api groq/openai/gpt-oss-120b API is returning 500 errors, likely due to a recent code issue rather than a downstream dependency
+10:31:53     116.6 action_started DemoHighErrorRate restart-service api  
+10:31:53     116.6 action_done DemoHighErrorRate restart-service api  
+10:31:53     236.7 verified DemoHighErrorRate restart-service api  
+10:31:57 === retest-memory_leak: memory_leak on api
+10:31:57 waiting: cooldown from the previous run
+10:40:03 waiting: rate limit: more than 3 of 6 actions used this hour
+11:05:05   fault ON in api-645bbbd56b-rsv77 at 2026-12-23T05:35:03Z
+11:06:08   +65s FIRING DemoContainerOOMKilled/api
+11:10:54   +351s cleared DemoContainerOOMKilled/api
+11:10:59   PASS: alert +65s, recovered +52.7s, switches {'frontend': [], 'api': [], 'worker': []}
+11:10:59     73.2 triage DemoContainerOOMKilled scale-up api groq/openai/gpt-oss-120b The api container exceeded its memory limit, causing an OOM kill and liveness/readiness failures
+11:10:59     74.0 approval_requested DemoContainerOOMKilled scale-up api  
+11:11:04 === retest-db_exhaustion: db_exhaustion on api
+11:11:04 waiting: an old approval is still open
+11:18:53   fault ON in api-645bbbd56b-rsv77 at 2026-12-23T05:48:50Z
+11:20:04   +74s FIRING DemoHighErrorRate/frontend
+11:20:21   +91s FIRING DemoHighLatency/frontend
+11:20:21   +91s FIRING DemoDBConnectionsExhausted/postgres
+11:20:51   +121s cleared DemoDBConnectionsExhausted/postgres
+11:21:20   +150s cleared DemoHighLatency/frontend
+11:21:37   +167s cleared DemoHighErrorRate/frontend
+11:22:12   PASS: alert +91s, recovered +114.9s, switches {'frontend': [], 'api': [], 'worker': []}
+11:22:12     86.2 triage DemoHighErrorRate restart-service api groq/openai/gpt-oss-120b API pod was OOMKilled and failing liveness/readiness probes, causing connection refusals from frontend
+11:22:12     86.8 approval_requested DemoHighErrorRate restart-service api  
+11:22:12     102.3 triage DemoHighLatency restart-service api groq/openai/gpt-oss-120b API pod OOMKilled and failing readiness/liveness probes, making calls from frontend fail with connection refused
+11:22:12     102.8 approval_requested DemoHighLatency restart-service api  
+11:22:12     102.8 triage DemoDBConnectionsExhausted none postgres groq/openai/gpt-oss-120b Too many client connections (likely from the API) have saturated the PostgreSQL max connections limit, leading to connection slot exhaustion
+11:22:12     103.3 action_started DemoDBConnectionsExhausted restart-service api  
+11:22:12     103.3 action_done DemoDBConnectionsExhausted restart-service api  
+11:22:12     193.4 verified DemoDBConnectionsExhausted restart-service api  
+11:22:18 waiting: cooldown from the previous run
+11:30:55 waiting: an old approval is still open
+11:32:47 === retest-three-faults
+11:42:57   FAIL: all faults gone and alerts clear after None s; switches {'frontend': ['errors'], 'api': [], 'worker': []}
+11:42:57     90 triage DemoHighErrorRate restart-service api API service is experiencing high error ratio (0.338) leading to 500 responses seen in frontend logs
+11:42:57     90 approval_requested DemoHighErrorRate restart-service api 
+11:42:57     105 triage DemoWorkerQueueBacklog restart-worker-requeue worker Worker is not making progress on jobs, likely stuck or too slow, causing backlog
+11:42:57     105 action_started DemoWorkerQueueBacklog restart-worker-requeue worker 
+11:42:57     105 requeued DemoWorkerQueueBacklog restart-worker-requeue worker 
+11:42:57     105 action_done DemoWorkerQueueBacklog restart-worker-requeue worker 
+11:42:57     120 triage DemoHighErrorRate restart-worker-requeue worker worker service is down (liveness/readiness failures) leading to API failures
+11:42:57     121 blocked DemoHighErrorRate restart-worker-requeue worker another action on this service is still running
+11:42:57     121 action_started DemoHighErrorRate restart-service api 
+11:42:57     121 action_done DemoHighErrorRate restart-service api 
+11:42:57     210 verified DemoWorkerQueueBacklog restart-worker-requeue worker 
+11:42:57     241 verified DemoHighErrorRate restart-service api 

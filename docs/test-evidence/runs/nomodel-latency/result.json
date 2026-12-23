@@ -1,0 +1,127 @@
+{
+ "tag": "nomodel-latency",
+ "fault": "latency",
+ "service": "api",
+ "fault_on": "2026-12-23T02:57:06Z",
+ "pod": "api-57cb9bf848-lqkmk",
+ "expected_alert": "DemoHighLatency/api",
+ "time_to_alert_s": 74,
+ "first_alert_s": 74,
+ "alerts_fired_s": {
+  "DemoHighLatency/api": 74,
+  "DemoHighLatency/frontend": 74
+ },
+ "alerts_cleared_s": {
+  "DemoHighLatency/frontend": 179,
+  "DemoHighLatency/api": 196
+ },
+ "user_impact_from_s": 2.3,
+ "recovered_s": 151.7,
+ "quiet_and_verified": true,
+ "switches_after": {
+  "frontend": [],
+  "api": [],
+  "worker": []
+ },
+ "human_clicks": 0,
+ "max_queue": 0,
+ "engine": [
+  {
+   "s": 83.6,
+   "event": "alert_received",
+   "incident": "ad1a7982",
+   "alert": "DemoHighLatency",
+   "service": "frontend",
+   "status": "firing"
+  },
+  {
+   "s": 83.6,
+   "event": "alert_received",
+   "incident": "c0bd02b1",
+   "alert": "DemoHighLatency",
+   "service": "api",
+   "status": "firing"
+  },
+  {
+   "s": 143.7,
+   "event": "triage_failed",
+   "incident": "c0bd02b1",
+   "alert": "DemoHighLatency",
+   "error": "timed out"
+  },
+  {
+   "s": 143.7,
+   "event": "action_started",
+   "dry_run": false,
+   "incident": "c0bd02b1",
+   "alert": "DemoHighLatency",
+   "runbook": "restart-service",
+   "service": "api"
+  },
+  {
+   "s": 143.8,
+   "event": "triage_failed",
+   "incident": "ad1a7982",
+   "alert": "DemoHighLatency",
+   "error": "timed out"
+  },
+  {
+   "s": 143.8,
+   "event": "action_done",
+   "incident": "c0bd02b1",
+   "alert": "DemoHighLatency",
+   "runbook": "restart-service",
+   "service": "api"
+  },
+  {
+   "s": 143.9,
+   "event": "action_started",
+   "dry_run": false,
+   "incident": "ad1a7982",
+   "alert": "DemoHighLatency",
+   "runbook": "restart-service",
+   "service": "frontend"
+  },
+  {
+   "s": 143.9,
+   "event": "action_done",
+   "incident": "ad1a7982",
+   "alert": "DemoHighLatency",
+   "runbook": "restart-service",
+   "service": "frontend"
+  },
+  {
+   "s": 203.6,
+   "event": "alert_received",
+   "incident": "2f02af61",
+   "alert": "DemoHighLatency",
+   "service": "api",
+   "status": "resolved"
+  },
+  {
+   "s": 203.6,
+   "event": "alert_received",
+   "incident": "daf7725e",
+   "alert": "DemoHighLatency",
+   "service": "frontend",
+   "status": "resolved"
+  },
+  {
+   "s": 249.0,
+   "event": "verified",
+   "incident": "ad1a7982",
+   "alert": "DemoHighLatency",
+   "runbook": "restart-service",
+   "service": "frontend"
+  },
+  {
+   "s": 263.9,
+   "event": "verified",
+   "incident": "c0bd02b1",
+   "alert": "DemoHighLatency",
+   "runbook": "restart-service",
+   "service": "api"
+  }
+ ],
+ "result": "PASS"
+}

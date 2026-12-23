@@ -1,0 +1,10 @@
+{"ts": 1797941399.789, "event": "alert_received", "incident": "705865be", "alert": "DemoHighErrorRate", "service": "frontend", "status": "firing"}
+{"ts": 1797941402.671, "event": "triage", "incident": "705865be", "alert": "DemoHighErrorRate", "provider": "groq/openai/gpt-oss-120b", "runbook": "restart-service", "service": "api", "confidence": 0.8, "root_cause": "API service is failing (high error_ratio) leading to frontend errors", "tokens": 1785, "seconds": 1.8, "fallbacks": []}
+{"ts": 1797941404.757, "event": "approval_requested", "incident": "705865be", "alert": "DemoHighErrorRate", "runbook": "restart-service", "service": "api", "ai": true, "approval": "6645e90f030a", "expires": 1797942125}
+{"ts": 1797941414.79, "event": "alert_received", "incident": "88e5ed63", "alert": "DemoHighErrorRate", "service": "api", "status": "firing"}
+{"ts": 1797941415.579, "event": "triage", "incident": "88e5ed63", "alert": "DemoHighErrorRate", "provider": "rules", "runbook": "restart-service", "service": "api", "confidence": 0.5, "root_cause": "unknown (rule-based, no diagnosis)", "tokens": 0, "seconds": 0.1, "fallbacks": ["groq: RuntimeError: HTTP 429: {\"error\":{\"message\":\"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_REDACTED"]}
+{"ts": 1797941415.588, "event": "action_started", "dry_run": false, "incident": "88e5ed63", "alert": "DemoHighErrorRate", "runbook": "restart-service", "service": "api"}
+{"ts": 1797941415.614, "event": "action_done", "incident": "88e5ed63", "alert": "DemoHighErrorRate", "runbook": "restart-service", "service": "api"}
+{"ts": 1797941519.789, "event": "alert_received", "incident": "7c32249d", "alert": "DemoHighErrorRate", "service": "frontend", "status": "resolved"}
+{"ts": 1797941534.789, "event": "alert_received", "incident": "1a178337", "alert": "DemoHighErrorRate", "service": "api", "status": "resolved"}
+{"ts": 1797941535.689, "event": "verified", "incident": "88e5ed63", "alert": "DemoHighErrorRate", "runbook": "restart-service", "service": "api"}

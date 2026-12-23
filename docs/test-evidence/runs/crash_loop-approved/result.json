@@ -1,0 +1,99 @@
+{
+ "tag": "crash_loop-approved",
+ "bad_commit": "8f7918c31de0aa15ec268e2e9632ae1908e16c88",
+ "pushed": "2026-12-22T14:56:41Z",
+ "canary_seen_s": 4.4,
+ "aborted_s": 143.9,
+ "watched_s": 321,
+ "probes": 321,
+ "bad_probes": 0,
+ "human_clicks": 1,
+ "engine": [
+  {
+   "s": 108.1,
+   "event": "alert_received",
+   "incident": "735c85eb",
+   "alert": "DemoCrashLooping",
+   "service": "frontend",
+   "status": "resolved"
+  },
+  {
+   "s": 108.1,
+   "event": "alert_received",
+   "incident": "2e494d81",
+   "alert": "DemoCrashLooping",
+   "service": "frontend",
+   "status": "firing"
+  },
+  {
+   "s": 108.9,
+   "event": "triage",
+   "incident": "2e494d81",
+   "alert": "DemoCrashLooping",
+   "provider": "rules",
+   "runbook": "abort-rollout",
+   "service": "frontend",
+   "confidence": 0.5,
+   "root_cause": "unknown (rule-based, no diagnosis)",
+   "tokens": 0,
+   "seconds": 0.3,
+   "fallbacks": [
+    "groq: RuntimeError: HTTP 429: {\"error\":{\"message\":\"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_REDACTED"
+   ]
+  },
+  {
+   "s": 108.9,
+   "event": "approval_requested",
+   "incident": "2e494d81",
+   "alert": "DemoCrashLooping",
+   "runbook": "abort-rollout",
+   "service": "frontend",
+   "ai": false,
+   "approval": "08f3e4387451",
+   "expires": 1797952231
+  },
+  {
+   "s": 139.6,
+   "event": "approved",
+   "incident": "2e494d81",
+   "alert": "DemoCrashLooping",
+   "runbook": "abort-rollout",
+   "service": "frontend",
+   "approval": "08f3e4387451"
+  },
+  {
+   "s": 139.6,
+   "event": "action_started",
+   "dry_run": false,
+   "incident": "2e494d81",
+   "alert": "DemoCrashLooping",
+   "runbook": "abort-rollout",
+   "service": "frontend"
+  },
+  {
+   "s": 139.7,
+   "event": "action_done",
+   "incident": "2e494d81",
+   "alert": "DemoCrashLooping",
+   "runbook": "abort-rollout",
+   "service": "frontend"
+  },
+  {
+   "s": 288.1,
+   "event": "alert_received",
+   "incident": "82d0db38",
+   "alert": "DemoCrashLooping",
+   "service": "frontend",
+   "status": "resolved"
+  },
+  {
+   "s": 288.1,
+   "event": "alert_received",
+   "incident": "fb56bd80",
+   "alert": "DemoCrashLooping",
+   "service": "frontend",
+   "status": "resolved"
+  }
+ ],
+ "result": "PASS (rolled back)"
+}

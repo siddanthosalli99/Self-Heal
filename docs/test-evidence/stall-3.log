@@ -1,0 +1,12 @@
+20:55:43 === stall-3: stall on worker
+20:55:44 waiting: cooldown from the previous run
+21:03:50 waiting: rate limit: more than 3 of 6 actions used this hour
+21:29:36   fault ON in worker-8489cbbcbd-bcf86 at 2026-12-22T15:59:34Z
+21:31:17   +102s FIRING DemoWorkerQueueBacklog/worker
+21:31:46   +131s cleared DemoWorkerQueueBacklog/worker
+21:32:50   PASS: alert +102s, recovered +110.5s, switches {'frontend': [], 'api': [], 'worker': []}
+21:32:50     100.3 triage DemoWorkerQueueBacklog restart-worker-requeue worker rules unknown (rule-based, no diagnosis)
+21:32:50     100.4 action_started DemoWorkerQueueBacklog restart-worker-requeue worker  
+21:32:50     100.4 requeued DemoWorkerQueueBacklog restart-worker-requeue worker  
+21:32:50     100.4 action_done DemoWorkerQueueBacklog restart-worker-requeue worker  
+21:32:50     190.5 verified DemoWorkerQueueBacklog restart-worker-requeue worker  

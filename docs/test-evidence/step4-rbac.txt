@@ -1,0 +1,49 @@
+== triage-agent in demo
+Resources                                       Non-Resource URLs                      Resource Names   Verbs
+selfsubjectreviews.authentication.k8s.io        []                                     []               [create]
+selfsubjectaccessreviews.authorization.k8s.io   []                                     []               [create]
+selfsubjectrulesreviews.authorization.k8s.io    []                                     []               [create]
+clustertrustbundles.certificates.k8s.io         []                                     []               [get list watch]
+events                                          []                                     []               [get list]
+pods                                            []                                     []               [get list]
+rollouts.argoproj.io                            []                                     []               [get list]
+delete pods: no
+patch rollouts.argoproj.io: no
+create pods/exec: no
+get secrets: no
+delete namespaces: no
+== triage-agent in remediation
+Resources                                       Non-Resource URLs                      Resource Names   Verbs
+selfsubjectreviews.authentication.k8s.io        []                                     []               [create]
+selfsubjectaccessreviews.authorization.k8s.io   []                                     []               [create]
+selfsubjectrulesreviews.authorization.k8s.io    []                                     []               [create]
+clustertrustbundles.certificates.k8s.io         []                                     []               [get list watch]
+delete pods: no
+patch rollouts.argoproj.io: no
+create pods/exec: no
+get secrets: no
+delete namespaces: no
+== runbook-engine in demo
+Resources                                       Non-Resource URLs                      Resource Names   Verbs
+selfsubjectreviews.authentication.k8s.io        []                                     []               [create]
+selfsubjectaccessreviews.authorization.k8s.io   []                                     []               [create]
+selfsubjectrulesreviews.authorization.k8s.io    []                                     []               [create]
+pods                                            []                                     []               [deletecollection]
+clustertrustbundles.certificates.k8s.io         []                                     []               [get list watch]
+rollouts.argoproj.io                            []                                     []               [get patch]
+delete pods: no
+patch rollouts.argoproj.io: yes
+create pods/exec: no
+get secrets: no
+delete namespaces: no
+== runbook-engine in remediation
+Resources                                       Non-Resource URLs                      Resource Names   Verbs
+selfsubjectreviews.authentication.k8s.io        []                                     []               [create]
+selfsubjectaccessreviews.authorization.k8s.io   []                                     []               [create]
+selfsubjectrulesreviews.authorization.k8s.io    []                                     []               [create]
+clustertrustbundles.certificates.k8s.io         []                                     []               [get list watch]
+delete pods: no
+patch rollouts.argoproj.io: no
+create pods/exec: no
+get secrets: no
+delete namespaces: no

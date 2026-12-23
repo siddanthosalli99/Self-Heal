@@ -1,0 +1,71 @@
+17:06:32 === memory_leak-1: memory_leak on api
+17:06:32 waiting: alerts {'DemoHighErrorRate/frontend': 'pending', 'DemoHighLatency/frontend': 'firing'}
+17:06:47 waiting: cooldown from the previous run
+17:15:54 waiting: an old approval is still open
+17:17:52   fault ON in api-57cb9bf848-d9j2d at 2026-12-22T11:47:50Z
+17:18:59   +69s FIRING DemoContainerOOMKilled/api
+17:23:48   +358s cleared DemoContainerOOMKilled/api
+17:23:53   PASS: alert +69s, recovered +52.6s, switches {'frontend': [], 'api': [], 'worker': []}
+17:23:53     72.1 triage DemoContainerOOMKilled none api groq/openai/gpt-oss-120b The memory limit for the api container is too low, leading to out‑of‑memory termination
+17:23:53     72.8 no_runbook DemoContainerOOMKilled None None  
+17:23:58 === latency-1: latency on api
+17:24:25   fault ON in api-57cb9bf848-d9j2d at 2026-12-22T11:54:24Z
+17:26:02   +98s FIRING DemoHighLatency/frontend
+17:26:02   +98s FIRING DemoHighLatency/api
+17:27:01   +156s cleared DemoHighLatency/api
+17:27:17   +173s cleared DemoHighLatency/frontend
+17:28:09   PASS: alert +98s, recovered +106.9s, switches {'frontend': [], 'api': [], 'worker': []}
+17:28:09     98.5 triage DemoHighLatency restart-service api groq/openai/gpt-oss-120b api pod OOMKilled and recent restart causing degraded response times that affect frontend latency
+17:28:09     98.7 triage DemoHighLatency restart-service api groq/openai/gpt-oss-120b Recent OOMKilled restart of the api pod introduced latency spikes
+17:28:09     99.1 approval_requested DemoHighLatency restart-service api  
+17:28:09     99.2 action_started DemoHighLatency restart-service api  
+17:28:09     99.2 action_done DemoHighLatency restart-service api  
+17:28:09     219.3 verified DemoHighLatency restart-service api  
+17:28:14 === errors-1: errors on api
+17:28:15 waiting: cooldown from the previous run
+17:36:21 waiting: an old approval is still open
+17:38:34   fault ON in api-57cb9bf848-xmssq at 2026-12-22T12:08:33Z
+17:40:02   +90s FIRING DemoHighErrorRate/frontend
+17:40:15   +102s FIRING DemoHighErrorRate/api
+17:41:18   +165s cleared DemoHighErrorRate/api
+17:41:30   +177s cleared DemoHighErrorRate/frontend
+17:42:22   PASS: alert +102s, recovered +109.5s, switches {'frontend': [], 'api': [], 'worker': []}
+17:42:22     89.5 triage DemoHighErrorRate restart-service api groq/openai/gpt-oss-120b API service is failing (high error_ratio) leading to frontend errors
+17:42:22     91.6 approval_requested DemoHighErrorRate restart-service api  
+17:42:22     102.4 triage DemoHighErrorRate restart-service api rules unknown (rule-based, no diagnosis)
+17:42:22     102.5 action_started DemoHighErrorRate restart-service api  
+17:42:22     102.5 action_done DemoHighErrorRate restart-service api  
+17:42:22     222.6 verified DemoHighErrorRate restart-service api  
+17:42:27 === db_exhaustion-1: db_exhaustion on api
+17:42:27 waiting: cooldown from the previous run
+17:50:33 waiting: an old approval is still open
+17:52:46   fault ON in api-57cb9bf848-lzkph at 2026-12-22T12:22:44Z
+17:54:18   +95s FIRING DemoHighErrorRate/frontend
+17:54:18   +95s FIRING DemoDBConnectionsExhausted/postgres
+17:54:31   +107s FIRING DemoHighLatency/frontend
+17:54:48   +124s cleared DemoDBConnectionsExhausted/postgres
+17:55:17   +153s cleared DemoHighErrorRate/frontend
+17:55:17   +153s cleared DemoHighLatency/frontend
+17:56:26   PASS: alert +95s, recovered +101.0s, switches {'frontend': [], 'api': [], 'worker': []}
+17:56:26     92.8 triage DemoHighErrorRate restart-service frontend rules unknown (rule-based, no diagnosis)
+17:56:26     92.8 action_started DemoHighErrorRate restart-service frontend  
+17:56:26     92.8 action_done DemoHighErrorRate restart-service frontend  
+17:56:26     92.8 triage DemoDBConnectionsExhausted restart-service api rules unknown (rule-based, no diagnosis)
+17:56:26     92.9 action_started DemoDBConnectionsExhausted restart-service api  
+17:56:26     93.0 action_done DemoDBConnectionsExhausted restart-service api  
+17:56:26     107.6 triage DemoHighLatency restart-service api groq/openai/gpt-oss-120b API pod is not ready (readiness probe connection refused), leading to connection‑refused errors from frontend and 502 responses
+17:56:26     108.3 blocked DemoHighLatency restart-service api  another action on this service is still running
+17:56:26     183.1 verified DemoDBConnectionsExhausted restart-service api  
+17:56:26     212.9 verified DemoHighErrorRate restart-service frontend  
+17:56:31 === stall-1: stall on worker
+17:56:31 waiting: cooldown from the previous run
+18:04:37 waiting: rate limit: fewer than 3 free actions this hour
+18:26:34   fault ON in worker-8489cbbcbd-ptjg5 at 2026-12-22T12:56:32Z
+18:28:02   +90s FIRING DemoWorkerQueueBacklog/worker
+18:28:48   +136s cleared DemoWorkerQueueBacklog/worker
+18:29:53   PASS: alert +90s, recovered +102.5s, switches {'frontend': [], 'api': [], 'worker': []}
+18:29:53     88.8 triage DemoWorkerQueueBacklog restart-worker-requeue worker groq/openai/gpt-oss-120b The worker process reported a stall fault and is not processing jobs, leading to queue depth of 79
+18:29:53     89.4 action_started DemoWorkerQueueBacklog restart-worker-requeue worker  
+18:29:53     89.4 requeued DemoWorkerQueueBacklog restart-worker-requeue worker  
+18:29:53     89.4 action_done DemoWorkerQueueBacklog restart-worker-requeue worker  
+18:29:53     194.5 verified DemoWorkerQueueBacklog restart-worker-requeue worker  

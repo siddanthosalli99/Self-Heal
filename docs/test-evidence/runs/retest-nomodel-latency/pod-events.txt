@@ -1,0 +1,163 @@
+LAST                   EVENTTIME                     TYPE      REASON                  OBJ                         COUNT    MSG
+<nil>                  2026-12-23T04:06:48.372414Z   Normal    Scheduled               frontend-584696cb56-gmndx   <none>   Successfully assigned demo/frontend-584696cb56-gmndx to self-heal-control-plane
+<nil>                  2026-12-23T04:11:58.547563Z   Normal    Scheduled               worker-56f57bb8fd-ksm7b     <none>   Successfully assigned demo/worker-56f57bb8fd-ksm7b to self-heal-control-plane
+<nil>                  2026-12-23T04:15:00.702655Z   Normal    Scheduled               postgres-app-role-v582h     <none>   Successfully assigned demo/postgres-app-role-v582h to self-heal-control-plane
+<nil>                  2026-12-23T04:08:52.531079Z   Normal    Scheduled               postgres-app-role-r4msc     <none>   Successfully assigned demo/postgres-app-role-r4msc to self-heal-control-plane
+<nil>                  2026-12-23T04:15:00.859092Z   Normal    Scheduled               frontend-fc989c865-v6kqh    <none>   Successfully assigned demo/frontend-fc989c865-v6kqh to self-heal-control-plane
+<nil>                  2026-12-23T04:11:58.422544Z   Normal    Scheduled               api-645bbbd56b-5ztbh        <none>   Successfully assigned demo/api-645bbbd56b-5ztbh to self-heal-control-plane
+<nil>                  2026-12-23T04:11:58.356633Z   Normal    Scheduled               postgres-app-role-h78zz     <none>   Successfully assigned demo/postgres-app-role-h78zz to self-heal-control-plane
+<nil>                  2026-12-23T04:06:48.194394Z   Normal    Scheduled               loadgen-5f559bdb67-298x4    <none>   Successfully assigned demo/loadgen-5f559bdb67-298x4 to self-heal-control-plane
+<nil>                  2026-12-23T04:30:05.171275Z   Normal    Scheduled               postgres-app-role-fnmbs     <none>   Successfully assigned demo/postgres-app-role-fnmbs to self-heal-control-plane
+<nil>                  2026-12-23T04:34:29.170521Z   Normal    Scheduled               frontend-584696cb56-r4c2c   <none>   Successfully assigned demo/frontend-584696cb56-r4c2c to self-heal-control-plane
+<nil>                  2026-12-23T03:43:52.082943Z   Normal    Scheduled               worker-8489cbbcbd-tw4pw     <none>   Successfully assigned demo/worker-8489cbbcbd-tw4pw to self-heal-control-plane
+<nil>                  2026-12-23T04:06:48.220825Z   Normal    Scheduled               postgres-app-role-78pcx     <none>   Successfully assigned demo/postgres-app-role-78pcx to self-heal-control-plane
+<nil>                  2026-12-23T03:37:02.792222Z   Normal    Scheduled               frontend-6b7f66f6b6-2dcdk   <none>   Successfully assigned demo/frontend-6b7f66f6b6-2dcdk to self-heal-control-plane
+<nil>                  2026-12-23T04:34:29.170548Z   Normal    Scheduled               api-645bbbd56b-v9znz        <none>   Successfully assigned demo/api-645bbbd56b-v9znz to self-heal-control-plane
+<nil>                  2026-12-23T04:30:34.735463Z   Normal    Scheduled               postgres-app-role-jn64f     <none>   Successfully assigned demo/postgres-app-role-jn64f to self-heal-control-plane
+2026-12-23T03:37:02Z   <nil>                         Normal    SuccessfulCreate        frontend-6b7f66f6b6         1        Created pod: frontend-6b7f66f6b6-2dcdk
+2026-12-23T03:37:02Z   <nil>                         Normal    Killing                 frontend-6b7f66f6b6-tmrnq   1        Stopping container frontend
+2026-12-23T03:37:03Z   <nil>                         Normal    Started                 frontend-6b7f66f6b6-2dcdk   1        Container started
+2026-12-23T03:37:03Z   <nil>                         Normal    Pulled                  frontend-6b7f66f6b6-2dcdk   1        Container image "ghcr.io/siddanthosalli99/demo-frontend:2bbd2d3c96bda181a81b76c2493bb6978a2aa550" already present on machine and can be accessed by the pod
+2026-12-23T03:37:03Z   <nil>                         Normal    Created                 frontend-6b7f66f6b6-2dcdk   1        Container created
+2026-12-23T03:37:04Z   <nil>                         Warning   Unhealthy               frontend-6b7f66f6b6-2dcdk   2        Readiness probe failed: Get "http://10.244.0.100:8000/readyz": dial tcp 10.244.0.100:8000: connect: connection refused
+2026-12-23T03:43:52Z   <nil>                         Normal    Pulled                  worker-8489cbbcbd-tw4pw     1        Container image "ghcr.io/siddanthosalli99/demo-worker:2bbd2d3c96bda181a81b76c2493bb6978a2aa550" already present on machine and can be accessed by the pod
+2026-12-23T03:43:52Z   <nil>                         Normal    Killing                 worker-8489cbbcbd-q27qq     1        Stopping container worker
+2026-12-23T03:43:52Z   <nil>                         Normal    Created                 worker-8489cbbcbd-tw4pw     1        Container created
+2026-12-23T03:43:52Z   <nil>                         Normal    Started                 worker-8489cbbcbd-tw4pw     1        Container started
+2026-12-23T03:43:52Z   <nil>                         Normal    SuccessfulCreate        worker-8489cbbcbd           1        Created pod: worker-8489cbbcbd-tw4pw
+2026-12-23T03:43:53Z   <nil>                         Warning   Unhealthy               worker-8489cbbcbd-q27qq     5        Readiness probe failed: Get "http://10.244.0.99:8000/readyz": dial tcp 10.244.0.99:8000: connect: connection refused
+2026-12-23T03:43:53Z   <nil>                         Warning   Unhealthy               worker-8489cbbcbd-tw4pw     2        Readiness probe failed: Get "http://10.244.0.101:8000/readyz": dial tcp 10.244.0.101:8000: connect: connection refused
+2026-12-23T04:06:48Z   <nil>                         Normal    Created                 postgres-app-role-78pcx     1        Container created
+2026-12-23T04:06:48Z   <nil>                         Normal    RolloutUpdated          frontend                    1        Rollout updated to revision 17
+2026-12-23T04:06:48Z   <nil>                         Normal    NewReplicaSetCreated    frontend                    1        Created ReplicaSet frontend-584696cb56 (revision 17)
+2026-12-23T04:06:48Z   <nil>                         Normal    RolloutNotCompleted     frontend                    1        Rollout not completed, started update to revision 17 (584696cb56)
+2026-12-23T04:06:48Z   <nil>                         Normal    ScalingReplicaSet       frontend                    1        Scaled up ReplicaSet frontend-584696cb56 (revision 17) from 0 to 1
+2026-12-23T04:06:48Z   <nil>                         Normal    SuccessfulCreate        loadgen-5f559bdb67          1        Created pod: loadgen-5f559bdb67-298x4
+2026-12-23T04:06:48Z   <nil>                         Normal    Pulling                 frontend-584696cb56-gmndx   1        Pulling image "ghcr.io/siddanthosalli99/demo-frontend:40134359c10093a7d6207bf678625e3e2e058e01"
+2026-12-23T04:06:48Z   <nil>                         Normal    ScalingReplicaSet       loadgen                     1        Scaled up replica set loadgen-5f559bdb67 from 0 to 1
+2026-12-23T04:06:48Z   <nil>                         Normal    Pulled                  postgres-app-role-78pcx     1        Container image "postgres:18-alpine@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5" already present on machine and can be accessed by the pod
+2026-12-23T04:06:48Z   <nil>                         Normal    SuccessfulCreate        postgres-app-role           1        Created pod: postgres-app-role-78pcx
+2026-12-23T04:06:48Z   <nil>                         Normal    SuccessfulCreate        frontend-584696cb56         1        Created pod: frontend-584696cb56-gmndx
+2026-12-23T04:06:49Z   <nil>                         Normal    Pulling                 loadgen-5f559bdb67-298x4    1        Pulling image "ghcr.io/siddanthosalli99/demo-frontend:40134359c10093a7d6207bf678625e3e2e058e01"
+2026-12-23T04:06:49Z   <nil>                         Normal    Started                 postgres-app-role-78pcx     1        Container started
+2026-12-23T04:06:52Z   <nil>                         Normal    Completed               postgres-app-role           1        Job completed
+2026-12-23T04:07:10Z   <nil>                         Normal    Started                 frontend-584696cb56-gmndx   1        Container started
+2026-12-23T04:07:10Z   <nil>                         Normal    Pulled                  frontend-584696cb56-gmndx   1        Successfully pulled image "ghcr.io/siddanthosalli99/demo-frontend:40134359c10093a7d6207bf678625e3e2e058e01" in 3.177s (21.5s including waiting). Image size: 61398548 bytes.
+2026-12-23T04:07:10Z   <nil>                         Normal    Created                 frontend-584696cb56-gmndx   1        Container created
+2026-12-23T04:07:11Z   <nil>                         Warning   Unhealthy               frontend-584696cb56-gmndx   2        Readiness probe failed: Get "http://10.244.0.105:8000/readyz": dial tcp 10.244.0.105:8000: connect: connection refused
+2026-12-23T04:07:11Z   <nil>                         Normal    ScalingReplicaSet       loadgen                     1        Scaled down replica set loadgen-5b9b4b8cb5 from 1 to 0
+2026-12-23T04:07:11Z   <nil>                         Normal    Killing                 loadgen-5b9b4b8cb5-2c8vq    1        Stopping container loadgen
+2026-12-23T04:07:11Z   <nil>                         Normal    Pulled                  loadgen-5f559bdb67-298x4    1        Successfully pulled image "ghcr.io/siddanthosalli99/demo-frontend:40134359c10093a7d6207bf678625e3e2e058e01" in 923ms (22.09s including waiting). Image size: 61398548 bytes.
+2026-12-23T04:07:11Z   <nil>                         Normal    Created                 loadgen-5f559bdb67-298x4    1        Container created
+2026-12-23T04:07:11Z   <nil>                         Normal    Started                 loadgen-5f559bdb67-298x4    1        Container started
+2026-12-23T04:07:11Z   <nil>                         Normal    SuccessfulDelete        loadgen-5b9b4b8cb5          1        Deleted pod: loadgen-5b9b4b8cb5-2c8vq
+2026-12-23T04:07:16Z   <nil>                         Normal    RolloutStepCompleted    frontend                    2        Rollout step 1/2 completed (setWeight: 50)
+2026-12-23T04:07:16Z   <nil>                         Normal    AnalysisRunRunning      frontend                    1        Background Analysis Run 'frontend-584696cb56-17' Status New: 'Running' Previous: ''
+2026-12-23T04:07:16Z   <nil>                         Normal    RolloutPaused           frontend                    2        Rollout is paused (CanaryPauseStep)
+2026-12-23T04:08:52Z   <nil>                         Normal    SuccessfulCreate        postgres-app-role           1        Created pod: postgres-app-role-r4msc
+2026-12-23T04:08:53Z   <nil>                         Normal    Started                 postgres-app-role-r4msc     1        Container started
+2026-12-23T04:08:53Z   <nil>                         Normal    Created                 postgres-app-role-r4msc     1        Container created
+2026-12-23T04:08:53Z   <nil>                         Normal    Pulled                  postgres-app-role-r4msc     1        Container image "postgres:18-alpine@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5" already present on machine and can be accessed by the pod
+2026-12-23T04:08:56Z   <nil>                         Normal    Completed               postgres-app-role           1        Job completed
+2026-12-23T04:09:16Z   <nil>                         Normal    Killing                 frontend-6b7f66f6b6-2dcdk   1        Stopping container frontend
+2026-12-23T04:09:16Z   <nil>                         Normal    MetricSuccessful        frontend-584696cb56-17      1        Metric 'p95-latency' Completed. Result: Successful
+2026-12-23T04:09:16Z   <nil>                         Normal    AnalysisRunSuccessful   frontend-584696cb56-17      1        Analysis Completed. Result: Successful
+2026-12-23T04:09:16Z   <nil>                         Normal    MetricSuccessful        frontend-584696cb56-17      1        Metric 'error-rate' Completed. Result: Successful
+2026-12-23T04:09:16Z   <nil>                         Normal    RolloutCompleted        frontend                    1        Rollout completed update to revision 17 (584696cb56): Completed all 2 canary steps
+2026-12-23T04:09:16Z   <nil>                         Normal    ScalingReplicaSet       frontend                    1        Scaled down ReplicaSet frontend-6b7f66f6b6 (revision 16) from 1 to 0
+2026-12-23T04:09:16Z   <nil>                         Normal    RolloutResumed          frontend                    1        Rollout is resumed
+2026-12-23T04:09:16Z   <nil>                         Normal    RolloutStepCompleted    frontend                    1        Rollout step 2/2 completed (pause: 120s)
+2026-12-23T04:09:16Z   <nil>                         Normal    SuccessfulDelete        frontend-6b7f66f6b6         1        Deleted pod: frontend-6b7f66f6b6-2dcdk
+2026-12-23T04:11:58Z   <nil>                         Normal    RolloutNotCompleted     api                         1        Rollout not completed, started update to revision 4 (645bbbd56b)
+2026-12-23T04:11:58Z   <nil>                         Normal    ScalingReplicaSet       worker                      1        Scaled up ReplicaSet worker-56f57bb8fd (revision 4) from 0 to 1
+2026-12-23T04:11:58Z   <nil>                         Normal    SuccessfulCreate        api-645bbbd56b              1        Created pod: api-645bbbd56b-5ztbh
+2026-12-23T04:11:58Z   <nil>                         Normal    Pulling                 api-645bbbd56b-5ztbh        1        Pulling image "ghcr.io/siddanthosalli99/demo-api:40134359c10093a7d6207bf678625e3e2e058e01"
+2026-12-23T04:11:58Z   <nil>                         Normal    SuccessfulCreate        worker-56f57bb8fd           1        Created pod: worker-56f57bb8fd-ksm7b
+2026-12-23T04:11:58Z   <nil>                         Normal    SuccessfulCreate        postgres-app-role           1        Created pod: postgres-app-role-h78zz
+2026-12-23T04:11:58Z   <nil>                         Normal    ScalingReplicaSet       api                         1        Scaled up ReplicaSet api-645bbbd56b (revision 4) from 0 to 1
+2026-12-23T04:11:58Z   <nil>                         Normal    RolloutUpdated          api                         1        Rollout updated to revision 4
+2026-12-23T04:11:58Z   <nil>                         Normal    RolloutUpdated          worker                      1        Rollout updated to revision 4
+2026-12-23T04:11:58Z   <nil>                         Normal    NewReplicaSetCreated    api                         1        Created ReplicaSet api-645bbbd56b (revision 4)
+2026-12-23T04:11:58Z   <nil>                         Normal    NewReplicaSetCreated    worker                      1        Created ReplicaSet worker-56f57bb8fd (revision 4)
+2026-12-23T04:11:58Z   <nil>                         Normal    RolloutNotCompleted     worker                      1        Rollout not completed, started update to revision 4 (56f57bb8fd)
+2026-12-23T04:11:59Z   <nil>                         Normal    Pulling                 worker-56f57bb8fd-ksm7b     1        Pulling image "ghcr.io/siddanthosalli99/demo-worker:40134359c10093a7d6207bf678625e3e2e058e01"
+2026-12-23T04:11:59Z   <nil>                         Normal    Started                 postgres-app-role-h78zz     1        Container started
+2026-12-23T04:11:59Z   <nil>                         Normal    Created                 postgres-app-role-h78zz     1        Container created
+2026-12-23T04:11:59Z   <nil>                         Normal    Pulled                  postgres-app-role-h78zz     1        Container image "postgres:18-alpine@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5" already present on machine and can be accessed by the pod
+2026-12-23T04:12:02Z   <nil>                         Normal    Completed               postgres-app-role           1        Job completed
+2026-12-23T04:12:02Z   <nil>                         Normal    Created                 api-645bbbd56b-5ztbh        1        Container created
+2026-12-23T04:12:02Z   <nil>                         Normal    Pulled                  api-645bbbd56b-5ztbh        1        Successfully pulled image "ghcr.io/siddanthosalli99/demo-api:40134359c10093a7d6207bf678625e3e2e058e01" in 3.41s (3.41s including waiting). Image size: 61398865 bytes.
+2026-12-23T04:12:02Z   <nil>                         Normal    Started                 api-645bbbd56b-5ztbh        1        Container started
+2026-12-23T04:12:03Z   <nil>                         Warning   Unhealthy               api-645bbbd56b-5ztbh        2        Readiness probe failed: Get "http://10.244.0.110:8000/readyz": dial tcp 10.244.0.110:8000: connect: connection refused
+2026-12-23T04:12:05Z   <nil>                         Normal    Pulled                  worker-56f57bb8fd-ksm7b     1        Successfully pulled image "ghcr.io/siddanthosalli99/demo-worker:40134359c10093a7d6207bf678625e3e2e058e01" in 3.292s (6.627s including waiting). Image size: 61398849 bytes.
+2026-12-23T04:12:05Z   <nil>                         Normal    Created                 worker-56f57bb8fd-ksm7b     1        Container created
+2026-12-23T04:12:05Z   <nil>                         Normal    Started                 worker-56f57bb8fd-ksm7b     1        Container started
+2026-12-23T04:12:06Z   <nil>                         Warning   Unhealthy               worker-56f57bb8fd-ksm7b     2        Readiness probe failed: Get "http://10.244.0.111:8000/readyz": dial tcp 10.244.0.111:8000: connect: connection refused
+2026-12-23T04:12:08Z   <nil>                         Normal    AnalysisRunRunning      api                         1        Background Analysis Run 'api-645bbbd56b-4' Status New: 'Running' Previous: ''
+2026-12-23T04:12:08Z   <nil>                         Normal    RolloutPaused           api                         1        Rollout is paused (CanaryPauseStep)
+2026-12-23T04:12:08Z   <nil>                         Normal    RolloutStepCompleted    api                         1        Rollout step 1/2 completed (setWeight: 50)
+2026-12-23T04:12:08Z   <nil>                         Warning   Unhealthy               worker-56f57bb8fd-ksm7b     1        Liveness probe failed: Get "http://10.244.0.111:8000/healthz": dial tcp 10.244.0.111:8000: connect: connection refused
+2026-12-23T04:12:11Z   <nil>                         Normal    AnalysisRunRunning      worker                      1        Background Analysis Run 'worker-56f57bb8fd-4' Status New: 'Running' Previous: ''
+2026-12-23T04:12:11Z   <nil>                         Normal    RolloutPaused           worker                      1        Rollout is paused (CanaryPauseStep)
+2026-12-23T04:12:11Z   <nil>                         Normal    RolloutStepCompleted    worker                      1        Rollout step 1/2 completed (setWeight: 50)
+2026-12-23T04:14:08Z   <nil>                         Normal    AnalysisRunSuccessful   api-645bbbd56b-4            1        Analysis Completed. Result: Successful
+2026-12-23T04:14:08Z   <nil>                         Normal    MetricSuccessful        api-645bbbd56b-4            1        Metric 'error-rate' Completed. Result: Successful
+2026-12-23T04:14:08Z   <nil>                         Normal    Killing                 api-57cb9bf848-dpdb2        1        Stopping container api
+2026-12-23T04:14:08Z   <nil>                         Normal    SuccessfulDelete        api-57cb9bf848              1        Deleted pod: api-57cb9bf848-dpdb2
+2026-12-23T04:14:08Z   <nil>                         Normal    RolloutCompleted        api                         1        Rollout completed update to revision 4 (645bbbd56b): Completed all 2 canary steps
+2026-12-23T04:14:08Z   <nil>                         Normal    ScalingReplicaSet       api                         1        Scaled down ReplicaSet api-57cb9bf848 (revision 3) from 1 to 0
+2026-12-23T04:14:08Z   <nil>                         Normal    RolloutResumed          api                         1        Rollout is resumed
+2026-12-23T04:14:08Z   <nil>                         Normal    RolloutStepCompleted    api                         1        Rollout step 2/2 completed (pause: 120s)
+2026-12-23T04:14:08Z   <nil>                         Normal    MetricSuccessful        api-645bbbd56b-4            1        Metric 'p95-latency' Completed. Result: Successful
+2026-12-23T04:14:11Z   <nil>                         Normal    ScalingReplicaSet       worker                      1        Scaled down ReplicaSet worker-8489cbbcbd (revision 3) from 1 to 0
+2026-12-23T04:14:11Z   <nil>                         Normal    MetricSuccessful        worker-56f57bb8fd-4         1        Metric 'error-rate' Completed. Result: Successful
+2026-12-23T04:14:11Z   <nil>                         Normal    Killing                 worker-8489cbbcbd-tw4pw     1        Stopping container worker
+2026-12-23T04:14:11Z   <nil>                         Normal    MetricSuccessful        worker-56f57bb8fd-4         1        Metric 'p95-latency' Completed. Result: Successful
+2026-12-23T04:14:11Z   <nil>                         Normal    AnalysisRunSuccessful   worker-56f57bb8fd-4         1        Analysis Completed. Result: Successful
+2026-12-23T04:14:11Z   <nil>                         Normal    RolloutCompleted        worker                      1        Rollout completed update to revision 4 (56f57bb8fd): Completed all 2 canary steps
+2026-12-23T04:14:11Z   <nil>                         Normal    RolloutResumed          worker                      1        Rollout is resumed
+2026-12-23T04:14:11Z   <nil>                         Normal    SuccessfulDelete        worker-8489cbbcbd           1        Deleted pod: worker-8489cbbcbd-tw4pw
+2026-12-23T04:14:11Z   <nil>                         Normal    RolloutStepCompleted    worker                      1        Rollout step 2/2 completed (pause: 120s)
+2026-12-23T04:15:00Z   <nil>                         Normal    RolloutNotCompleted     frontend                    1        Rollout not completed, started update to revision 18 (fc989c865)
+2026-12-23T04:15:00Z   <nil>                         Normal    NewReplicaSetCreated    frontend                    1        Created ReplicaSet frontend-fc989c865 (revision 18)
+2026-12-23T04:15:00Z   <nil>                         Normal    SuccessfulCreate        postgres-app-role           1        Created pod: postgres-app-role-v582h
+2026-12-23T04:15:00Z   <nil>                         Normal    RolloutUpdated          frontend                    1        Rollout updated to revision 18
+2026-12-23T04:15:00Z   <nil>                         Normal    SuccessfulCreate        frontend-fc989c865          1        Created pod: frontend-fc989c865-v6kqh
+2026-12-23T04:15:00Z   <nil>                         Normal    ScalingReplicaSet       frontend                    1        Scaled up ReplicaSet frontend-fc989c865 (revision 18) from 0 to 1
+2026-12-23T04:15:01Z   <nil>                         Normal    Started                 postgres-app-role-v582h     1        Container started
+2026-12-23T04:15:01Z   <nil>                         Normal    Created                 postgres-app-role-v582h     1        Container created
+2026-12-23T04:15:01Z   <nil>                         Normal    Pulled                  postgres-app-role-v582h     1        Container image "postgres:18-alpine@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5" already present on machine and can be accessed by the pod
+2026-12-23T04:15:05Z   <nil>                         Normal    Completed               postgres-app-role           1        Job completed
+2026-12-23T04:15:31Z   <nil>                         Warning   Unhealthy               frontend-fc989c865-v6kqh    2        Liveness probe failed: Get "http://10.244.0.113:8000/healthz": dial tcp 10.244.0.113:8000: connect: connection refused
+2026-12-23T04:18:21Z   <nil>                         Normal    Killing                 frontend-fc989c865-v6kqh    1        Container frontend failed liveness probe, will be restarted
+2026-12-23T04:21:03Z   <nil>                         Warning   Unhealthy               frontend-fc989c865-v6kqh    20       Readiness probe failed: Get "http://10.244.0.113:8000/readyz": dial tcp 10.244.0.113:8000: connect: connection refused
+2026-12-23T04:25:28Z   <nil>                         Warning   BackOff                 frontend-fc989c865-v6kqh    16       Back-off restarting failed container frontend in pod frontend-fc989c865-v6kqh_demo(8b1bdf9b-4379-457d-829a-4adf1cd5f530)
+2026-12-23T04:26:18Z   <nil>                         Normal    Pulled                  frontend-fc989c865-v6kqh    8        Container image "ghcr.io/siddanthosalli99/demo-frontend:40134359c10093a7d6207bf678625e3e2e058e01" already present on machine and can be accessed by the pod
+2026-12-23T04:26:19Z   <nil>                         Normal    Started                 frontend-fc989c865-v6kqh    8        Container started
+2026-12-23T04:26:19Z   <nil>                         Normal    Created                 frontend-fc989c865-v6kqh    8        Container created
+2026-12-23T04:30:05Z   <nil>                         Normal    SuccessfulCreate        postgres-app-role           1        Created pod: postgres-app-role-fnmbs
+2026-12-23T04:30:05Z   <nil>                         Normal    RolloutUpdated          frontend                    1        Rollout updated to revision 19
+2026-12-23T04:30:05Z   <nil>                         Normal    ScalingReplicaSet       frontend                    1        Scaled down ReplicaSet frontend-fc989c865 (revision 18) from 1 to 0
+2026-12-23T04:30:05Z   <nil>                         Normal    SkipSteps               frontend                    5        Rollback to stable ReplicaSets
+2026-12-23T04:30:05Z   <nil>                         Normal    SuccessfulDelete        frontend-fc989c865          1        Deleted pod: frontend-fc989c865-v6kqh
+2026-12-23T04:30:06Z   <nil>                         Normal    Pulled                  postgres-app-role-fnmbs     1        Container image "postgres:18-alpine@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5" already present on machine and can be accessed by the pod
+2026-12-23T04:30:06Z   <nil>                         Normal    Created                 postgres-app-role-fnmbs     1        Container created
+2026-12-23T04:30:06Z   <nil>                         Normal    Started                 postgres-app-role-fnmbs     1        Container started
+2026-12-23T04:30:09Z   <nil>                         Normal    Completed               postgres-app-role           1        Job completed
+2026-12-23T04:30:34Z   <nil>                         Normal    SuccessfulCreate        postgres-app-role           1        Created pod: postgres-app-role-jn64f
+2026-12-23T04:30:35Z   <nil>                         Normal    Created                 postgres-app-role-jn64f     1        Container created
+2026-12-23T04:30:35Z   <nil>                         Normal    Pulled                  postgres-app-role-jn64f     1        Container image "postgres:18-alpine@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5" already present on machine and can be accessed by the pod
+2026-12-23T04:30:36Z   <nil>                         Normal    Started                 postgres-app-role-jn64f     1        Container started
+2026-12-23T04:30:38Z   <nil>                         Normal    Completed               postgres-app-role           1        Job completed
+2026-12-23T04:34:29Z   <nil>                         Normal    Created                 frontend-584696cb56-r4c2c   1        Container created
+2026-12-23T04:34:29Z   <nil>                         Normal    Started                 frontend-584696cb56-r4c2c   1        Container started
+2026-12-23T04:34:29Z   <nil>                         Normal    SuccessfulCreate        frontend-584696cb56         1        Created pod: frontend-584696cb56-r4c2c
+2026-12-23T04:34:29Z   <nil>                         Normal    Pulled                  frontend-584696cb56-r4c2c   1        Container image "ghcr.io/siddanthosalli99/demo-frontend:40134359c10093a7d6207bf678625e3e2e058e01" already present on machine and can be accessed by the pod
+2026-12-23T04:34:29Z   <nil>                         Normal    Killing                 frontend-584696cb56-gmndx   1        Stopping container frontend
+2026-12-23T04:34:29Z   <nil>                         Normal    SuccessfulCreate        api-645bbbd56b              1        Created pod: api-645bbbd56b-v9znz
+2026-12-23T04:34:29Z   <nil>                         Warning   Unhealthy               api-645bbbd56b-v9znz        2        Readiness probe failed: Get "http://10.244.0.116:8000/readyz": dial tcp 10.244.0.116:8000: connect: connection refused
+2026-12-23T04:34:29Z   <nil>                         Normal    Started                 api-645bbbd56b-v9znz        1        Container started
+2026-12-23T04:34:29Z   <nil>                         Normal    Created                 api-645bbbd56b-v9znz        1        Container created
+2026-12-23T04:34:29Z   <nil>                         Normal    Pulled                  api-645bbbd56b-v9znz        1        Container image "ghcr.io/siddanthosalli99/demo-api:40134359c10093a7d6207bf678625e3e2e058e01" already present on machine and can be accessed by the pod
+2026-12-23T04:34:29Z   <nil>                         Normal    Killing                 api-645bbbd56b-5ztbh        1        Stopping container api
+2026-12-23T04:34:30Z   <nil>                         Warning   Unhealthy               frontend-584696cb56-r4c2c   2        Readiness probe failed: Get "http://10.244.0.117:8000/readyz": dial tcp 10.244.0.117:8000: connect: connection refused

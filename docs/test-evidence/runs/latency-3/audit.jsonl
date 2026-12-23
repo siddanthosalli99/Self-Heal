@@ -1,0 +1,12 @@
+{"ts": 1797956009.79, "event": "alert_received", "incident": "3458349d", "alert": "DemoHighLatency", "service": "frontend", "status": "firing"}
+{"ts": 1797956010.631, "event": "triage", "incident": "3458349d", "alert": "DemoHighLatency", "provider": "rules", "runbook": "restart-service", "service": "frontend", "confidence": 0.5, "root_cause": "unknown (rule-based, no diagnosis)", "tokens": 0, "seconds": 0.0, "fallbacks": ["groq: daily cap of 30 calls reached"]}
+{"ts": 1797956010.642, "event": "action_started", "dry_run": false, "incident": "3458349d", "alert": "DemoHighLatency", "runbook": "restart-service", "service": "frontend"}
+{"ts": 1797956010.669, "event": "action_done", "incident": "3458349d", "alert": "DemoHighLatency", "runbook": "restart-service", "service": "frontend"}
+{"ts": 1797956024.786, "event": "alert_received", "incident": "3e058ace", "alert": "DemoHighLatency", "service": "api", "status": "firing"}
+{"ts": 1797956025.137, "event": "triage", "incident": "3e058ace", "alert": "DemoHighLatency", "provider": "rules", "runbook": "restart-service", "service": "api", "confidence": 0.5, "root_cause": "unknown (rule-based, no diagnosis)", "tokens": 0, "seconds": 0.0, "fallbacks": ["groq: daily cap of 30 calls reached"]}
+{"ts": 1797956025.155, "event": "action_started", "dry_run": false, "incident": "3e058ace", "alert": "DemoHighLatency", "runbook": "restart-service", "service": "api"}
+{"ts": 1797956025.177, "event": "action_done", "incident": "3e058ace", "alert": "DemoHighLatency", "runbook": "restart-service", "service": "api"}
+{"ts": 1797956129.792, "event": "alert_received", "incident": "fc6f1953", "alert": "DemoHighLatency", "service": "frontend", "status": "resolved"}
+{"ts": 1797956144.79, "event": "alert_received", "incident": "c59cb60c", "alert": "DemoHighLatency", "service": "api", "status": "resolved"}
+{"ts": 1797956145.278, "event": "verified", "incident": "3e058ace", "alert": "DemoHighLatency", "runbook": "restart-service", "service": "api"}
+{"ts": 1797956160.899, "event": "verified", "incident": "3458349d", "alert": "DemoHighLatency", "runbook": "restart-service", "service": "frontend"}

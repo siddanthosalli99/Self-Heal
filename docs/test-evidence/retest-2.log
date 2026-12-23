@@ -1,0 +1,18 @@
+11:53:07 === retest-three-faults-2
+11:59:34   PASS: all faults gone and alerts clear after 382 s; switches {'frontend': [], 'api': [], 'worker': []}
+11:59:34     99 triage DemoHighErrorRate restart-service api API service is experiencing a high error ratio (38.6%) leading to 500 responses for frontend requests
+11:59:34     100 approval_requested DemoHighErrorRate restart-service api 
+11:59:34     114 triage DemoWorkerQueueBacklog restart-worker-requeue worker Worker pod is not processing jobs, leading to a growing jobs queue
+11:59:34     114 triage DemoHighErrorRate restart-worker-requeue worker Worker service is stuck/not processing jobs, leading to queue buildup and API 500 errors.
+11:59:34     114 approval_requested DemoHighErrorRate restart-worker-requeue worker 
+11:59:34     114 action_started DemoWorkerQueueBacklog restart-worker-requeue worker 
+11:59:34     114 requeued DemoWorkerQueueBacklog restart-worker-requeue worker 
+11:59:34     114 action_done DemoWorkerQueueBacklog restart-worker-requeue worker 
+11:59:34     204 verified DemoWorkerQueueBacklog restart-worker-requeue worker 
+11:59:34     205 approval_expired DemoHighErrorRate restart-worker-requeue worker the suggested fix already ran and the alert is still firing
+11:59:34     205 action_started DemoHighErrorRate restart-service api 
+11:59:34     205 action_done DemoHighErrorRate restart-service api 
+11:59:34     325 verified DemoHighErrorRate restart-service api 
+11:59:34     325 approval_expired DemoHighErrorRate restart-service api the suggested fix already ran and the alert is still firing
+11:59:34     325 action_started DemoHighErrorRate restart-service frontend 
+11:59:34     325 action_done DemoHighErrorRate restart-service frontend 

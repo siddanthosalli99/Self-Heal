@@ -1,0 +1,55 @@
+{
+ "tag": "bad-deploy",
+ "bad_commit": "1fdce21b77127f64dbcf3907edeaccddb49fe2d4",
+ "pushed": "2026-12-22T13:10:50Z",
+ "canary_seen_s": 4.4,
+ "aborted_s": 103.8,
+ "watched_s": 207,
+ "probes": 208,
+ "bad_probes": 19,
+ "human_clicks": 0,
+ "engine": [
+  {
+   "s": 129.3,
+   "event": "alert_received",
+   "incident": "8ed9c942",
+   "alert": "DemoHighErrorRate",
+   "service": "frontend",
+   "status": "firing"
+  },
+  {
+   "s": 132.0,
+   "event": "triage",
+   "incident": "8ed9c942",
+   "alert": "DemoHighErrorRate",
+   "provider": "groq/openai/gpt-oss-120b",
+   "runbook": "abort-rollout",
+   "service": "frontend",
+   "confidence": 0.92,
+   "root_cause": "Broken frontend deployment (bad release) introduced errors",
+   "tokens": 2051,
+   "seconds": 1.8,
+   "fallbacks": []
+  },
+  {
+   "s": 132.6,
+   "event": "approval_requested",
+   "incident": "8ed9c942",
+   "alert": "DemoHighErrorRate",
+   "runbook": "abort-rollout",
+   "service": "frontend",
+   "ai": true,
+   "approval": "f496f0c439c8",
+   "expires": 1797945903
+  },
+  {
+   "s": 189.3,
+   "event": "alert_received",
+   "incident": "1db38ef3",
+   "alert": "DemoHighErrorRate",
+   "service": "frontend",
+   "status": "resolved"
+  }
+ ],
+ "result": "PASS (rolled back)"
+}

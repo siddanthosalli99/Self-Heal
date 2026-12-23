@@ -1,0 +1,3 @@
+{"ts": 1797947144.791, "event": "alert_received", "incident": "e290facc", "alert": "DemoContainerOOMKilled", "service": "api", "status": "firing"}
+{"ts": 1797947146.768, "event": "triage", "incident": "e290facc", "alert": "DemoContainerOOMKilled", "provider": "groq/openai/gpt-oss-120b", "runbook": "restart-service", "service": "api", "confidence": 0.92, "root_cause": "Memory leak in the api service caused it to consume all allocated memory and be OOMKilled.", "tokens": 1800, "seconds": 1.4, "fallbacks": []}
+{"ts": 1797947147.298, "event": "approval_requested", "incident": "e290facc", "alert": "DemoContainerOOMKilled", "runbook": "restart-service", "service": "api", "ai": true, "approval": "f28dc7f8df28", "expires": 1797947867}

@@ -1,0 +1,16 @@
+{"ts": 1797952994.792, "event": "alert_received", "incident": "fa64a5d9", "alert": "DemoDBConnectionsExhausted", "service": "postgres", "status": "firing"}
+{"ts": 1797952996.152, "event": "triage", "incident": "fa64a5d9", "alert": "DemoDBConnectionsExhausted", "provider": "rules", "runbook": "restart-service", "service": "api", "confidence": 0.5, "root_cause": "unknown (rule-based, no diagnosis)", "tokens": 0, "seconds": 0.3, "fallbacks": ["groq: RuntimeError: HTTP 429: {\"error\":{\"message\":\"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_REDACTED"]}
+{"ts": 1797952996.16, "event": "action_started", "dry_run": false, "incident": "fa64a5d9", "alert": "DemoDBConnectionsExhausted", "runbook": "restart-service", "service": "api"}
+{"ts": 1797952996.188, "event": "action_done", "incident": "fa64a5d9", "alert": "DemoDBConnectionsExhausted", "runbook": "restart-service", "service": "api"}
+{"ts": 1797953009.79, "event": "alert_received", "incident": "17e7e810", "alert": "DemoHighErrorRate", "service": "frontend", "status": "firing"}
+{"ts": 1797953010.352, "event": "triage", "incident": "17e7e810", "alert": "DemoHighErrorRate", "provider": "rules", "runbook": "restart-service", "service": "frontend", "confidence": 0.5, "root_cause": "unknown (rule-based, no diagnosis)", "tokens": 0, "seconds": 0.0, "fallbacks": ["groq: daily cap of 30 calls reached"]}
+{"ts": 1797953010.367, "event": "action_started", "dry_run": false, "incident": "17e7e810", "alert": "DemoHighErrorRate", "runbook": "restart-service", "service": "frontend"}
+{"ts": 1797953010.38, "event": "action_done", "incident": "17e7e810", "alert": "DemoHighErrorRate", "runbook": "restart-service", "service": "frontend"}
+{"ts": 1797953024.79, "event": "alert_received", "incident": "8d149075", "alert": "DemoHighLatency", "service": "frontend", "status": "firing"}
+{"ts": 1797953025.262, "event": "triage", "incident": "8d149075", "alert": "DemoHighLatency", "provider": "rules", "runbook": "restart-service", "service": "frontend", "confidence": 0.5, "root_cause": "unknown (rule-based, no diagnosis)", "tokens": 0, "seconds": 0.0, "fallbacks": ["groq: daily cap of 30 calls reached"]}
+{"ts": 1797953025.262, "event": "blocked", "incident": "8d149075", "alert": "DemoHighLatency", "runbook": "restart-service", "service": "frontend", "reason": "another action on this service is still running"}
+{"ts": 1797953054.796, "event": "alert_received", "incident": "85daffb5", "alert": "DemoDBConnectionsExhausted", "service": "postgres", "status": "resolved"}
+{"ts": 1797953069.79, "event": "alert_received", "incident": "ce226fb8", "alert": "DemoHighErrorRate", "service": "frontend", "status": "resolved"}
+{"ts": 1797953084.791, "event": "alert_received", "incident": "2f94f98b", "alert": "DemoHighLatency", "service": "frontend", "status": "resolved"}
+{"ts": 1797953086.363, "event": "verified", "incident": "fa64a5d9", "alert": "DemoDBConnectionsExhausted", "runbook": "restart-service", "service": "api"}
+{"ts": 1797953130.483, "event": "verified", "incident": "17e7e810", "alert": "DemoHighErrorRate", "runbook": "restart-service", "service": "frontend"}

@@ -1,0 +1,145 @@
+{
+ "tag": "latency-3",
+ "fault": "latency",
+ "service": "api",
+ "fault_on": "2026-12-22T16:11:58Z",
+ "pod": "api-57cb9bf848-bskln",
+ "expected_alert": "DemoHighLatency/api",
+ "time_to_alert_s": 111,
+ "first_alert_s": 94,
+ "alerts_fired_s": {
+  "DemoHighLatency/frontend": 94,
+  "DemoHighLatency/api": 111
+ },
+ "alerts_cleared_s": {
+  "DemoHighLatency/api": 169,
+  "DemoHighLatency/frontend": 182
+ },
+ "user_impact_from_s": 2.2,
+ "recovered_s": 118.2,
+ "quiet_and_verified": true,
+ "switches_after": {
+  "frontend": [],
+  "api": [],
+  "worker": []
+ },
+ "human_clicks": 0,
+ "max_queue": 0,
+ "engine": [
+  {
+   "s": 91.5,
+   "event": "alert_received",
+   "incident": "3458349d",
+   "alert": "DemoHighLatency",
+   "service": "frontend",
+   "status": "firing"
+  },
+  {
+   "s": 92.3,
+   "event": "triage",
+   "incident": "3458349d",
+   "alert": "DemoHighLatency",
+   "provider": "rules",
+   "runbook": "restart-service",
+   "service": "frontend",
+   "confidence": 0.5,
+   "root_cause": "unknown (rule-based, no diagnosis)",
+   "tokens": 0,
+   "seconds": 0.0,
+   "fallbacks": [
+    "groq: daily cap of 30 calls reached"
+   ]
+  },
+  {
+   "s": 92.4,
+   "event": "action_started",
+   "dry_run": false,
+   "incident": "3458349d",
+   "alert": "DemoHighLatency",
+   "runbook": "restart-service",
+   "service": "frontend"
+  },
+  {
+   "s": 92.4,
+   "event": "action_done",
+   "incident": "3458349d",
+   "alert": "DemoHighLatency",
+   "runbook": "restart-service",
+   "service": "frontend"
+  },
+  {
+   "s": 106.5,
+   "event": "alert_received",
+   "incident": "3e058ace",
+   "alert": "DemoHighLatency",
+   "service": "api",
+   "status": "firing"
+  },
+  {
+   "s": 106.9,
+   "event": "triage",
+   "incident": "3e058ace",
+   "alert": "DemoHighLatency",
+   "provider": "rules",
+   "runbook": "restart-service",
+   "service": "api",
+   "confidence": 0.5,
+   "root_cause": "unknown (rule-based, no diagnosis)",
+   "tokens": 0,
+   "seconds": 0.0,
+   "fallbacks": [
+    "groq: daily cap of 30 calls reached"
+   ]
+  },
+  {
+   "s": 106.9,
+   "event": "action_started",
+   "dry_run": false,
+   "incident": "3e058ace",
+   "alert": "DemoHighLatency",
+   "runbook": "restart-service",
+   "service": "api"
+  },
+  {
+   "s": 106.9,
+   "event": "action_done",
+   "incident": "3e058ace",
+   "alert": "DemoHighLatency",
+   "runbook": "restart-service",
+   "service": "api"
+  },
+  {
+   "s": 211.5,
+   "event": "alert_received",
+   "incident": "fc6f1953",
+   "alert": "DemoHighLatency",
+   "service": "frontend",
+   "status": "resolved"
+  },
+  {
+   "s": 226.5,
+   "event": "alert_received",
+   "incident": "c59cb60c",
+   "alert": "DemoHighLatency",
+   "service": "api",
+   "status": "resolved"
+  },
+  {
+   "s": 227.0,
+   "event": "verified",
+   "incident": "3e058ace",
+   "alert": "DemoHighLatency",
+   "runbook": "restart-service",
+   "service": "api"
+  },
+  {
+   "s": 242.6,
+   "event": "verified",
+   "incident": "3458349d",
+   "alert": "DemoHighLatency",
+   "runbook": "restart-service",
+   "service": "frontend"
+  }
+ ],
+ "result": "PASS"
+}

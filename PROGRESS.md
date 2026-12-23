@@ -303,7 +303,7 @@
 - First live proof that an unanswered AI suggestion runs the rules fix.
 - AI eval repeated without the fault names in the logs: right fix 56%, right root cause 93% (keyword check).
 - README, results and interview notes corrected to what was measured.
-- Phases 0–10 checked again (list in the report).
+- Phases 0–10 checked again (section 10 of the report). A broken release still rolls back by itself after the canary change.
 
 ### Decisions
 - An unanswered high-risk approval still does nothing. It is now logged and reported in Slack.

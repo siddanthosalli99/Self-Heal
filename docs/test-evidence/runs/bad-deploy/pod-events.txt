@@ -1,0 +1,49 @@
+LAST SEEN   TYPE      REASON                 OBJECT                              MESSAGE
+50m         Normal    Scheduled              pod/frontend-6b7f66f6b6-hfkxr       Successfully assigned demo/frontend-6b7f66f6b6-hfkxr to self-heal-control-plane
+3m25s       Normal    Scheduled              pod/postgres-app-role-g6x4r         Successfully assigned demo/postgres-app-role-g6x4r to self-heal-control-plane
+16m         Normal    Scheduled              pod/worker-8489cbbcbd-xzv7p         Successfully assigned demo/worker-8489cbbcbd-xzv7p to self-heal-control-plane
+3m24s       Normal    Scheduled              pod/frontend-7b8968cf44-wdbgg       Successfully assigned demo/frontend-7b8968cf44-wdbgg to self-heal-control-plane
+50m         Normal    Scheduled              pod/api-57cb9bf848-fvjmm            Successfully assigned demo/api-57cb9bf848-fvjmm to self-heal-control-plane
+50m         Normal    SuccessfulCreate       replicaset/frontend-6b7f66f6b6      Created pod: frontend-6b7f66f6b6-hfkxr
+50m         Normal    Killing                pod/frontend-6b7f66f6b6-snf4n       Stopping container frontend
+50m         Normal    Killing                pod/api-57cb9bf848-lzkph            Stopping container api
+50m         Normal    Started                pod/api-57cb9bf848-fvjmm            Container started
+50m         Normal    Pulled                 pod/frontend-6b7f66f6b6-hfkxr       Container image "ghcr.io/siddanthosalli99/demo-frontend:2bbd2d3c96bda181a81b76c2493bb6978a2aa550" already present on machine and can be accessed by the pod
+50m         Normal    Created                pod/frontend-6b7f66f6b6-hfkxr       Container created
+50m         Normal    Started                pod/frontend-6b7f66f6b6-hfkxr       Container started
+50m         Warning   Unhealthy              pod/api-57cb9bf848-lzkph            Readiness probe failed: HTTP probe failed with statuscode: 503
+50m         Normal    Pulled                 pod/api-57cb9bf848-fvjmm            Container image "ghcr.io/siddanthosalli99/demo-api:2bbd2d3c96bda181a81b76c2493bb6978a2aa550" already present on machine and can be accessed by the pod
+50m         Normal    Created                pod/api-57cb9bf848-fvjmm            Container created
+50m         Normal    SuccessfulCreate       replicaset/api-57cb9bf848           Created pod: api-57cb9bf848-fvjmm
+50m         Warning   Unhealthy              pod/frontend-6b7f66f6b6-hfkxr       Readiness probe failed: Get "http://10.244.0.67:8000/readyz": dial tcp 10.244.0.67:8000: connect: connection refused
+50m         Warning   Unhealthy              pod/api-57cb9bf848-fvjmm            Readiness probe failed: Get "http://10.244.0.68:8000/readyz": dial tcp 10.244.0.68:8000: connect: connection refused
+16m         Normal    Pulled                 pod/worker-8489cbbcbd-xzv7p         Container image "ghcr.io/siddanthosalli99/demo-worker:2bbd2d3c96bda181a81b76c2493bb6978a2aa550" already present on machine and can be accessed by the pod
+16m         Normal    Created                pod/worker-8489cbbcbd-xzv7p         Container created
+16m         Normal    Started                pod/worker-8489cbbcbd-xzv7p         Container started
+16m         Normal    Killing                pod/worker-8489cbbcbd-ptjg5         Stopping container worker
+16m         Normal    SuccessfulCreate       replicaset/worker-8489cbbcbd        Created pod: worker-8489cbbcbd-xzv7p
+16m         Warning   Unhealthy              pod/worker-8489cbbcbd-xzv7p         Readiness probe failed: Get "http://10.244.0.69:8000/readyz": dial tcp 10.244.0.69:8000: connect: connection refused
+3m25s       Normal    SuccessfulCreate       replicaset/frontend-7b8968cf44      Created pod: frontend-7b8968cf44-wdbgg
+3m25s       Normal    Pulled                 pod/postgres-app-role-g6x4r         Container image "postgres:18-alpine@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5" already present on machine and can be accessed by the pod
+3m25s       Normal    RolloutUpdated         rollout/frontend                    Rollout updated to revision 9
+3m25s       Normal    RolloutNotCompleted    rollout/frontend                    Rollout not completed, started update to revision 9 (7b8968cf44)
+3m25s       Normal    ScalingReplicaSet      rollout/frontend                    Scaled up ReplicaSet frontend-7b8968cf44 (revision 9) from 0 to 1
+3m25s       Normal    Pulled                 pod/frontend-7b8968cf44-wdbgg       Container image "ghcr.io/siddanthosalli99/demo-frontend:2bbd2d3c96bda181a81b76c2493bb6978a2aa550" already present on machine and can be accessed by the pod
+3m25s       Normal    Created                pod/frontend-7b8968cf44-wdbgg       Container created
+3m25s       Normal    Started                pod/frontend-7b8968cf44-wdbgg       Container started
+3m25s       Normal    SuccessfulCreate       job/postgres-app-role               Created pod: postgres-app-role-g6x4r
+3m25s       Normal    Started                pod/postgres-app-role-g6x4r         Container started
+3m25s       Normal    Created                pod/postgres-app-role-g6x4r         Container created
+3m21s       Normal    Completed              job/postgres-app-role               Job completed
+3m14s       Normal    RolloutPaused          rollout/frontend                    Rollout is paused (CanaryPauseStep)
+3m14s       Normal    AnalysisRunRunning     rollout/frontend                    Background Analysis Run 'frontend-7b8968cf44-9' Status New: 'Running' Previous: ''
+3m14s       Normal    RolloutStepCompleted   rollout/frontend                    Rollout step 1/2 completed (setWeight: 50)
+104s        Normal    Killing                pod/frontend-7b8968cf44-wdbgg       Stopping container frontend
+104s        Normal    ScalingReplicaSet      rollout/frontend                    Scaled down ReplicaSet frontend-7b8968cf44 (revision 9) from 1 to 0
+104s        Warning   RolloutAborted         rollout/frontend                    Rollout aborted update to revision 9: Background analysis phase error/failed: Metric "error-rate" assessed Failed due to failed (2) > failureLimit (1)
+104s        Warning   AnalysisRunFailed      rollout/frontend                    Background Analysis Run 'frontend-7b8968cf44-9' Status New: 'Failed' Previous: 'Running'
+104s        Warning   Unhealthy              pod/frontend-7b8968cf44-wdbgg       Readiness probe failed: Get "http://10.244.0.71:8000/readyz": dial tcp 10.244.0.71:8000: connect: connection refused
+104s        Normal    SuccessfulDelete       replicaset/frontend-7b8968cf44      Deleted pod: frontend-7b8968cf44-wdbgg
+104s        Warning   AnalysisRunFailed      analysisrun/frontend-7b8968cf44-9   Analysis Completed. Result: Failed
+104s        Normal    MetricSuccessful       analysisrun/frontend-7b8968cf44-9   Metric 'p95-latency' Completed. Result: Successful
+104s        Warning   MetricFailed           analysisrun/frontend-7b8968cf44-9   Metric 'error-rate' Completed. Result: Failed

@@ -1,0 +1,62 @@
+{
+ "tag": "retest-bad-deploy",
+ "bad_commit": "e23211eb0d1cf9fb949db249c7f5e211d013d000",
+ "pushed": "2026-12-23T06:44:09Z",
+ "canary_seen_s": 4.4,
+ "aborted_s": 101.9,
+ "watched_s": 195,
+ "probes": 195,
+ "bad_probes": 21,
+ "human_clicks": 0,
+ "engine": [
+  {
+   "s": 125.6,
+   "event": "alert_received",
+   "incident": "893bc941",
+   "alert": "DemoHighErrorRate",
+   "service": "frontend",
+   "status": "firing"
+  },
+  {
+   "s": 127.6,
+   "event": "triage",
+   "incident": "893bc941",
+   "alert": "DemoHighErrorRate",
+   "provider": "groq/openai/gpt-oss-120b",
+   "runbook": "abort-rollout",
+   "service": "frontend",
+   "confidence": 0.93,
+   "root_cause": "Bad frontend release (canary) causing errors, triggering error-rate metric failure",
+   "tokens": 1817,
+   "seconds": 1.4,
+   "fallbacks": []
+  },
+  {
+   "s": 128.1,
+   "event": "blocked",
+   "incident": "893bc941",
+   "alert": "DemoHighErrorRate",
+   "runbook": "abort-rollout",
+   "service": "frontend",
+   "reason": "rate limit: 6 actions in the last hour"
+  },
+  {
+   "s": 128.1,
+   "event": "blocked",
+   "incident": "893bc941",
+   "alert": "DemoHighErrorRate",
+   "runbook": "restart-service",
+   "service": "frontend",
+   "reason": "rate limit: 6 actions in the last hour"
+  },
+  {
+   "s": 185.6,
+   "event": "alert_received",
+   "incident": "1720cbed",
+   "alert": "DemoHighErrorRate",
+   "service": "frontend",
+   "status": "resolved"
+  }
+ ],
+ "result": "PASS (rolled back)"
+}

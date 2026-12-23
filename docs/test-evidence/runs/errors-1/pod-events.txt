@@ -1,0 +1,24 @@
+LAST                   EVENTTIME                     TYPE      REASON             OBJ                    COUNT    MSG
+<nil>                  2026-12-22T11:35:32.334648Z   Normal    Scheduled          api-57cb9bf848-d9j2d   <none>   Successfully assigned demo/api-57cb9bf848-d9j2d to self-heal-control-plane
+<nil>                  2026-12-22T11:56:03.552926Z   Normal    Scheduled          api-57cb9bf848-xmssq   <none>   Successfully assigned demo/api-57cb9bf848-xmssq to self-heal-control-plane
+<nil>                  2026-12-22T12:10:15.655263Z   Normal    Scheduled          api-57cb9bf848-lzkph   <none>   Successfully assigned demo/api-57cb9bf848-lzkph to self-heal-control-plane
+2026-12-22T11:35:32Z   <nil>                         Normal    SuccessfulCreate   api-57cb9bf848         1        Created pod: api-57cb9bf848-d9j2d
+2026-12-22T11:35:32Z   <nil>                         Normal    Killing            api-57cb9bf848-fjft9   1        Stopping container api
+2026-12-22T11:35:33Z   <nil>                         Warning   Unhealthy          api-57cb9bf848-fjft9   4        Readiness probe failed: Get "http://10.244.0.63:8000/readyz": dial tcp 10.244.0.63:8000: connect: connection refused
+2026-12-22T11:48:31Z   <nil>                         Normal    Started            api-57cb9bf848-d9j2d   2        Container started
+2026-12-22T11:48:31Z   <nil>                         Normal    Created            api-57cb9bf848-d9j2d   2        Container created
+2026-12-22T11:48:31Z   <nil>                         Normal    Pulled             api-57cb9bf848-d9j2d   2        Container image "ghcr.io/siddanthosalli99/demo-api:2bbd2d3c96bda181a81b76c2493bb6978a2aa550" already present on machine and can be accessed by the pod
+2026-12-22T11:48:32Z   <nil>                         Warning   Unhealthy          api-57cb9bf848-d9j2d   1        Liveness probe failed: Get "http://10.244.0.64:8000/healthz": dial tcp 10.244.0.64:8000: connect: connection refused
+2026-12-22T11:48:37Z   <nil>                         Warning   Unhealthy          api-57cb9bf848-d9j2d   6        Readiness probe failed: Get "http://10.244.0.64:8000/readyz": dial tcp 10.244.0.64:8000: connect: connection refused
+2026-12-22T11:56:03Z   <nil>                         Normal    Killing            api-57cb9bf848-d9j2d   1        Stopping container api
+2026-12-22T11:56:03Z   <nil>                         Normal    SuccessfulCreate   api-57cb9bf848         1        Created pod: api-57cb9bf848-xmssq
+2026-12-22T11:56:04Z   <nil>                         Normal    Pulled             api-57cb9bf848-xmssq   1        Container image "ghcr.io/siddanthosalli99/demo-api:2bbd2d3c96bda181a81b76c2493bb6978a2aa550" already present on machine and can be accessed by the pod
+2026-12-22T11:56:04Z   <nil>                         Normal    Created            api-57cb9bf848-xmssq   1        Container created
+2026-12-22T11:56:04Z   <nil>                         Normal    Started            api-57cb9bf848-xmssq   1        Container started
+2026-12-22T11:56:05Z   <nil>                         Warning   Unhealthy          api-57cb9bf848-xmssq   2        Readiness probe failed: Get "http://10.244.0.65:8000/readyz": dial tcp 10.244.0.65:8000: connect: connection refused
+2026-12-22T12:10:15Z   <nil>                         Normal    Killing            api-57cb9bf848-xmssq   1        Stopping container api
+2026-12-22T12:10:15Z   <nil>                         Normal    SuccessfulCreate   api-57cb9bf848         1        Created pod: api-57cb9bf848-lzkph
+2026-12-22T12:10:16Z   <nil>                         Warning   Unhealthy          api-57cb9bf848-lzkph   2        Readiness probe failed: Get "http://10.244.0.66:8000/readyz": dial tcp 10.244.0.66:8000: connect: connection refused
+2026-12-22T12:10:16Z   <nil>                         Normal    Started            api-57cb9bf848-lzkph   1        Container started
+2026-12-22T12:10:16Z   <nil>                         Normal    Created            api-57cb9bf848-lzkph   1        Container created
+2026-12-22T12:10:16Z   <nil>                         Normal    Pulled             api-57cb9bf848-lzkph   1        Container image "ghcr.io/siddanthosalli99/demo-api:2bbd2d3c96bda181a81b76c2493bb6978a2aa550" already present on machine and can be accessed by the pod

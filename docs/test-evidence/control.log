@@ -1,0 +1,18 @@
+16:54:21 === control-latency: latency on api
+16:54:46   healing OFF: Alertmanager silence f76a7d8e-f321-45d4-a5dc-c322a59c705b
+16:54:48   fault ON in api-57cb9bf848-fjft9 at 2026-12-22T11:24:46Z
+16:56:16   +90s FIRING DemoHighLatency/frontend
+16:56:33   +107s FIRING DemoHighLatency/api
+17:04:52   healing-off result: {"broken_after_s": 606, "recovered_s": null, "alerts_fired": {"DemoHighLatency/frontend": 90, "DemoHighLatency/api": 107}, "switches_after": {"frontend": [], "api": ["latency"], "worker": []}, "engine_events": [], "bad_probes": 297, "probes": 299}
+17:04:52   healing back ON; fault left on, not touched
+17:04:52   +0s FIRING DemoHighLatency/frontend
+17:04:52   +0s FIRING DemoHighLatency/api
+17:06:33   +101s cleared DemoHighLatency/api
+17:06:45   +113s cleared DemoHighLatency/frontend
+17:07:37   PASS: alert +107s, recovered +657.8s, switches {'frontend': [], 'api': [], 'worker': []}
+17:07:37     631.5 triage DemoHighLatency restart-service api groq/openai/gpt-oss-120b api service exhibiting elevated p95 latency, propagating to frontend
+17:07:37     632.2 approval_requested DemoHighLatency restart-service api  
+17:07:37     645.7 triage DemoHighLatency restart-service api groq/openai/gpt-oss-120b API service is experiencing internal slowdown causing high latency
+17:07:37     646.1 action_started DemoHighLatency restart-service api  
+17:07:37     646.1 action_done DemoHighLatency restart-service api  
+17:07:37     766.2 verified DemoHighLatency restart-service api  

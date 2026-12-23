@@ -1,0 +1,186 @@
+{
+ "tag": "db_exhaustion-1",
+ "fault": "db_exhaustion",
+ "service": "api",
+ "fault_on": "2026-12-22T12:22:44Z",
+ "pod": "api-57cb9bf848-lzkph",
+ "expected_alert": "DemoDBConnectionsExhausted/postgres",
+ "time_to_alert_s": 95,
+ "first_alert_s": 95,
+ "alerts_fired_s": {
+  "DemoHighErrorRate/frontend": 95,
+  "DemoDBConnectionsExhausted/postgres": 95,
+  "DemoHighLatency/frontend": 107
+ },
+ "alerts_cleared_s": {
+  "DemoDBConnectionsExhausted/postgres": 124,
+  "DemoHighErrorRate/frontend": 153,
+  "DemoHighLatency/frontend": 153
+ },
+ "user_impact_from_s": 2.8,
+ "recovered_s": 101.0,
+ "quiet_and_verified": true,
+ "switches_after": {
+  "frontend": [],
+  "api": [],
+  "worker": []
+ },
+ "human_clicks": 0,
+ "max_queue": 0,
+ "engine": [
+  {
+   "s": 90.8,
+   "event": "alert_received",
+   "incident": "053757f5",
+   "alert": "DemoHighErrorRate",
+   "service": "frontend",
+   "status": "firing"
+  },
+  {
+   "s": 90.9,
+   "event": "alert_received",
+   "incident": "ee70fc55",
+   "alert": "DemoDBConnectionsExhausted",
+   "service": "postgres",
+   "status": "firing"
+  },
+  {
+   "s": 92.8,
+   "event": "triage",
+   "incident": "053757f5",
+   "alert": "DemoHighErrorRate",
+   "provider": "rules",
+   "runbook": "restart-service",
+   "service": "frontend",
+   "confidence": 0.5,
+   "root_cause": "unknown (rule-based, no diagnosis)",
+   "tokens": 0,
+   "seconds": 0.2,
+   "fallbacks": [
+    "groq: RuntimeError: HTTP 429: {\"error\":{\"message\":\"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_REDACTED"
+   ]
+  },
+  {
+   "s": 92.8,
+   "event": "action_started",
+   "dry_run": false,
+   "incident": "053757f5",
+   "alert": "DemoHighErrorRate",
+   "runbook": "restart-service",
+   "service": "frontend"
+  },
+  {
+   "s": 92.8,
+   "event": "action_done",
+   "incident": "053757f5",
+   "alert": "DemoHighErrorRate",
+   "runbook": "restart-service",
+   "service": "frontend"
+  },
+  {
+   "s": 92.8,
+   "event": "triage",
+   "incident": "ee70fc55",
+   "alert": "DemoDBConnectionsExhausted",
+   "provider": "rules",
+   "runbook": "restart-service",
+   "service": "api",
+   "confidence": 0.5,
+   "root_cause": "unknown (rule-based, no diagnosis)",
+   "tokens": 0,
+   "seconds": 0.3,
+   "fallbacks": [
+    "groq: RuntimeError: HTTP 429: {\"error\":{\"message\":\"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_REDACTED"
+   ]
+  },
+  {
+   "s": 92.9,
+   "event": "action_started",
+   "dry_run": false,
+   "incident": "ee70fc55",
+   "alert": "DemoDBConnectionsExhausted",
+   "runbook": "restart-service",
+   "service": "api"
+  },
+  {
+   "s": 93.0,
+   "event": "action_done",
+   "incident": "ee70fc55",
+   "alert": "DemoDBConnectionsExhausted",
+   "runbook": "restart-service",
+   "service": "api"
+  },
+  {
+   "s": 105.8,
+   "event": "alert_received",
+   "incident": "123a1d84",
+   "alert": "DemoHighLatency",
+   "service": "frontend",
+   "status": "firing"
+  },
+  {
+   "s": 107.6,
+   "event": "triage",
+   "incident": "123a1d84",
+   "alert": "DemoHighLatency",
+   "provider": "groq/openai/gpt-oss-120b",
+   "runbook": "restart-service",
+   "service": "api",
+   "confidence": 0.86,
+   "root_cause": "API pod is not ready (readiness probe connection refused), leading to connection\u2011refused errors from frontend and 502 responses",
+   "tokens": 2292,
+   "seconds": 1.3,
+   "fallbacks": []
+  },
+  {
+   "s": 108.3,
+   "event": "blocked",
+   "incident": "123a1d84",
+   "alert": "DemoHighLatency",
+   "runbook": "restart-service",
+   "service": "api",
+   "reason": "another action on this service is still running"
+  },
+  {
+   "s": 150.8,
+   "event": "alert_received",
+   "incident": "8e6894c4",
+   "alert": "DemoDBConnectionsExhausted",
+   "service": "postgres",
+   "status": "resolved"
+  },
+  {
+   "s": 165.8,
+   "event": "alert_received",
+   "incident": "c947e6d3",
+   "alert": "DemoHighLatency",
+   "service": "frontend",
+   "status": "resolved"
+  },
+  {
+   "s": 183.1,
+   "event": "verified",
+   "incident": "ee70fc55",
+   "alert": "DemoDBConnectionsExhausted",
+   "runbook": "restart-service",
+   "service": "api"
+  },
+  {
+   "s": 210.8,
+   "event": "alert_received",
+   "incident": "3a15e803",
+   "alert": "DemoHighErrorRate",
+   "service": "frontend",
+   "status": "resolved"
+  },
+  {
+   "s": 212.9,
+   "event": "verified",
+   "incident": "053757f5",
+   "alert": "DemoHighErrorRate",
+   "runbook": "restart-service",
+   "service": "frontend"
+  }
+ ],
+ "result": "PASS"
+}

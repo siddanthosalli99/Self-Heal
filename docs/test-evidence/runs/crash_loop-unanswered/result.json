@@ -1,0 +1,47 @@
+{
+ "tag": "crash_loop-unanswered",
+ "bad_commit": "cb442ced62bf971511c7917719a51aaf51e8bc9a",
+ "pushed": "2026-12-22T13:25:32Z",
+ "canary_seen_s": 4.3,
+ "aborted_s": null,
+ "watched_s": 962,
+ "probes": 962,
+ "bad_probes": 0,
+ "human_clicks": 0,
+ "engine": [
+  {
+   "s": 117.4,
+   "event": "alert_received",
+   "incident": "d91e0949",
+   "alert": "DemoCrashLooping",
+   "service": "frontend",
+   "status": "firing"
+  },
+  {
+   "s": 119.4,
+   "event": "triage",
+   "incident": "d91e0949",
+   "alert": "DemoCrashLooping",
+   "provider": "groq/openai/gpt-oss-120b",
+   "runbook": "abort-rollout",
+   "service": "frontend",
+   "confidence": 0.95,
+   "root_cause": "The newly deployed frontend version crashes on start, causing readiness/liveness probe failures and back\u2011off restarts; the canary rollout is still in progress",
+   "tokens": 1762,
+   "seconds": 1.1,
+   "fallbacks": []
+  },
+  {
+   "s": 120.0,
+   "event": "approval_requested",
+   "incident": "d91e0949",
+   "alert": "DemoCrashLooping",
+   "runbook": "abort-rollout",
+   "service": "frontend",
+   "ai": false,
+   "approval": "255252af63e8",
+   "expires": 1797946772
+  }
+ ],
+ "result": "FAIL (never rolled back)"
+}

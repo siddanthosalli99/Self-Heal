@@ -1,0 +1,67 @@
+LAST                   EVENTTIME                     TYPE      REASON                 OBJ                         COUNT    MSG
+<nil>                  2026-12-22T13:14:22.351548Z   Normal    Scheduled              postgres-app-role-8bhd2     <none>   Successfully assigned demo/postgres-app-role-8bhd2 to self-heal-control-plane
+<nil>                  2026-12-22T13:10:53.045305Z   Normal    Scheduled              postgres-app-role-g6x4r     <none>   Successfully assigned demo/postgres-app-role-g6x4r to self-heal-control-plane
+<nil>                  2026-12-22T13:10:53.199176Z   Normal    Scheduled              frontend-7b8968cf44-wdbgg   <none>   Successfully assigned demo/frontend-7b8968cf44-wdbgg to self-heal-control-plane
+<nil>                  2026-12-22T13:41:39.064063Z   Normal    Scheduled              postgres-app-role-z8hj7     <none>   Successfully assigned demo/postgres-app-role-z8hj7 to self-heal-control-plane
+<nil>                  2026-12-22T13:25:34.763124Z   Normal    Scheduled              postgres-app-role-kv564     <none>   Successfully assigned demo/postgres-app-role-kv564 to self-heal-control-plane
+<nil>                  2026-12-22T13:25:34.902948Z   Normal    Scheduled              frontend-697745f56c-fzd6t   <none>   Successfully assigned demo/frontend-697745f56c-fzd6t to self-heal-control-plane
+2026-12-22T13:10:53Z   <nil>                         Normal    RolloutUpdated         frontend                    1        Rollout updated to revision 9
+2026-12-22T13:10:53Z   <nil>                         Normal    SuccessfulCreate       postgres-app-role           1        Created pod: postgres-app-role-g6x4r
+2026-12-22T13:10:53Z   <nil>                         Normal    Pulled                 postgres-app-role-g6x4r     1        Container image "postgres:18-alpine@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5" already present on machine and can be accessed by the pod
+2026-12-22T13:10:53Z   <nil>                         Normal    Started                postgres-app-role-g6x4r     1        Container started
+2026-12-22T13:10:53Z   <nil>                         Normal    Created                frontend-7b8968cf44-wdbgg   1        Container created
+2026-12-22T13:10:53Z   <nil>                         Normal    Started                frontend-7b8968cf44-wdbgg   1        Container started
+2026-12-22T13:10:53Z   <nil>                         Normal    Created                postgres-app-role-g6x4r     1        Container created
+2026-12-22T13:10:53Z   <nil>                         Normal    ScalingReplicaSet      frontend                    1        Scaled up ReplicaSet frontend-7b8968cf44 (revision 9) from 0 to 1
+2026-12-22T13:10:53Z   <nil>                         Normal    RolloutNotCompleted    frontend                    1        Rollout not completed, started update to revision 9 (7b8968cf44)
+2026-12-22T13:10:53Z   <nil>                         Normal    Pulled                 frontend-7b8968cf44-wdbgg   1        Container image "ghcr.io/siddanthosalli99/demo-frontend:2bbd2d3c96bda181a81b76c2493bb6978a2aa550" already present on machine and can be accessed by the pod
+2026-12-22T13:10:53Z   <nil>                         Normal    SuccessfulCreate       frontend-7b8968cf44         1        Created pod: frontend-7b8968cf44-wdbgg
+2026-12-22T13:10:57Z   <nil>                         Normal    Completed              postgres-app-role           1        Job completed
+2026-12-22T13:11:04Z   <nil>                         Normal    RolloutStepCompleted   frontend                    1        Rollout step 1/2 completed (setWeight: 50)
+2026-12-22T13:11:04Z   <nil>                         Normal    RolloutPaused          frontend                    1        Rollout is paused (CanaryPauseStep)
+2026-12-22T13:11:04Z   <nil>                         Normal    AnalysisRunRunning     frontend                    1        Background Analysis Run 'frontend-7b8968cf44-9' Status New: 'Running' Previous: ''
+2026-12-22T13:12:34Z   <nil>                         Normal    MetricSuccessful       frontend-7b8968cf44-9       1        Metric 'p95-latency' Completed. Result: Successful
+2026-12-22T13:12:34Z   <nil>                         Warning   AnalysisRunFailed      frontend                    1        Background Analysis Run 'frontend-7b8968cf44-9' Status New: 'Failed' Previous: 'Running'
+2026-12-22T13:12:34Z   <nil>                         Normal    Killing                frontend-7b8968cf44-wdbgg   1        Stopping container frontend
+2026-12-22T13:12:34Z   <nil>                         Warning   AnalysisRunFailed      frontend-7b8968cf44-9       1        Analysis Completed. Result: Failed
+2026-12-22T13:12:34Z   <nil>                         Normal    SuccessfulDelete       frontend-7b8968cf44         1        Deleted pod: frontend-7b8968cf44-wdbgg
+2026-12-22T13:12:34Z   <nil>                         Warning   MetricFailed           frontend-7b8968cf44-9       1        Metric 'error-rate' Completed. Result: Failed
+2026-12-22T13:12:34Z   <nil>                         Warning   Unhealthy              frontend-7b8968cf44-wdbgg   4        Readiness probe failed: Get "http://10.244.0.71:8000/readyz": dial tcp 10.244.0.71:8000: connect: connection refused
+2026-12-22T13:12:34Z   <nil>                         Normal    ScalingReplicaSet      frontend                    1        Scaled down ReplicaSet frontend-7b8968cf44 (revision 9) from 1 to 0
+2026-12-22T13:12:34Z   <nil>                         Warning   RolloutAborted         frontend                    1        Rollout aborted update to revision 9: Background analysis phase error/failed: Metric "error-rate" assessed Failed due to failed (2) > failureLimit (1)
+2026-12-22T13:14:22Z   <nil>                         Normal    SuccessfulCreate       postgres-app-role           1        Created pod: postgres-app-role-8bhd2
+2026-12-22T13:14:22Z   <nil>                         Normal    RolloutUpdated         frontend                    1        Rollout updated to revision 10
+2026-12-22T13:14:23Z   <nil>                         Normal    Created                postgres-app-role-8bhd2     1        Container created
+2026-12-22T13:14:23Z   <nil>                         Normal    Pulled                 postgres-app-role-8bhd2     1        Container image "postgres:18-alpine@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5" already present on machine and can be accessed by the pod
+2026-12-22T13:14:23Z   <nil>                         Normal    Started                postgres-app-role-8bhd2     1        Container started
+2026-12-22T13:14:26Z   <nil>                         Normal    Completed              postgres-app-role           1        Job completed
+2026-12-22T13:25:34Z   <nil>                         Normal    RolloutUpdated         frontend                    1        Rollout updated to revision 11
+2026-12-22T13:25:34Z   <nil>                         Normal    SuccessfulCreate       frontend-697745f56c         1        Created pod: frontend-697745f56c-fzd6t
+2026-12-22T13:25:34Z   <nil>                         Normal    RolloutNotCompleted    frontend                    1        Rollout not completed, started update to revision 11 (697745f56c)
+2026-12-22T13:25:34Z   <nil>                         Normal    ScalingReplicaSet      frontend                    1        Scaled up ReplicaSet frontend-697745f56c (revision 11) from 0 to 1
+2026-12-22T13:25:34Z   <nil>                         Normal    SuccessfulCreate       postgres-app-role           1        Created pod: postgres-app-role-kv564
+2026-12-22T13:25:35Z   <nil>                         Normal    Pulled                 postgres-app-role-kv564     1        Container image "postgres:18-alpine@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5" already present on machine and can be accessed by the pod
+2026-12-22T13:25:35Z   <nil>                         Normal    Started                postgres-app-role-kv564     1        Container started
+2026-12-22T13:25:35Z   <nil>                         Normal    Created                postgres-app-role-kv564     1        Container created
+2026-12-22T13:25:38Z   <nil>                         Normal    Completed              postgres-app-role           1        Job completed
+2026-12-22T13:27:25Z   <nil>                         Warning   Unhealthy              frontend-697745f56c-fzd6t   3        Liveness probe failed: Get "http://10.244.0.74:8000/healthz": dial tcp 10.244.0.74:8000: connect: connection refused
+2026-12-22T13:27:30Z   <nil>                         Warning   Unhealthy              frontend-697745f56c-fzd6t   16       Readiness probe failed: Get "http://10.244.0.74:8000/readyz": dial tcp 10.244.0.74:8000: connect: connection refused
+2026-12-22T13:36:52Z   <nil>                         Normal    Created                frontend-697745f56c-fzd6t   8        Container created
+2026-12-22T13:36:53Z   <nil>                         Normal    Started                frontend-697745f56c-fzd6t   8        Container started
+2026-12-22T13:36:55Z   <nil>                         Normal    Killing                frontend-697745f56c-fzd6t   2        Container frontend failed liveness probe, will be restarted
+2026-12-22T13:37:00Z   <nil>                         Normal    Pulled                 frontend-697745f56c-fzd6t   9        Container image "ghcr.io/siddanthosalli99/demo-frontend:2bbd2d3c96bda181a81b76c2493bb6978a2aa550" already present on machine and can be accessed by the pod
+2026-12-22T13:40:53Z   <nil>                         Warning   BackOff                frontend-697745f56c-fzd6t   24       Back-off restarting failed container frontend in pod frontend-697745f56c-fzd6t_demo(45a11c3e-cf8c-405b-8c22-36fdb0aba0fd)
+2026-12-22T13:41:39Z   <nil>                         Normal    ScalingReplicaSet      frontend                    1        Scaled down ReplicaSet frontend-697745f56c (revision 11) from 1 to 0
+2026-12-22T13:41:39Z   <nil>                         Normal    RolloutUpdated         frontend                    1        Rollout updated to revision 12
+2026-12-22T13:41:39Z   <nil>                         Normal    SuccessfulCreate       postgres-app-role           1        Created pod: postgres-app-role-z8hj7
+2026-12-22T13:41:39Z   <nil>                         Normal    Pulled                 postgres-app-role-z8hj7     1        Container image "postgres:18-alpine@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5" already present on machine and can be accessed by the pod
+2026-12-22T13:41:39Z   <nil>                         Normal    Created                postgres-app-role-z8hj7     1        Container created
+2026-12-22T13:41:39Z   <nil>                         Normal    SkipSteps              frontend                    2        Rollback to stable ReplicaSets
+2026-12-22T13:41:39Z   <nil>                         Normal    SuccessfulDelete       frontend-697745f56c         1        Deleted pod: frontend-697745f56c-fzd6t
+2026-12-22T13:41:40Z   <nil>                         Normal    Started                postgres-app-role-z8hj7     1        Container started
+2026-12-22T13:41:43Z   <nil>                         Normal    Completed              postgres-app-role           1        Job completed
+2026-12-22T13:59:11Z   <nil>                         Normal    Created                api-57cb9bf848-fvjmm        3        Container created
+2026-12-22T13:59:11Z   <nil>                         Normal    Pulled                 api-57cb9bf848-fvjmm        3        Container image "ghcr.io/siddanthosalli99/demo-api:2bbd2d3c96bda181a81b76c2493bb6978a2aa550" already present on machine and can be accessed by the pod
+2026-12-22T13:59:11Z   <nil>                         Normal    Started                api-57cb9bf848-fvjmm        3        Container started
+2026-12-22T13:59:12Z   <nil>                         Warning   Unhealthy              api-57cb9bf848-fvjmm        6        Readiness probe failed: Get "http://10.244.0.68:8000/readyz": dial tcp 10.244.0.68:8000: connect: connection refused
+2026-12-22T13:59:17Z   <nil>                         Warning   Unhealthy              api-57cb9bf848-fvjmm        2        Liveness probe failed: Get "http://10.244.0.68:8000/healthz": dial tcp 10.244.0.68:8000: connect: connection refused

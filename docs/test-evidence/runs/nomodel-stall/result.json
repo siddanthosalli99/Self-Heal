@@ -1,0 +1,86 @@
+{
+ "tag": "nomodel-stall",
+ "fault": "stall",
+ "service": "worker",
+ "fault_on": "2026-12-23T03:10:16Z",
+ "pod": "worker-8489cbbcbd-vtj77",
+ "expected_alert": "DemoWorkerQueueBacklog/worker",
+ "time_to_alert_s": 94,
+ "first_alert_s": 94,
+ "alerts_fired_s": {
+  "DemoWorkerQueueBacklog/worker": 94
+ },
+ "alerts_cleared_s": {
+  "DemoWorkerQueueBacklog/worker": 199
+ },
+ "user_impact_from_s": 10.1,
+ "recovered_s": 177.8,
+ "quiet_and_verified": true,
+ "switches_after": {
+  "frontend": [],
+  "api": [],
+  "worker": []
+ },
+ "human_clicks": 0,
+ "max_queue": 157,
+ "engine": [
+  {
+   "s": 103.1,
+   "event": "alert_received",
+   "incident": "91a2cd4c",
+   "alert": "DemoWorkerQueueBacklog",
+   "service": "worker",
+   "status": "firing"
+  },
+  {
+   "s": 163.2,
+   "event": "triage_failed",
+   "incident": "91a2cd4c",
+   "alert": "DemoWorkerQueueBacklog",
+   "error": "timed out"
+  },
+  {
+   "s": 163.2,
+   "event": "action_started",
+   "dry_run": false,
+   "incident": "91a2cd4c",
+   "alert": "DemoWorkerQueueBacklog",
+   "runbook": "restart-worker-requeue",
+   "service": "worker"
+  },
+  {
+   "s": 163.2,
+   "event": "requeued",
+   "jobs": 1,
+   "incident": "91a2cd4c",
+   "alert": "DemoWorkerQueueBacklog",
+   "runbook": "restart-worker-requeue",
+   "service": "worker"
+  },
+  {
+   "s": 163.2,
+   "event": "action_done",
+   "incident": "91a2cd4c",
+   "alert": "DemoWorkerQueueBacklog",
+   "runbook": "restart-worker-requeue",
+   "service": "worker"
+  },
+  {
+   "s": 223.1,
+   "event": "alert_received",
+   "incident": "53bead6c",
+   "alert": "DemoWorkerQueueBacklog",
+   "service": "worker",
+   "status": "resolved"
+  },
+  {
+   "s": 268.3,
+   "event": "verified",
+   "incident": "91a2cd4c",
+   "alert": "DemoWorkerQueueBacklog",
+   "runbook": "restart-worker-requeue",
+   "service": "worker"
+  }
+ ],
+ "result": "PASS"
+}

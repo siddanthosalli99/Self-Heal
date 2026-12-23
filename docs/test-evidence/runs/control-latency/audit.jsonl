@@ -1,0 +1,10 @@
+{"ts": 1797939314.816, "event": "alert_received", "incident": "279e32eb", "alert": "DemoHighLatency", "service": "frontend", "status": "firing"}
+{"ts": 1797939317.68, "event": "triage", "incident": "279e32eb", "alert": "DemoHighLatency", "provider": "groq/openai/gpt-oss-120b", "runbook": "restart-service", "service": "api", "confidence": 0.78, "root_cause": "api service exhibiting elevated p95 latency, propagating to frontend", "tokens": 1616, "seconds": 1.6, "fallbacks": []}
+{"ts": 1797939318.306, "event": "approval_requested", "incident": "279e32eb", "alert": "DemoHighLatency", "runbook": "restart-service", "service": "api", "ai": true, "approval": "6bac60870319", "expires": 1797940038}
+{"ts": 1797939329.809, "event": "alert_received", "incident": "7a9aaecb", "alert": "DemoHighLatency", "service": "api", "status": "firing"}
+{"ts": 1797939331.809, "event": "triage", "incident": "7a9aaecb", "alert": "DemoHighLatency", "provider": "groq/openai/gpt-oss-120b", "runbook": "restart-service", "service": "api", "confidence": 0.78, "root_cause": "API service is experiencing internal slowdown causing high latency", "tokens": 1786, "seconds": 1.5, "fallbacks": []}
+{"ts": 1797939332.232, "event": "action_started", "dry_run": false, "incident": "7a9aaecb", "alert": "DemoHighLatency", "runbook": "restart-service", "service": "api"}
+{"ts": 1797939332.279, "event": "action_done", "incident": "7a9aaecb", "alert": "DemoHighLatency", "runbook": "restart-service", "service": "api"}
+{"ts": 1797939389.82, "event": "alert_received", "incident": "a4fa77ba", "alert": "DemoHighLatency", "service": "api", "status": "resolved"}
+{"ts": 1797939434.806, "event": "alert_received", "incident": "1ad073fe", "alert": "DemoHighLatency", "service": "frontend", "status": "resolved"}
+{"ts": 1797939452.38, "event": "verified", "incident": "7a9aaecb", "alert": "DemoHighLatency", "runbook": "restart-service", "service": "api"}

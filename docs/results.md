@@ -19,6 +19,7 @@ Canary: 50% of frontend pods for 120 s; analysis every 30 s on the canary's own 
 - Exposure: ~50% of frontend traffic for ~90 s (instead of 100% until someone notices).
 - A good release takes ~2 min 10 s to go from canary to 100%.
 - **Second run (2026-12-22):** aborted 99 s after the canary appeared, 104 s after the push. 19 of 208 page loads (9%) failed.
+- **Third run (2026-12-23):** aborted 98 s after the canary appeared, 102 s after the push. 21 of 195 page loads (11%) failed.
 
 ## Runbook engine (Phase 6, 2026-12-21)
 
@@ -228,5 +229,6 @@ Three runs per fault, seconds after the fault was switched on. "Usable again" is
 | memory_leak (api) | 69 / 73 / 77 | 53 / 47 / 47 | 3 of 3, by Kubernetes |
 | crash loop (frontend release) | 120 / 135 / 110 | rolled back at 144 in the approved run, never in the other two | 0 of 3, by design |
 
+- **Three faults at once** (api errors, frontend errors, stuck worker): failed first, the frontend was still broken after 600 s. After the engine fix (`124ac62`) all three healed in 382 s, one run.
 - **Control:** with the alerts silenced, the slow api was still broken after 606 s (297 of 299 page loads bad). With healing on again, the page was good within 52 s.
 - **"Fault → fixed" here is shorter than the 2 min 40 s of Phase 6** because it stops when the page works again, not when the alert resolves.

@@ -1,0 +1,8 @@
+19:11:36 === memory_leak-2: memory_leak on api
+19:11:37 waiting: alerts {'DemoCrashLooping/frontend': 'firing'}
+19:14:35   fault ON in api-57cb9bf848-fvjmm at 2026-12-22T13:44:33Z
+19:15:46   +73s FIRING DemoContainerOOMKilled/api
+19:20:31   +357s cleared DemoContainerOOMKilled/api
+19:20:36   PASS: alert +73s, recovered +46.9s, switches {'frontend': [], 'api': [], 'worker': []}
+19:20:36     72.9 triage DemoContainerOOMKilled restart-service api groq/openai/gpt-oss-120b Memory leak in the api service caused it to consume all allocated memory and be OOMKilled.
+19:20:36     73.4 approval_requested DemoContainerOOMKilled restart-service api  

@@ -1,0 +1,188 @@
+{
+ "tag": "db_exhaustion-3",
+ "fault": "db_exhaustion",
+ "service": "api",
+ "fault_on": "2026-12-22T17:14:10Z",
+ "pod": "api-57cb9bf848-5glx2",
+ "expected_alert": "DemoDBConnectionsExhausted/postgres",
+ "time_to_alert_s": 83,
+ "first_alert_s": 83,
+ "alerts_fired_s": {
+  "DemoDBConnectionsExhausted/postgres": 83,
+  "DemoHighErrorRate/frontend": 96,
+  "DemoHighLatency/frontend": 113
+ },
+ "alerts_cleared_s": {
+  "DemoDBConnectionsExhausted/postgres": 113,
+  "DemoHighLatency/frontend": 142,
+  "DemoHighErrorRate/frontend": 155
+ },
+ "user_impact_from_s": 3.1,
+ "recovered_s": 102.2,
+ "quiet_and_verified": true,
+ "switches_after": {
+  "frontend": [],
+  "api": [],
+  "worker": []
+ },
+ "human_clicks": 0,
+ "max_queue": 0,
+ "engine": [
+  {
+   "s": 79.5,
+   "event": "alert_received",
+   "incident": "043d2d78",
+   "alert": "DemoDBConnectionsExhausted",
+   "service": "postgres",
+   "status": "firing"
+  },
+  {
+   "s": 80.2,
+   "event": "triage",
+   "incident": "043d2d78",
+   "alert": "DemoDBConnectionsExhausted",
+   "provider": "rules",
+   "runbook": "restart-service",
+   "service": "api",
+   "confidence": 0.5,
+   "root_cause": "unknown (rule-based, no diagnosis)",
+   "tokens": 0,
+   "seconds": 0.0,
+   "fallbacks": [
+    "groq: daily cap of 30 calls reached"
+   ]
+  },
+  {
+   "s": 80.3,
+   "event": "action_started",
+   "dry_run": false,
+   "incident": "043d2d78",
+   "alert": "DemoDBConnectionsExhausted",
+   "runbook": "restart-service",
+   "service": "api"
+  },
+  {
+   "s": 80.3,
+   "event": "action_done",
+   "incident": "043d2d78",
+   "alert": "DemoDBConnectionsExhausted",
+   "runbook": "restart-service",
+   "service": "api"
+  },
+  {
+   "s": 94.5,
+   "event": "alert_received",
+   "incident": "f6c65655",
+   "alert": "DemoHighErrorRate",
+   "service": "frontend",
+   "status": "firing"
+  },
+  {
+   "s": 95.1,
+   "event": "triage",
+   "incident": "f6c65655",
+   "alert": "DemoHighErrorRate",
+   "provider": "rules",
+   "runbook": "restart-service",
+   "service": "frontend",
+   "confidence": 0.5,
+   "root_cause": "unknown (rule-based, no diagnosis)",
+   "tokens": 0,
+   "seconds": 0.0,
+   "fallbacks": [
+    "groq: daily cap of 30 calls reached"
+   ]
+  },
+  {
+   "s": 95.1,
+   "event": "action_started",
+   "dry_run": false,
+   "incident": "f6c65655",
+   "alert": "DemoHighErrorRate",
+   "runbook": "restart-service",
+   "service": "frontend"
+  },
+  {
+   "s": 95.1,
+   "event": "action_done",
+   "incident": "f6c65655",
+   "alert": "DemoHighErrorRate",
+   "runbook": "restart-service",
+   "service": "frontend"
+  },
+  {
+   "s": 109.5,
+   "event": "alert_received",
+   "incident": "d939f037",
+   "alert": "DemoHighLatency",
+   "service": "frontend",
+   "status": "firing"
+  },
+  {
+   "s": 109.9,
+   "event": "triage",
+   "incident": "d939f037",
+   "alert": "DemoHighLatency",
+   "provider": "rules",
+   "runbook": "restart-service",
+   "service": "frontend",
+   "confidence": 0.5,
+   "root_cause": "unknown (rule-based, no diagnosis)",
+   "tokens": 0,
+   "seconds": 0.0,
+   "fallbacks": [
+    "groq: daily cap of 30 calls reached"
+   ]
+  },
+  {
+   "s": 109.9,
+   "event": "blocked",
+   "incident": "d939f037",
+   "alert": "DemoHighLatency",
+   "runbook": "restart-service",
+   "service": "frontend",
+   "reason": "another action on this service is still running"
+  },
+  {
+   "s": 139.5,
+   "event": "alert_received",
+   "incident": "154a816f",
+   "alert": "DemoDBConnectionsExhausted",
+   "service": "postgres",
+   "status": "resolved"
+  },
+  {
+   "s": 154.6,
+   "event": "alert_received",
+   "incident": "b242b94c",
+   "alert": "DemoHighErrorRate",
+   "service": "frontend",
+   "status": "resolved"
+  },
+  {
+   "s": 169.5,
+   "event": "alert_received",
+   "incident": "3d787731",
+   "alert": "DemoHighLatency",
+   "service": "frontend",
+   "status": "resolved"
+  },
+  {
+   "s": 170.4,
+   "event": "verified",
+   "incident": "043d2d78",
+   "alert": "DemoDBConnectionsExhausted",
+   "runbook": "restart-service",
+   "service": "api"
+  },
+  {
+   "s": 215.2,
+   "event": "verified",
+   "incident": "f6c65655",
+   "alert": "DemoHighErrorRate",
+   "runbook": "restart-service",
+   "service": "frontend"
+  }
+ ],
+ "result": "PASS"
+}

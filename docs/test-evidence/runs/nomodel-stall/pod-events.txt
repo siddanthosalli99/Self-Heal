@@ -1,0 +1,40 @@
+LAST                   EVENTTIME                     TYPE      REASON                         OBJ                         COUNT    MSG
+<nil>                  2026-12-23T02:59:30.018090Z   Normal    Scheduled                      api-57cb9bf848-dpdb2        <none>   Successfully assigned demo/api-57cb9bf848-dpdb2 to self-heal-control-plane
+<nil>                  2026-12-23T03:12:59.871026Z   Normal    Scheduled                      worker-8489cbbcbd-n7fp7     <none>   Successfully assigned demo/worker-8489cbbcbd-n7fp7 to self-heal-control-plane
+<nil>                  2026-12-23T02:59:30.101090Z   Normal    Scheduled                      frontend-6b7f66f6b6-tmrnq   <none>   Successfully assigned demo/frontend-6b7f66f6b6-tmrnq to self-heal-control-plane
+<nil>                  2026-12-22T17:15:45.391899Z   Normal    Scheduled                      frontend-6b7f66f6b6-rlf7f   <none>   Successfully assigned demo/frontend-6b7f66f6b6-rlf7f to self-heal-control-plane
+<nil>                  2026-12-22T17:15:30.575175Z   Normal    Scheduled                      api-57cb9bf848-lqkmk        <none>   Successfully assigned demo/api-57cb9bf848-lqkmk to self-heal-control-plane
+2026-12-22T17:15:30Z   <nil>                         Normal    SuccessfulCreate               api-57cb9bf848              1        Created pod: api-57cb9bf848-lqkmk
+2026-12-22T17:15:30Z   <nil>                         Normal    Killing                        api-57cb9bf848-5glx2        1        Stopping container api
+2026-12-22T17:15:30Z   <nil>                         Warning   Unhealthy                      api-57cb9bf848-5glx2        17       Readiness probe failed: HTTP probe failed with statuscode: 503
+2026-12-22T17:15:31Z   <nil>                         Normal    Pulled                         api-57cb9bf848-lqkmk        1        Container image "ghcr.io/siddanthosalli99/demo-api:2bbd2d3c96bda181a81b76c2493bb6978a2aa550" already present on machine and can be accessed by the pod
+2026-12-22T17:15:31Z   <nil>                         Normal    Created                        api-57cb9bf848-lqkmk        1        Container created
+2026-12-22T17:15:31Z   <nil>                         Normal    Started                        api-57cb9bf848-lqkmk        1        Container started
+2026-12-22T17:15:32Z   <nil>                         Warning   Unhealthy                      api-57cb9bf848-lqkmk        2        Readiness probe failed: Get "http://10.244.0.94:8000/readyz": dial tcp 10.244.0.94:8000: connect: connection refused
+2026-12-22T17:15:45Z   <nil>                         Normal    Killing                        frontend-6b7f66f6b6-qpbx2   1        Stopping container frontend
+2026-12-22T17:15:45Z   <nil>                         Normal    SuccessfulCreate               frontend-6b7f66f6b6         1        Created pod: frontend-6b7f66f6b6-rlf7f
+2026-12-22T17:15:45Z   <nil>                         Normal    Pulled                         frontend-6b7f66f6b6-rlf7f   1        Container image "ghcr.io/siddanthosalli99/demo-frontend:2bbd2d3c96bda181a81b76c2493bb6978a2aa550" already present on machine and can be accessed by the pod
+2026-12-22T17:15:45Z   <nil>                         Normal    Created                        frontend-6b7f66f6b6-rlf7f   1        Container created
+2026-12-22T17:15:46Z   <nil>                         Normal    Started                        frontend-6b7f66f6b6-rlf7f   1        Container started
+2026-12-22T17:15:47Z   <nil>                         Warning   Unhealthy                      frontend-6b7f66f6b6-rlf7f   2        Readiness probe failed: Get "http://10.244.0.95:8000/readyz": dial tcp 10.244.0.95:8000: connect: connection refused
+2026-12-23T02:59:29Z   <nil>                         Normal    Killing                        api-57cb9bf848-lqkmk        1        Stopping container api
+2026-12-23T02:59:29Z   <nil>                         Warning   FailedToUpdateEndpoint         api                         2        Failed to update endpoint demo/api: Unauthorized
+2026-12-23T02:59:29Z   <nil>                         Warning   FailedToUpdateEndpointSlices   api                         2        Error updating Endpoint Slices for Service demo/api: failed to update api-mg5qj EndpointSlice for Service demo/api: Unauthorized
+2026-12-23T02:59:29Z   <nil>                         Warning   FailedCreate                   api-57cb9bf848              2        Error creating: Unauthorized
+2026-12-23T02:59:30Z   <nil>                         Normal    Created                        api-57cb9bf848-dpdb2        1        Container created
+2026-12-23T02:59:30Z   <nil>                         Normal    SuccessfulCreate               frontend-6b7f66f6b6         1        Created pod: frontend-6b7f66f6b6-tmrnq
+2026-12-23T02:59:30Z   <nil>                         Normal    Killing                        frontend-6b7f66f6b6-rlf7f   1        Stopping container frontend
+2026-12-23T02:59:30Z   <nil>                         Normal    Pulled                         api-57cb9bf848-dpdb2        1        Container image "ghcr.io/siddanthosalli99/demo-api:2bbd2d3c96bda181a81b76c2493bb6978a2aa550" already present on machine and can be accessed by the pod
+2026-12-23T02:59:30Z   <nil>                         Normal    Pulled                         frontend-6b7f66f6b6-tmrnq   1        Container image "ghcr.io/siddanthosalli99/demo-frontend:2bbd2d3c96bda181a81b76c2493bb6978a2aa550" already present on machine and can be accessed by the pod
+2026-12-23T02:59:30Z   <nil>                         Normal    Created                        frontend-6b7f66f6b6-tmrnq   1        Container created
+2026-12-23T02:59:30Z   <nil>                         Normal    Started                        frontend-6b7f66f6b6-tmrnq   1        Container started
+2026-12-23T02:59:30Z   <nil>                         Normal    Started                        api-57cb9bf848-dpdb2        1        Container started
+2026-12-23T02:59:30Z   <nil>                         Normal    SuccessfulCreate               api-57cb9bf848              1        Created pod: api-57cb9bf848-dpdb2
+2026-12-23T02:59:31Z   <nil>                         Warning   Unhealthy                      frontend-6b7f66f6b6-tmrnq   2        Readiness probe failed: Get "http://10.244.0.97:8000/readyz": dial tcp 10.244.0.97:8000: connect: connection refused
+2026-12-23T02:59:31Z   <nil>                         Warning   Unhealthy                      api-57cb9bf848-dpdb2        2        Readiness probe failed: Get "http://10.244.0.96:8000/readyz": dial tcp 10.244.0.96:8000: connect: connection refused
+2026-12-23T03:12:59Z   <nil>                         Normal    Killing                        worker-8489cbbcbd-vtj77     1        Stopping container worker
+2026-12-23T03:12:59Z   <nil>                         Normal    SuccessfulCreate               worker-8489cbbcbd           1        Created pod: worker-8489cbbcbd-n7fp7
+2026-12-23T03:13:00Z   <nil>                         Normal    Pulled                         worker-8489cbbcbd-n7fp7     1        Container image "ghcr.io/siddanthosalli99/demo-worker:2bbd2d3c96bda181a81b76c2493bb6978a2aa550" already present on machine and can be accessed by the pod
+2026-12-23T03:13:00Z   <nil>                         Normal    Created                        worker-8489cbbcbd-n7fp7     1        Container created
+2026-12-23T03:13:00Z   <nil>                         Normal    Started                        worker-8489cbbcbd-n7fp7     1        Container started
+2026-12-23T03:13:06Z   <nil>                         Warning   Unhealthy                      worker-8489cbbcbd-n7fp7     3        Readiness probe failed: Get "http://10.244.0.98:8000/readyz": dial tcp 10.244.0.98:8000: connect: connection refused

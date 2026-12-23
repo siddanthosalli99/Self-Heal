@@ -1,0 +1,52 @@
+LAST SEEN   TYPE      REASON                OBJECT                           MESSAGE
+34m         Normal    Scheduled             pod/api-57cb9bf848-n4p5d         Successfully assigned demo/api-57cb9bf848-n4p5d to self-heal-control-plane
+6m30s       Normal    Scheduled             pod/postgres-app-role-szpmg      Successfully assigned demo/postgres-app-role-szpmg to self-heal-control-plane
+46m         Normal    Scheduled             pod/worker-8489cbbcbd-bcf86      Successfully assigned demo/worker-8489cbbcbd-bcf86 to self-heal-control-plane
+21m         Normal    Scheduled             pod/api-57cb9bf848-gmqmb         Successfully assigned demo/api-57cb9bf848-gmqmb to self-heal-control-plane
+34m         Normal    Scheduled             pod/frontend-6b7f66f6b6-tqkdh    Successfully assigned demo/frontend-6b7f66f6b6-tqkdh to self-heal-control-plane
+6m30s       Normal    Scheduled             pod/frontend-697745f56c-r8jv9    Successfully assigned demo/frontend-697745f56c-r8jv9 to self-heal-control-plane
+54m         Normal    Created               pod/api-57cb9bf848-fvjmm         Container created
+54m         Normal    Started               pod/api-57cb9bf848-fvjmm         Container started
+54m         Normal    Pulled                pod/api-57cb9bf848-fvjmm         Container image "ghcr.io/siddanthosalli99/demo-api:2bbd2d3c96bda181a81b76c2493bb6978a2aa550" already present on machine and can be accessed by the pod
+54m         Warning   Unhealthy             pod/api-57cb9bf848-fvjmm         Liveness probe failed: Get "http://10.244.0.68:8000/healthz": dial tcp 10.244.0.68:8000: connect: connection refused
+46m         Normal    Pulled                pod/worker-8489cbbcbd-bcf86      Container image "ghcr.io/siddanthosalli99/demo-worker:2bbd2d3c96bda181a81b76c2493bb6978a2aa550" already present on machine and can be accessed by the pod
+46m         Normal    Started               pod/worker-8489cbbcbd-bcf86      Container started
+46m         Normal    Killing               pod/worker-8489cbbcbd-xzv7p      Stopping container worker
+46m         Normal    SuccessfulCreate      replicaset/worker-8489cbbcbd     Created pod: worker-8489cbbcbd-bcf86
+46m         Normal    Created               pod/worker-8489cbbcbd-bcf86      Container created
+46m         Warning   Unhealthy             pod/worker-8489cbbcbd-bcf86      Readiness probe failed: Get "http://10.244.0.76:8000/readyz": dial tcp 10.244.0.76:8000: connect: connection refused
+34m         Normal    SuccessfulCreate      replicaset/frontend-6b7f66f6b6   Created pod: frontend-6b7f66f6b6-tqkdh
+34m         Normal    SuccessfulCreate      replicaset/api-57cb9bf848        Created pod: api-57cb9bf848-n4p5d
+34m         Normal    Killing               pod/api-57cb9bf848-fvjmm         Stopping container api
+34m         Normal    Killing               pod/frontend-6b7f66f6b6-hfkxr    Stopping container frontend
+34m         Normal    Pulled                pod/frontend-6b7f66f6b6-tqkdh    Container image "ghcr.io/siddanthosalli99/demo-frontend:2bbd2d3c96bda181a81b76c2493bb6978a2aa550" already present on machine and can be accessed by the pod
+34m         Warning   Unhealthy             pod/api-57cb9bf848-n4p5d         Readiness probe failed: Get "http://10.244.0.77:8000/readyz": dial tcp 10.244.0.77:8000: connect: connection refused
+34m         Normal    Started               pod/api-57cb9bf848-n4p5d         Container started
+34m         Normal    Created               pod/api-57cb9bf848-n4p5d         Container created
+34m         Normal    Pulled                pod/api-57cb9bf848-n4p5d         Container image "ghcr.io/siddanthosalli99/demo-api:2bbd2d3c96bda181a81b76c2493bb6978a2aa550" already present on machine and can be accessed by the pod
+34m         Normal    Created               pod/frontend-6b7f66f6b6-tqkdh    Container created
+34m         Normal    Started               pod/frontend-6b7f66f6b6-tqkdh    Container started
+34m         Warning   Unhealthy             pod/frontend-6b7f66f6b6-tqkdh    Readiness probe failed: Get "http://10.244.0.78:8000/readyz": dial tcp 10.244.0.78:8000: connect: connection refused
+34m         Warning   Unhealthy             pod/api-57cb9bf848-fvjmm         Readiness probe failed: Get "http://10.244.0.68:8000/readyz": dial tcp 10.244.0.68:8000: connect: connection refused
+21m         Normal    Killing               pod/api-57cb9bf848-n4p5d         Stopping container api
+21m         Normal    SuccessfulCreate      replicaset/api-57cb9bf848        Created pod: api-57cb9bf848-gmqmb
+21m         Normal    Started               pod/api-57cb9bf848-gmqmb         Container started
+21m         Normal    Created               pod/api-57cb9bf848-gmqmb         Container created
+21m         Normal    Pulled                pod/api-57cb9bf848-gmqmb         Container image "ghcr.io/siddanthosalli99/demo-api:2bbd2d3c96bda181a81b76c2493bb6978a2aa550" already present on machine and can be accessed by the pod
+21m         Warning   Unhealthy             pod/api-57cb9bf848-gmqmb         Readiness probe failed: Get "http://10.244.0.79:8000/readyz": dial tcp 10.244.0.79:8000: connect: connection refused
+6m30s       Normal    RolloutNotCompleted   rollout/frontend                 Rollout not completed, started update to revision 13 (697745f56c)
+6m30s       Normal    SuccessfulCreate      job/postgres-app-role            Created pod: postgres-app-role-szpmg
+6m30s       Normal    ScalingReplicaSet     rollout/frontend                 Scaled up ReplicaSet frontend-697745f56c (revision 13) from 0 to 1
+6m30s       Normal    SuccessfulCreate      replicaset/frontend-697745f56c   Created pod: frontend-697745f56c-r8jv9
+6m30s       Normal    RolloutUpdated        rollout/frontend                 Rollout updated to revision 13
+6m29s       Normal    Pulled                pod/postgres-app-role-szpmg      Container image "postgres:18-alpine@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5" already present on machine and can be accessed by the pod
+6m29s       Normal    Started               pod/postgres-app-role-szpmg      Container started
+6m29s       Normal    Created               pod/postgres-app-role-szpmg      Container created
+6m26s       Normal    Completed             job/postgres-app-role            Job completed
+5m30s       Normal    Killing               pod/frontend-697745f56c-r8jv9    Container frontend failed liveness probe, will be restarted
+5m30s       Warning   Unhealthy             pod/frontend-697745f56c-r8jv9    Liveness probe failed: Get "http://10.244.0.81:8000/healthz": dial tcp 10.244.0.81:8000: connect: connection refused
+4m24s       Warning   Unhealthy             pod/frontend-697745f56c-r8jv9    Readiness probe failed: Get "http://10.244.0.81:8000/readyz": dial tcp 10.244.0.81:8000: connect: connection refused
+30s         Warning   BackOff               pod/frontend-697745f56c-r8jv9    Back-off restarting failed container frontend in pod frontend-697745f56c-r8jv9_demo(28f21a97-8e33-4b50-8b09-d13f879e7853)
+5s          Normal    Created               pod/frontend-697745f56c-r8jv9    Container created
+5s          Normal    Pulled                pod/frontend-697745f56c-r8jv9    Container image "ghcr.io/siddanthosalli99/demo-frontend:2bbd2d3c96bda181a81b76c2493bb6978a2aa550" already present on machine and can be accessed by the pod
+4s          Normal    Started               pod/frontend-697745f56c-r8jv9    Container started

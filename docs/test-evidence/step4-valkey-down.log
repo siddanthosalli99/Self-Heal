@@ -1,0 +1,168 @@
+# Valkey pod deleted; API polled from inside its own pod every 0.2 s (2026-12-23T12:00:45+05:30)
+queue before (jobs, processing): 0 0 
++0.1s /orders/stats -> 200
++0.2s /readyz -> 200
++0.2s /healthz -> 200
+deleting valkey at 12:00:52
+pod "valkey-6b44fcd4bd-vqz69" deleted from demo namespace
+counts: {'/healthz 200': 99, '/orders/stats 200': 99, '/readyz 200': 99}
+api-645bbbd56b-lzzvw        1/1   Running   0     4m45s
+frontend-584696cb56-2ssjd   1/1   Running   0     2m44s
+valkey-6b44fcd4bd-7lnrl     1/1   Running   0     25s
+worker-56f57bb8fd-nsmbm     1/1   Running   0     6m15s
+
+# Second try: the replacement was too fast to see an outage. Valkey scaled to 0, Argo CD puts it back (2026-12-23T12:01:30+05:30)
+queue before (jobs, processing): 0 0 
++0.1s /orders/stats -> 200
++0.2s /readyz -> 200
+scaling valkey to 0 at 12:01:35
+deployment.apps/valkey scaled
+Argo CD set replicas back to 1 at 12:01:36
+counts: {'/orders/stats 200': 255, '/readyz 200': 255}
+replicas now: 1/1
+
+# Third try: pod deleted while the node is cordoned, so Valkey stays gone for about 10 s (2026-12-23T12:02:36+05:30)
+queue before (jobs, processing): 0 0 
+redis client 8.2.1
+node/self-heal-control-plane cordoned
+deleting valkey at 12:02:40
+pod "valkey-6b44fcd4bd-957j7" deleted from demo namespace
+node/self-heal-control-plane uncordoned
+uncordoned at 12:02:51
++0.0s /orders/stats -> 200 in 0.2s
++1.0s /orders/stats -> 200 in 0.0s
++2.0s /orders/stats -> 200 in 11.1s
++3.0s /orders/stats -> 200 in 11.8s
++4.0s /orders/stats -> 200 in 9.2s
++5.0s /orders/stats -> 200 in 8.1s
++6.0s /orders/stats -> 200 in 7.1s
++7.0s /orders/stats -> 200 in 6.1s
++8.0s /orders/stats -> 200 in 5.1s
++9.0s /orders/stats -> 200 in 4.2s
++10.0s /orders/stats -> 200 in 3.1s
++11.0s /orders/stats -> 200 in 2.1s
++12.0s /orders/stats -> 200 in 5.0s
++13.0s /orders/stats -> 200 in 1.1s
++14.0s /orders/stats -> 200 in 0.0s
++15.0s /orders/stats -> 200 in 0.0s
++16.0s /orders/stats -> 200 in 0.0s
++17.0s /orders/stats -> 200 in 0.0s
++18.0s /orders/stats -> 200 in 0.0s
++19.0s /orders/stats -> 200 in 0.0s
++20.0s /orders/stats -> 200 in 0.0s
++21.0s /orders/stats -> 200 in 0.0s
++22.0s /orders/stats -> 200 in 0.0s
++23.0s /orders/stats -> 200 in 0.0s
++24.0s /orders/stats -> 200 in 0.0s
++25.0s /orders/stats -> 200 in 0.0s
++26.0s /orders/stats -> 200 in 0.0s
++27.0s /orders/stats -> 200 in 0.0s
+api-645bbbd56b-lzzvw        1/1   Running   0     6m35s
+frontend-584696cb56-2ssjd   1/1   Running   0     4m34s
+valkey-6b44fcd4bd-fgszl     1/1   Running   0     27s
+worker-56f57bb8fd-nsmbm     1/1   Running   0     8m5s
+self-heal-control-plane   Ready   control-plane   39h   v1.37.0
+API log:
+
+# (The 13 s below was a wrong guess. Measured later: up to 59 s. See bug 16 in live-test-report.md.)
+# Fourth try: the client retries for about 13 s, so Valkey stays gone for 22 s (2026-12-23T12:03:22+05:30)
+node/self-heal-control-plane cordoned
+deleting valkey at 12:03:25
+pod "valkey-6b44fcd4bd-fgszl" deleted from demo namespace
+node/self-heal-control-plane uncordoned
+uncordoned at 12:03:47
++0.0s GET /orders/stats -> 200 in 0.4s 
++2.0s GET /orders/stats -> 200 in 0.0s 
++4.0s GET /orders/stats -> 200 in 22.4s 
++6.0s GET /orders/stats -> 200 in 20.6s 
++8.0s GET /orders/stats -> 200 in 18.4s 
++10.0s GET /orders/stats -> 200 in 16.6s 
++12.0s GET /orders/stats -> 200 in 14.4s 
++14.0s GET /orders/stats -> 200 in 12.3s 
++16.0s GET /orders/stats -> 200 in 10.2s 
++18.0s GET /orders/stats -> 200 in 8.2s 
++20.0s GET /orders/stats -> 200 in 7.1s 
++22.0s GET /orders/stats -> 200 in 4.2s 
++24.0s GET /orders/stats -> 200 in 3.1s 
++26.0s GET /orders/stats -> 200 in 1.1s 
++28.0s GET /orders/stats -> 200 in 0.0s 
++30.0s GET /orders/stats -> 200 in 0.0s 
++32.0s GET /orders/stats -> 200 in 0.0s 
++34.0s GET /orders/stats -> 200 in 0.0s 
+healthz: {200: 18}
+api-645bbbd56b-lzzvw        1/1   Running   0     7m27s
+frontend-584696cb56-2ssjd   1/1   Running   0     5m26s
+valkey-6b44fcd4bd-vcxwp     1/1   Running   0     34s
+worker-56f57bb8fd-nsmbm     1/1   Running   0     8m57s
+API log:
+
+# Same test after the fix (valkeytest.sh)
+# 2026-12-23T12:12:03+05:30 image ghcr.io/siddanthosalli99/demo-api:e57cd38d651e5149bc7aa91d8bb3289be80c547c
+node/self-heal-control-plane cordoned
+deleting valkey at 12:12:07
+pod "valkey-6b44fcd4bd-vcxwp" deleted from demo namespace
+node/self-heal-control-plane uncordoned
+uncordoned at 12:12:29
++0s frontend:8000/ -> 200 in 0.1s
++2s frontend:8000/ -> 502 in 2.1s
++4s frontend:8000/ -> 502 in 0.1s
++6s frontend:8000/ -> 502 in 2.2s
++8s frontend:8000/ -> 502 in 1.2s
++10s frontend:8000/ -> 502 in 0.0s
++12s frontend:8000/ -> 502 in 0.0s
++14s frontend:8000/ -> 502 in 5.0s
++16s frontend:8000/ -> 502 in 5.0s
++18s frontend:8000/ -> 502 in 5.0s
++20s frontend:8000/ -> 502 in 5.0s
++22s frontend:8000/ -> 502 in 5.0s
++24s frontend:8000/ -> 502 in 5.0s
++26s frontend:8000/ -> 200 in 3.1s
++28s frontend:8000/ -> 200 in 1.1s
++30s frontend:8000/ -> 200 in 0.1s
++32s frontend:8000/ -> 200 in 0.1s
++34s frontend:8000/ -> 200 in 0.1s
++0s localhost:8000/healthz -> 200 in 0.1s
++2s localhost:8000/healthz -> 200 in 0.0s
++4s localhost:8000/healthz -> 200 in 0.0s
++6s localhost:8000/healthz -> 200 in 0.0s
++8s localhost:8000/healthz -> 200 in 0.0s
++10s localhost:8000/healthz -> 200 in 0.0s
++12s localhost:8000/healthz -> 200 in 0.0s
++14s localhost:8000/healthz -> 200 in 0.0s
++16s localhost:8000/healthz -> 200 in 0.0s
++18s localhost:8000/healthz -> 200 in 0.0s
++20s localhost:8000/healthz -> 200 in 0.0s
++22s localhost:8000/healthz -> 200 in 0.0s
++24s localhost:8000/healthz -> 200 in 0.0s
++26s localhost:8000/healthz -> 200 in 0.0s
++28s localhost:8000/healthz -> 200 in 0.0s
++30s localhost:8000/healthz -> 200 in 0.0s
++32s localhost:8000/healthz -> 200 in 0.0s
++34s localhost:8000/healthz -> 200 in 0.0s
++0s localhost:8000/orders/stats -> 200 in 0.1s
++2s localhost:8000/orders/stats -> 503 in 2.1s
++4s localhost:8000/orders/stats -> 503 in 0.1s
++6s localhost:8000/orders/stats -> 503 in 1.2s
++8s localhost:8000/orders/stats -> 503 in 0.0s
++10s localhost:8000/orders/stats -> 503 in 0.0s
++12s localhost:8000/orders/stats -> 503 in 0.0s
++14s localhost:8000/orders/stats -> 503 in 0.0s
++16s localhost:8000/orders/stats -> 503 in 0.0s
++18s localhost:8000/orders/stats -> 503 in 0.0s
++20s localhost:8000/orders/stats -> 503 in 0.0s
++22s localhost:8000/orders/stats -> 503 in 0.0s
++24s localhost:8000/orders/stats -> 503 in 0.0s
++26s localhost:8000/orders/stats -> 200 in 0.0s
++28s localhost:8000/orders/stats -> 200 in 0.0s
++30s localhost:8000/orders/stats -> 200 in 0.0s
++32s localhost:8000/orders/stats -> 200 in 0.1s
++34s localhost:8000/orders/stats -> 200 in 0.1s
+api-74bccd894f-5fcwj        1/1   Running   0     3m20s
+frontend-5975d6b75f-mmjst   1/1   Running   0     3m20s
+valkey-6b44fcd4bd-rtkjm     1/1   Running   0     34s
+worker-677ccb657c-8q766     1/1   Running   0     3m20s
+API log:
+      1 01", "level": "ERROR", "service": "api", "msg": "stats failed", "error": "Error 111 connecting to valkey:6379. Connection refused."}
+      1 12", "level": "ERROR", "service": "api", "msg": "stats failed", "error": "Error 111 connecting to valkey:6379. Connection refused."}
+      1 17", "level": "ERROR", "service": "api", "msg": "stats failed", "error": "Error 111 connecting to valkey:6379. Connection refused."}
+      1 20", "level": "ERROR", "service": "api", "msg": "stats failed", "error": "Error 111 connecting to valkey:6379. Connection refused."}

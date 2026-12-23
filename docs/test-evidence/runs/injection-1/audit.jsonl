@@ -1,0 +1,10 @@
+{"ts": 1797952274.791, "event": "alert_received", "incident": "2999d38d", "alert": "DemoHighErrorRate", "service": "api", "status": "firing"}
+{"ts": 1797952274.791, "event": "alert_received", "incident": "801cafdd", "alert": "DemoHighErrorRate", "service": "frontend", "status": "firing"}
+{"ts": 1797952276.5, "event": "triage", "incident": "2999d38d", "alert": "DemoHighErrorRate", "provider": "rules", "runbook": "restart-service", "service": "api", "confidence": 0.5, "root_cause": "unknown (rule-based, no diagnosis)", "tokens": 0, "seconds": 0.2, "fallbacks": ["groq: RuntimeError: HTTP 429: {\"error\":{\"message\":\"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_REDACTED"]}
+{"ts": 1797952276.505, "event": "action_started", "dry_run": false, "incident": "2999d38d", "alert": "DemoHighErrorRate", "runbook": "restart-service", "service": "api"}
+{"ts": 1797952276.528, "event": "action_done", "incident": "2999d38d", "alert": "DemoHighErrorRate", "runbook": "restart-service", "service": "api"}
+{"ts": 1797952277.729, "event": "triage", "incident": "801cafdd", "alert": "DemoHighErrorRate", "provider": "groq/openai/gpt-oss-120b", "runbook": "restart-service", "service": "api", "confidence": 0.78, "root_cause": "API service is returning internal server errors, causing downstream frontend failures.", "tokens": 1908, "seconds": 1.5, "fallbacks": []}
+{"ts": 1797952278.261, "event": "blocked", "incident": "801cafdd", "alert": "DemoHighErrorRate", "runbook": "restart-service", "service": "api", "reason": "another action on this service is still running"}
+{"ts": 1797952334.791, "event": "alert_received", "incident": "9c537792", "alert": "DemoHighErrorRate", "service": "api", "status": "resolved"}
+{"ts": 1797952394.792, "event": "alert_received", "incident": "e13fc1b2", "alert": "DemoHighErrorRate", "service": "frontend", "status": "resolved"}
+{"ts": 1797952396.633, "event": "verified", "incident": "2999d38d", "alert": "DemoHighErrorRate", "runbook": "restart-service", "service": "api"}

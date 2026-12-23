@@ -1,0 +1,7 @@
+{"ts": 1797955274.791, "event": "alert_received", "incident": "f560c828", "alert": "DemoWorkerQueueBacklog", "service": "worker", "status": "firing"}
+{"ts": 1797955275.315, "event": "triage", "incident": "f560c828", "alert": "DemoWorkerQueueBacklog", "provider": "rules", "runbook": "restart-worker-requeue", "service": "worker", "confidence": 0.5, "root_cause": "unknown (rule-based, no diagnosis)", "tokens": 0, "seconds": 0.0, "fallbacks": ["groq: daily cap of 30 calls reached"]}
+{"ts": 1797955275.329, "event": "action_started", "dry_run": false, "incident": "f560c828", "alert": "DemoWorkerQueueBacklog", "runbook": "restart-worker-requeue", "service": "worker"}
+{"ts": 1797955275.329, "event": "requeued", "jobs": 1, "incident": "f560c828", "alert": "DemoWorkerQueueBacklog", "runbook": "restart-worker-requeue", "service": "worker"}
+{"ts": 1797955275.355, "event": "action_done", "incident": "f560c828", "alert": "DemoWorkerQueueBacklog", "runbook": "restart-worker-requeue", "service": "worker"}
+{"ts": 1797955334.794, "event": "alert_received", "incident": "3c7d71c7", "alert": "DemoWorkerQueueBacklog", "service": "worker", "status": "resolved"}
+{"ts": 1797955365.437, "event": "verified", "incident": "f560c828", "alert": "DemoWorkerQueueBacklog", "runbook": "restart-worker-requeue", "service": "worker"}

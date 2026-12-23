@@ -1,0 +1,59 @@
+{
+ "tag": "memory_leak-3",
+ "fault": "memory_leak",
+ "service": "api",
+ "fault_on": "2026-12-22T13:58:31Z",
+ "pod": "api-57cb9bf848-fvjmm",
+ "expected_alert": "DemoContainerOOMKilled/api",
+ "time_to_alert_s": 77,
+ "first_alert_s": 77,
+ "alerts_fired_s": {
+  "DemoContainerOOMKilled/api": 77
+ },
+ "alerts_cleared_s": {
+  "DemoContainerOOMKilled/api": 361
+ },
+ "user_impact_from_s": 40.3,
+ "recovered_s": 47.4,
+ "quiet_and_verified": true,
+ "switches_after": {
+  "frontend": [],
+  "api": [],
+  "worker": []
+ },
+ "human_clicks": 0,
+ "max_queue": 0,
+ "engine": [
+  {
+   "s": 73.6,
+   "event": "alert_received",
+   "incident": "f0e7d3c4",
+   "alert": "DemoContainerOOMKilled",
+   "service": "api",
+   "status": "firing"
+  },
+  {
+   "s": 74.4,
+   "event": "triage",
+   "incident": "f0e7d3c4",
+   "alert": "DemoContainerOOMKilled",
+   "provider": "rules",
+   "runbook": "none",
+   "service": "api",
+   "confidence": 0.5,
+   "root_cause": "unknown (rule-based, no diagnosis)",
+   "tokens": 0,
+   "seconds": 0.4,
+   "fallbacks": [
+    "groq: RuntimeError: HTTP 429: {\"error\":{\"message\":\"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_REDACTED"
+   ]
+  },
+  {
+   "s": 74.4,
+   "event": "no_runbook",
+   "incident": "f0e7d3c4",
+   "alert": "DemoContainerOOMKilled"
+  }
+ ],
+ "result": "PASS"
+}

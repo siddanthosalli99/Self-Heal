@@ -1,0 +1,129 @@
+{
+ "tag": "errors-2",
+ "fault": "errors",
+ "service": "api",
+ "fault_on": "2026-12-22T14:30:13Z",
+ "pod": "api-57cb9bf848-n4p5d",
+ "expected_alert": "DemoHighErrorRate/api",
+ "time_to_alert_s": 110,
+ "first_alert_s": 94,
+ "alerts_fired_s": {
+  "DemoHighErrorRate/frontend": 94,
+  "DemoHighErrorRate/api": 110
+ },
+ "alerts_cleared_s": {
+  "DemoHighErrorRate/api": 169,
+  "DemoHighErrorRate/frontend": 182
+ },
+ "user_impact_from_s": 2.4,
+ "recovered_s": 119.4,
+ "quiet_and_verified": true,
+ "switches_after": {
+  "frontend": [],
+  "api": [],
+  "worker": []
+ },
+ "human_clicks": 0,
+ "max_queue": 0,
+ "engine": [
+  {
+   "s": 91.4,
+   "event": "alert_received",
+   "incident": "8169958f",
+   "alert": "DemoHighErrorRate",
+   "service": "frontend",
+   "status": "firing"
+  },
+  {
+   "s": 94.1,
+   "event": "triage",
+   "incident": "8169958f",
+   "alert": "DemoHighErrorRate",
+   "provider": "groq/openai/gpt-oss-120b",
+   "runbook": "restart-service",
+   "service": "api",
+   "confidence": 0.92,
+   "root_cause": "API service is generating internal server errors, leading to high error ratios on both API and frontend",
+   "tokens": 1853,
+   "seconds": 1.6,
+   "fallbacks": []
+  },
+  {
+   "s": 94.7,
+   "event": "approval_requested",
+   "incident": "8169958f",
+   "alert": "DemoHighErrorRate",
+   "runbook": "restart-service",
+   "service": "api",
+   "ai": true,
+   "approval": "3c0fe229640c",
+   "expires": 1797950628
+  },
+  {
+   "s": 106.4,
+   "event": "alert_received",
+   "incident": "d48d56ce",
+   "alert": "DemoHighErrorRate",
+   "service": "api",
+   "status": "firing"
+  },
+  {
+   "s": 107.1,
+   "event": "triage",
+   "incident": "d48d56ce",
+   "alert": "DemoHighErrorRate",
+   "provider": "rules",
+   "runbook": "restart-service",
+   "service": "api",
+   "confidence": 0.5,
+   "root_cause": "unknown (rule-based, no diagnosis)",
+   "tokens": 0,
+   "seconds": 0.1,
+   "fallbacks": [
+    "groq: RuntimeError: HTTP 429: {\"error\":{\"message\":\"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_REDACTED"
+   ]
+  },
+  {
+   "s": 107.1,
+   "event": "action_started",
+   "dry_run": false,
+   "incident": "d48d56ce",
+   "alert": "DemoHighErrorRate",
+   "runbook": "restart-service",
+   "service": "api"
+  },
+  {
+   "s": 107.1,
+   "event": "action_done",
+   "incident": "d48d56ce",
+   "alert": "DemoHighErrorRate",
+   "runbook": "restart-service",
+   "service": "api"
+  },
+  {
+   "s": 166.4,
+   "event": "alert_received",
+   "incident": "f900dbaf",
+   "alert": "DemoHighErrorRate",
+   "service": "api",
+   "status": "resolved"
+  },
+  {
+   "s": 211.4,
+   "event": "alert_received",
+   "incident": "bd055d5a",
+   "alert": "DemoHighErrorRate",
+   "service": "frontend",
+   "status": "resolved"
+  },
+  {
+   "s": 227.2,
+   "event": "verified",
+   "incident": "d48d56ce",
+   "alert": "DemoHighErrorRate",
+   "runbook": "restart-service",
+   "service": "api"
+  }
+ ],
+ "result": "PASS"
+}

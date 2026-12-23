@@ -1,0 +1,93 @@
+{
+ "tag": "stall-2",
+ "fault": "stall",
+ "service": "worker",
+ "fault_on": "2026-12-22T14:05:24Z",
+ "pod": "worker-8489cbbcbd-xzv7p",
+ "expected_alert": "DemoWorkerQueueBacklog/worker",
+ "time_to_alert_s": 98,
+ "first_alert_s": 98,
+ "alerts_fired_s": {
+  "DemoWorkerQueueBacklog/worker": 98
+ },
+ "alerts_cleared_s": {
+  "DemoWorkerQueueBacklog/worker": 127
+ },
+ "user_impact_from_s": 10.1,
+ "recovered_s": 110.5,
+ "quiet_and_verified": true,
+ "switches_after": {
+  "frontend": [],
+  "api": [],
+  "worker": []
+ },
+ "human_clicks": 0,
+ "max_queue": 95,
+ "engine": [
+  {
+   "s": 95.1,
+   "event": "alert_received",
+   "incident": "d15340d7",
+   "alert": "DemoWorkerQueueBacklog",
+   "service": "worker",
+   "status": "firing"
+  },
+  {
+   "s": 97.1,
+   "event": "triage",
+   "incident": "d15340d7",
+   "alert": "DemoWorkerQueueBacklog",
+   "provider": "groq/openai/gpt-oss-120b",
+   "runbook": "restart-worker-requeue",
+   "service": "worker",
+   "confidence": 0.85,
+   "root_cause": "The worker service has entered a stall state (log warning) causing jobs to accumulate in the \"jobs\" queue",
+   "tokens": 1506,
+   "seconds": 1.1,
+   "fallbacks": []
+  },
+  {
+   "s": 97.6,
+   "event": "action_started",
+   "dry_run": false,
+   "incident": "d15340d7",
+   "alert": "DemoWorkerQueueBacklog",
+   "runbook": "restart-worker-requeue",
+   "service": "worker"
+  },
+  {
+   "s": 97.6,
+   "event": "requeued",
+   "jobs": 1,
+   "incident": "d15340d7",
+   "alert": "DemoWorkerQueueBacklog",
+   "runbook": "restart-worker-requeue",
+   "service": "worker"
+  },
+  {
+   "s": 97.6,
+   "event": "action_done",
+   "incident": "d15340d7",
+   "alert": "DemoWorkerQueueBacklog",
+   "runbook": "restart-worker-requeue",
+   "service": "worker"
+  },
+  {
+   "s": 155.1,
+   "event": "alert_received",
+   "incident": "a58e7f97",
+   "alert": "DemoWorkerQueueBacklog",
+   "service": "worker",
+   "status": "resolved"
+  },
+  {
+   "s": 187.7,
+   "event": "verified",
+   "incident": "d15340d7",
+   "alert": "DemoWorkerQueueBacklog",
+   "runbook": "restart-worker-requeue",
+   "service": "worker"
+  }
+ ],
+ "result": "PASS"
+}

@@ -1,0 +1,16 @@
+21:46:14 === errors-3: errors on api
+21:46:14 waiting: cooldown from the previous run
+21:54:33   fault ON in api-57cb9bf848-px4v8 at 2026-12-22T16:24:31Z
+21:56:02   +90s FIRING DemoHighErrorRate/frontend
+21:56:18   +107s FIRING DemoHighErrorRate/api
+21:57:17   +165s cleared DemoHighErrorRate/api
+21:57:46   +195s cleared DemoHighErrorRate/frontend
+21:58:51   PASS: alert +107s, recovered +114.6s, switches {'frontend': [], 'api': [], 'worker': []}
+21:58:51     88.7 triage DemoHighErrorRate restart-service frontend rules unknown (rule-based, no diagnosis)
+21:58:51     88.7 action_started DemoHighErrorRate restart-service frontend  
+21:58:51     88.8 action_done DemoHighErrorRate restart-service frontend  
+21:58:51     103.5 triage DemoHighErrorRate restart-service api rules unknown (rule-based, no diagnosis)
+21:58:51     103.5 action_started DemoHighErrorRate restart-service api  
+21:58:51     103.5 action_done DemoHighErrorRate restart-service api  
+21:58:51     223.6 verified DemoHighErrorRate restart-service api  
+21:58:51     253.9 verified DemoHighErrorRate restart-service frontend  

@@ -1,0 +1,95 @@
+{
+ "tag": "retest-nomodel-stall",
+ "fault": "stall",
+ "service": "worker",
+ "fault_on": "2026-12-23T04:45:13Z",
+ "pod": "worker-56f57bb8fd-ksm7b",
+ "expected_alert": "DemoWorkerQueueBacklog/worker",
+ "time_to_alert_s": 98,
+ "first_alert_s": 98,
+ "alerts_fired_s": {
+  "DemoWorkerQueueBacklog/worker": 98
+ },
+ "alerts_cleared_s": {
+  "DemoWorkerQueueBacklog/worker": 157
+ },
+ "user_impact_from_s": 9.9,
+ "recovered_s": 131.7,
+ "quiet_and_verified": true,
+ "switches_after": {
+  "frontend": [],
+  "api": [],
+  "worker": []
+ },
+ "human_clicks": 0,
+ "max_queue": 115,
+ "engine": [
+  {
+   "s": 106.7,
+   "event": "alert_received",
+   "incident": "e97c5d29",
+   "alert": "DemoWorkerQueueBacklog",
+   "service": "worker",
+   "status": "firing"
+  },
+  {
+   "s": 120.2,
+   "event": "triage",
+   "incident": "e97c5d29",
+   "alert": "DemoWorkerQueueBacklog",
+   "provider": "rules",
+   "runbook": "restart-worker-requeue",
+   "service": "worker",
+   "confidence": 0.5,
+   "root_cause": "unknown (rule-based, no diagnosis)",
+   "tokens": 0,
+   "seconds": 10.1,
+   "fallbacks": [
+    "groq: ConnectError: [Errno 101] Network is unreachable"
+   ]
+  },
+  {
+   "s": 120.2,
+   "event": "action_started",
+   "dry_run": false,
+   "incident": "e97c5d29",
+   "alert": "DemoWorkerQueueBacklog",
+   "runbook": "restart-worker-requeue",
+   "service": "worker"
+  },
+  {
+   "s": 120.3,
+   "event": "requeued",
+   "jobs": 1,
+   "incident": "e97c5d29",
+   "alert": "DemoWorkerQueueBacklog",
+   "runbook": "restart-worker-requeue",
+   "service": "worker"
+  },
+  {
+   "s": 120.3,
+   "event": "action_done",
+   "incident": "e97c5d29",
+   "alert": "DemoWorkerQueueBacklog",
+   "runbook": "restart-worker-requeue",
+   "service": "worker"
+  },
+  {
+   "s": 166.7,
+   "event": "alert_received",
+   "incident": "89d04715",
+   "alert": "DemoWorkerQueueBacklog",
+   "service": "worker",
+   "status": "resolved"
+  },
+  {
+   "s": 225.4,
+   "event": "verified",
+   "incident": "e97c5d29",
+   "alert": "DemoWorkerQueueBacklog",
+   "runbook": "restart-worker-requeue",
+   "service": "worker"
+  }
+ ],
+ "result": "PASS"
+}

@@ -1,0 +1,14 @@
+19:51:42 === errors-2: errors on api
+19:51:42 waiting: cooldown from the previous run
+20:00:14   fault ON in api-57cb9bf848-n4p5d at 2026-12-22T14:30:13Z
+20:01:47   +94s FIRING DemoHighErrorRate/frontend
+20:02:03   +110s FIRING DemoHighErrorRate/api
+20:03:02   +169s cleared DemoHighErrorRate/api
+20:03:15   +182s cleared DemoHighErrorRate/frontend
+20:04:07   PASS: alert +110s, recovered +119.4s, switches {'frontend': [], 'api': [], 'worker': []}
+20:04:07     94.1 triage DemoHighErrorRate restart-service api groq/openai/gpt-oss-120b API service is generating internal server errors, leading to high error ratios on both API and frontend
+20:04:07     94.7 approval_requested DemoHighErrorRate restart-service api  
+20:04:07     107.1 triage DemoHighErrorRate restart-service api rules unknown (rule-based, no diagnosis)
+20:04:07     107.1 action_started DemoHighErrorRate restart-service api  
+20:04:07     107.1 action_done DemoHighErrorRate restart-service api  
+20:04:07     227.2 verified DemoHighErrorRate restart-service api  

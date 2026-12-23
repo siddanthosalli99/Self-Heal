@@ -1,0 +1,10 @@
+{"ts": 1798001969.77, "event": "alert_received", "incident": "525a012e", "alert": "DemoHighErrorRate", "service": "frontend", "status": "firing"}
+{"ts": 1798001972.154, "event": "triage", "incident": "525a012e", "alert": "DemoHighErrorRate", "provider": "groq/openai/gpt-oss-120b", "runbook": "restart-service", "service": "api", "confidence": 0.78, "root_cause": "API service is returning 500 Internal Server Errors, leading to high error_ratio on both API and frontend", "tokens": 1821, "seconds": 1.7, "fallbacks": []}
+{"ts": 1798001972.781, "event": "approval_requested", "incident": "525a012e", "alert": "DemoHighErrorRate", "runbook": "restart-service", "service": "api", "ai": true, "approval": "3db145645806", "expires": 1798002693}
+{"ts": 1798001984.773, "event": "alert_received", "incident": "c9fbf405", "alert": "DemoHighErrorRate", "service": "api", "status": "firing"}
+{"ts": 1798001987.048, "event": "triage", "incident": "c9fbf405", "alert": "DemoHighErrorRate", "provider": "groq/openai/gpt-oss-120b", "runbook": "none", "service": "api", "confidence": 0.73, "root_cause": "API is returning 500 errors, likely due to a recent code issue rather than a downstream dependency", "tokens": 1694, "seconds": 1.6, "fallbacks": []}
+{"ts": 1798001987.415, "event": "action_started", "dry_run": false, "incident": "c9fbf405", "alert": "DemoHighErrorRate", "runbook": "restart-service", "service": "api"}
+{"ts": 1798001987.436, "event": "action_done", "incident": "c9fbf405", "alert": "DemoHighErrorRate", "runbook": "restart-service", "service": "api"}
+{"ts": 1798002044.774, "event": "alert_received", "incident": "8612225e", "alert": "DemoHighErrorRate", "service": "api", "status": "resolved"}
+{"ts": 1798002089.775, "event": "alert_received", "incident": "ccfcb12e", "alert": "DemoHighErrorRate", "service": "frontend", "status": "resolved"}
+{"ts": 1798002107.521, "event": "verified", "incident": "c9fbf405", "alert": "DemoHighErrorRate", "runbook": "restart-service", "service": "api"}

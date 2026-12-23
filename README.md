@@ -67,7 +67,7 @@ The automation made a difference in one of these four. Kubernetes already handle
 | What | Result |
 |---|---|
 | Failure types that recover without a human | 9 of 11 (82%): 5 by the engine, 3 by Kubernetes, 1 by canary rollback |
-| Bad release rolled back | 90 s and 99 s after the canary started (2 runs). In the second, 9% of page loads failed meanwhile |
+| Bad release rolled back | 90–99 s after the canary started (3 runs). In the last two, 9% and 11% of page loads failed meanwhile |
 | Full platform rebuilt from Git on AWS | 13 of 13 apps healthy in 4 min 6 s |
 
 **Is the AI any good?** Nine recorded failures, same evidence for everyone:

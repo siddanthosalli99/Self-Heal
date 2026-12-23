@@ -1,0 +1,93 @@
+{
+ "tag": "stall-1",
+ "fault": "stall",
+ "service": "worker",
+ "fault_on": "2026-12-22T12:56:32Z",
+ "pod": "worker-8489cbbcbd-ptjg5",
+ "expected_alert": "DemoWorkerQueueBacklog/worker",
+ "time_to_alert_s": 90,
+ "first_alert_s": 90,
+ "alerts_fired_s": {
+  "DemoWorkerQueueBacklog/worker": 90
+ },
+ "alerts_cleared_s": {
+  "DemoWorkerQueueBacklog/worker": 136
+ },
+ "user_impact_from_s": 10.4,
+ "recovered_s": 102.5,
+ "quiet_and_verified": true,
+ "switches_after": {
+  "frontend": [],
+  "api": [],
+  "worker": []
+ },
+ "human_clicks": 0,
+ "max_queue": 88,
+ "engine": [
+  {
+   "s": 87.1,
+   "event": "alert_received",
+   "incident": "a6e1c6c5",
+   "alert": "DemoWorkerQueueBacklog",
+   "service": "worker",
+   "status": "firing"
+  },
+  {
+   "s": 88.8,
+   "event": "triage",
+   "incident": "a6e1c6c5",
+   "alert": "DemoWorkerQueueBacklog",
+   "provider": "groq/openai/gpt-oss-120b",
+   "runbook": "restart-worker-requeue",
+   "service": "worker",
+   "confidence": 0.85,
+   "root_cause": "The worker process reported a stall fault and is not processing jobs, leading to queue depth of 79",
+   "tokens": 1363,
+   "seconds": 1.2,
+   "fallbacks": []
+  },
+  {
+   "s": 89.4,
+   "event": "action_started",
+   "dry_run": false,
+   "incident": "a6e1c6c5",
+   "alert": "DemoWorkerQueueBacklog",
+   "runbook": "restart-worker-requeue",
+   "service": "worker"
+  },
+  {
+   "s": 89.4,
+   "event": "requeued",
+   "jobs": 2,
+   "incident": "a6e1c6c5",
+   "alert": "DemoWorkerQueueBacklog",
+   "runbook": "restart-worker-requeue",
+   "service": "worker"
+  },
+  {
+   "s": 89.4,
+   "event": "action_done",
+   "incident": "a6e1c6c5",
+   "alert": "DemoWorkerQueueBacklog",
+   "runbook": "restart-worker-requeue",
+   "service": "worker"
+  },
+  {
+   "s": 147.1,
+   "event": "alert_received",
+   "incident": "1cb2ef33",
+   "alert": "DemoWorkerQueueBacklog",
+   "service": "worker",
+   "status": "resolved"
+  },
+  {
+   "s": 194.5,
+   "event": "verified",
+   "incident": "a6e1c6c5",
+   "alert": "DemoWorkerQueueBacklog",
+   "runbook": "restart-worker-requeue",
+   "service": "worker"
+  }
+ ],
+ "result": "PASS"
+}

@@ -1,0 +1,13 @@
+{"ts": 1798000379.805, "event": "alert_received", "incident": "bbcc5d96", "alert": "DemoCrashLooping", "service": "frontend", "status": "resolved"}
+{"ts": 1798000454.773, "event": "alert_received", "incident": "8e1bea04", "alert": "DemoHighLatency", "service": "api", "status": "firing"}
+{"ts": 1798000454.773, "event": "alert_received", "incident": "01b5eb24", "alert": "DemoHighLatency", "service": "frontend", "status": "firing"}
+{"ts": 1798000469.072, "event": "triage", "incident": "01b5eb24", "alert": "DemoHighLatency", "provider": "rules", "runbook": "restart-service", "service": "frontend", "confidence": 0.5, "root_cause": "unknown (rule-based, no diagnosis)", "tokens": 0, "seconds": 10.1, "fallbacks": ["groq: ConnectError: [Errno 101] Network is unreachable"]}
+{"ts": 1798000469.077, "event": "triage", "incident": "8e1bea04", "alert": "DemoHighLatency", "provider": "rules", "runbook": "restart-service", "service": "api", "confidence": 0.5, "root_cause": "unknown (rule-based, no diagnosis)", "tokens": 0, "seconds": 10.1, "fallbacks": ["groq: ConnectError: [Errno 101] Network is unreachable"]}
+{"ts": 1798000469.127, "event": "action_started", "dry_run": false, "incident": "8e1bea04", "alert": "DemoHighLatency", "runbook": "restart-service", "service": "api"}
+{"ts": 1798000469.127, "event": "action_started", "dry_run": false, "incident": "01b5eb24", "alert": "DemoHighLatency", "runbook": "restart-service", "service": "frontend"}
+{"ts": 1798000469.15, "event": "action_done", "incident": "8e1bea04", "alert": "DemoHighLatency", "runbook": "restart-service", "service": "api"}
+{"ts": 1798000469.15, "event": "action_done", "incident": "01b5eb24", "alert": "DemoHighLatency", "runbook": "restart-service", "service": "frontend"}
+{"ts": 1798000514.772, "event": "alert_received", "incident": "ed457fc2", "alert": "DemoHighLatency", "service": "frontend", "status": "resolved"}
+{"ts": 1798000574.529, "event": "verified", "incident": "01b5eb24", "alert": "DemoHighLatency", "runbook": "restart-service", "service": "frontend"}
+{"ts": 1798000574.778, "event": "alert_received", "incident": "1defd744", "alert": "DemoHighLatency", "service": "api", "status": "resolved"}
+{"ts": 1798000589.543, "event": "verified", "incident": "8e1bea04", "alert": "DemoHighLatency", "runbook": "restart-service", "service": "api"}

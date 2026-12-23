@@ -1,0 +1,56 @@
+{
+ "tag": "crash_loop-rejected",
+ "bad_commit": "ce6baaed290a1b5e031fba3eeacc6a3bc3e5f5e3",
+ "pushed": "2026-12-22T14:47:15Z",
+ "canary_seen_s": 4.5,
+ "aborted_s": null,
+ "watched_s": 393,
+ "probes": 392,
+ "bad_probes": 0,
+ "human_clicks": 1,
+ "engine": [
+  {
+   "s": 134.0,
+   "event": "alert_received",
+   "incident": "e13753d0",
+   "alert": "DemoCrashLooping",
+   "service": "frontend",
+   "status": "firing"
+  },
+  {
+   "s": 135.4,
+   "event": "triage",
+   "incident": "e13753d0",
+   "alert": "DemoCrashLooping",
+   "provider": "groq/openai/gpt-oss-120b",
+   "runbook": "abort-rollout",
+   "service": "frontend",
+   "confidence": 0.95,
+   "root_cause": "CRASH_ON_START environment variable set in the frontend container, causing intentional exit",
+   "tokens": 1618,
+   "seconds": 0.9,
+   "fallbacks": []
+  },
+  {
+   "s": 136.0,
+   "event": "approval_requested",
+   "incident": "e13753d0",
+   "alert": "DemoCrashLooping",
+   "runbook": "abort-rollout",
+   "service": "frontend",
+   "ai": false,
+   "approval": "f6ca3058f850",
+   "expires": 1797951692
+  },
+  {
+   "s": 208.5,
+   "event": "rejected",
+   "incident": "e13753d0",
+   "alert": "DemoCrashLooping",
+   "runbook": "abort-rollout",
+   "service": "frontend",
+   "approval": "f6ca3058f850"
+  }
+ ],
+ "result": "FAIL (never rolled back)"
+}

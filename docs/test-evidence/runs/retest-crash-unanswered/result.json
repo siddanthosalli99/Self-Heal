@@ -1,0 +1,56 @@
+{
+ "tag": "retest-crash-unanswered",
+ "bad_commit": "a4494979293d350e0aa7efae38e4c08e595a00a8",
+ "pushed": "2026-12-23T04:14:58Z",
+ "canary_seen_s": 4.4,
+ "aborted_s": null,
+ "watched_s": 902,
+ "probes": 902,
+ "bad_probes": 0,
+ "human_clicks": 0,
+ "engine": [
+  {
+   "s": 121.4,
+   "event": "alert_received",
+   "incident": "fe981fa7",
+   "alert": "DemoCrashLooping",
+   "service": "frontend",
+   "status": "firing"
+  },
+  {
+   "s": 127.0,
+   "event": "triage",
+   "incident": "fe981fa7",
+   "alert": "DemoCrashLooping",
+   "provider": "groq/openai/gpt-oss-120b",
+   "runbook": "abort-rollout",
+   "service": "frontend",
+   "confidence": 0.96,
+   "root_cause": "A recent commit introduced CRASH_ON_START env var, causing the frontend container to exit on start; the canary rollout is still in progress",
+   "tokens": 1728,
+   "seconds": 1.1,
+   "fallbacks": []
+  },
+  {
+   "s": 127.5,
+   "event": "approval_requested",
+   "incident": "fe981fa7",
+   "alert": "DemoCrashLooping",
+   "runbook": "abort-rollout",
+   "service": "frontend",
+   "ai": false,
+   "approval": "38107ff293ba",
+   "expires": 1798000146
+  },
+  {
+   "s": 847.5,
+   "event": "approval_expired",
+   "incident": "fe981fa7",
+   "alert": "DemoCrashLooping",
+   "runbook": "abort-rollout",
+   "service": "frontend",
+   "approval": "38107ff293ba"
+  }
+ ],
+ "result": "FAIL (never rolled back)"
+}

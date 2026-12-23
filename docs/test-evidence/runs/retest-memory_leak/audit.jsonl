@@ -1,0 +1,3 @@
+{"ts": 1798004174.774, "event": "alert_received", "incident": "edf276ed", "alert": "DemoContainerOOMKilled", "service": "api", "status": "firing"}
+{"ts": 1798004176.275, "event": "triage", "incident": "edf276ed", "alert": "DemoContainerOOMKilled", "provider": "groq/openai/gpt-oss-120b", "runbook": "scale-up", "service": "api", "confidence": 0.78, "root_cause": "The api container exceeded its memory limit, causing an OOM kill and liveness/readiness failures", "tokens": 1551, "seconds": 1.0, "fallbacks": []}
+{"ts": 1798004176.995, "event": "approval_requested", "incident": "edf276ed", "alert": "DemoContainerOOMKilled", "runbook": "scale-up", "service": "api", "ai": true, "approval": "e0f52e68aa86", "expires": 1798004897}

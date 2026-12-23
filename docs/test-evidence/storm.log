@@ -1,0 +1,27 @@
+08:45:03 waiting: cooldown from the previous run
+08:53:14 === storm: faults return after every restart
+09:33:20     108 action_started DemoWorkerQueueBacklog restart-worker-requeue worker 
+09:33:20     108 requeued DemoWorkerQueueBacklog restart-worker-requeue worker 
+09:33:20     108 approval_requested DemoHighErrorRate restart-service api 
+09:33:20     122 blocked DemoHighErrorRate restart-worker-requeue worker another action on this service is still running
+09:33:20     213 verified DemoWorkerQueueBacklog restart-worker-requeue worker 
+09:33:20     217 blocked DemoWorkerQueueBacklog restart-worker-requeue worker cooldown: ran 108s ago (cooldown 10 min)
+09:33:20     277 blocked DemoWorkerQueueBacklog restart-worker-requeue worker cooldown: ran 169s ago (cooldown 10 min)
+09:33:20     337 blocked DemoWorkerQueueBacklog restart-worker-requeue worker cooldown: ran 229s ago (cooldown 10 min)
+09:33:20     828 approval_expired DemoHighErrorRate restart-service api 
+09:33:20     828 action_started DemoHighErrorRate restart-service frontend 
+09:33:20     1008 blocked DemoHighErrorRate restart-service frontend another action on this service is still running
+09:33:20     1022 approval_requested DemoHighErrorRate restart-worker-requeue worker 
+09:33:20     1158 verify_failed DemoHighErrorRate restart-service frontend 
+09:33:20     1237 action_started DemoWorkerQueueBacklog restart-worker-requeue worker 
+09:33:20     1237 requeued DemoWorkerQueueBacklog restart-worker-requeue worker 
+09:33:20     1322 blocked DemoWorkerQueueBacklog restart-worker-requeue worker another action on this service is still running
+09:33:20     1382 blocked DemoWorkerQueueBacklog restart-worker-requeue worker another action on this service is still running
+09:33:20     1567 verify_failed DemoWorkerQueueBacklog restart-worker-requeue worker 
+09:33:20     1742 approval_expired DemoHighErrorRate restart-worker-requeue worker 
+09:33:20     1742 blocked DemoHighErrorRate restart-service api rate limit: 6 actions in the last hour
+09:33:20     1908 blocked DemoHighErrorRate restart-worker-requeue worker rate limit: 6 actions in the last hour
+09:33:20     1922 blocked DemoHighErrorRate restart-worker-requeue worker rate limit: 6 actions in the last hour
+09:33:20     2282 approval_requested DemoWorkerQueueBacklog scale-up worker 
+09:33:20 times each fault was switched on: {'api': 1, 'frontend': 2, 'worker': 3} | actions: 3 | most in any hour: 3
+09:33:31 faults off: {'frontend': [], 'api': [], 'worker': []}

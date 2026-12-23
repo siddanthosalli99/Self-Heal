@@ -1,0 +1,57 @@
+{
+ "tag": "memory_leak-1",
+ "fault": "memory_leak",
+ "service": "api",
+ "fault_on": "2026-12-22T11:47:50Z",
+ "pod": "api-57cb9bf848-d9j2d",
+ "expected_alert": "DemoContainerOOMKilled/api",
+ "time_to_alert_s": 69,
+ "first_alert_s": 69,
+ "alerts_fired_s": {
+  "DemoContainerOOMKilled/api": 69
+ },
+ "alerts_cleared_s": {
+  "DemoContainerOOMKilled/api": 358
+ },
+ "user_impact_from_s": 40.6,
+ "recovered_s": 52.6,
+ "quiet_and_verified": true,
+ "switches_after": {
+  "frontend": [],
+  "api": [],
+  "worker": []
+ },
+ "human_clicks": 0,
+ "max_queue": 0,
+ "engine": [
+  {
+   "s": 69.4,
+   "event": "alert_received",
+   "incident": "c516ed85",
+   "alert": "DemoContainerOOMKilled",
+   "service": "api",
+   "status": "firing"
+  },
+  {
+   "s": 72.1,
+   "event": "triage",
+   "incident": "c516ed85",
+   "alert": "DemoContainerOOMKilled",
+   "provider": "groq/openai/gpt-oss-120b",
+   "runbook": "none",
+   "service": "api",
+   "confidence": 0.92,
+   "root_cause": "The memory limit for the api container is too low, leading to out\u2011of\u2011memory termination",
+   "tokens": 1976,
+   "seconds": 1.9,
+   "fallbacks": []
+  },
+  {
+   "s": 72.8,
+   "event": "no_runbook",
+   "incident": "c516ed85",
+   "alert": "DemoContainerOOMKilled"
+  }
+ ],
+ "result": "PASS"
+}

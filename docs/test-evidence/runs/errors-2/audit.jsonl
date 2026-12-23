@@ -1,0 +1,10 @@
+{"ts": 1797949904.79, "event": "alert_received", "incident": "8169958f", "alert": "DemoHighErrorRate", "service": "frontend", "status": "firing"}
+{"ts": 1797949907.514, "event": "triage", "incident": "8169958f", "alert": "DemoHighErrorRate", "provider": "groq/openai/gpt-oss-120b", "runbook": "restart-service", "service": "api", "confidence": 0.92, "root_cause": "API service is generating internal server errors, leading to high error ratios on both API and frontend", "tokens": 1853, "seconds": 1.6, "fallbacks": []}
+{"ts": 1797949908.134, "event": "approval_requested", "incident": "8169958f", "alert": "DemoHighErrorRate", "runbook": "restart-service", "service": "api", "ai": true, "approval": "3c0fe229640c", "expires": 1797950628}
+{"ts": 1797949919.789, "event": "alert_received", "incident": "d48d56ce", "alert": "DemoHighErrorRate", "service": "api", "status": "firing"}
+{"ts": 1797949920.497, "event": "triage", "incident": "d48d56ce", "alert": "DemoHighErrorRate", "provider": "rules", "runbook": "restart-service", "service": "api", "confidence": 0.5, "root_cause": "unknown (rule-based, no diagnosis)", "tokens": 0, "seconds": 0.1, "fallbacks": ["groq: RuntimeError: HTTP 429: {\"error\":{\"message\":\"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_REDACTED"]}
+{"ts": 1797949920.511, "event": "action_started", "dry_run": false, "incident": "d48d56ce", "alert": "DemoHighErrorRate", "runbook": "restart-service", "service": "api"}
+{"ts": 1797949920.546, "event": "action_done", "incident": "d48d56ce", "alert": "DemoHighErrorRate", "runbook": "restart-service", "service": "api"}
+{"ts": 1797949979.789, "event": "alert_received", "incident": "f900dbaf", "alert": "DemoHighErrorRate", "service": "api", "status": "resolved"}
+{"ts": 1797950024.793, "event": "alert_received", "incident": "bd055d5a", "alert": "DemoHighErrorRate", "service": "frontend", "status": "resolved"}
+{"ts": 1797950040.637, "event": "verified", "incident": "d48d56ce", "alert": "DemoHighErrorRate", "runbook": "restart-service", "service": "api"}

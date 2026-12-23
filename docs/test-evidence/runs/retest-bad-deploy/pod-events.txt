@@ -1,0 +1,212 @@
+LAST SEEN   TYPE      REASON                  OBJECT                               MESSAGE
+22m         Normal    Scheduled               pod/worker-56f57bb8fd-nsmbm          Successfully assigned demo/worker-56f57bb8fd-nsmbm to self-heal-control-plane
+8m2s        Normal    Scheduled               pod/frontend-5975d6b75f-mmjst        Successfully assigned demo/frontend-5975d6b75f-mmjst to self-heal-control-plane
+13m         Normal    Scheduled               pod/valkey-6b44fcd4bd-vcxwp          Successfully assigned demo/valkey-6b44fcd4bd-vcxwp to self-heal-control-plane
+42m         Normal    Scheduled               pod/worker-56f57bb8fd-7lb26          Successfully assigned demo/worker-56f57bb8fd-7lb26 to self-heal-control-plane
+13m         Warning   FailedScheduling        pod/valkey-6b44fcd4bd-vcxwp          0/1 nodes are available: 1 node(s) were unschedulable. preemption: 0/1 nodes are available: 1 Preemption is not helpful for scheduling.
+4m55s       Normal    Scheduled               pod/valkey-6b44fcd4bd-rtkjm          Successfully assigned demo/valkey-6b44fcd4bd-rtkjm to self-heal-control-plane
+20m         Normal    Scheduled               pod/api-645bbbd56b-lzzvw             Successfully assigned demo/api-645bbbd56b-lzzvw to self-heal-control-plane
+3m12s       Normal    Scheduled               pod/frontend-655c5f6875-jnhqm        Successfully assigned demo/frontend-655c5f6875-jnhqm to self-heal-control-plane
+8m3s        Normal    Scheduled               pod/loadgen-598957f87d-gtshz         Successfully assigned demo/loadgen-598957f87d-gtshz to self-heal-control-plane
+3m12s       Normal    Scheduled               pod/postgres-app-role-7qbmp          Successfully assigned demo/postgres-app-role-7qbmp to self-heal-control-plane
+8m2s        Normal    Scheduled               pod/postgres-app-role-xnszw          Successfully assigned demo/postgres-app-role-xnszw to self-heal-control-plane
+8m2s        Normal    Scheduled               pod/worker-677ccb657c-8q766          Successfully assigned demo/worker-677ccb657c-8q766 to self-heal-control-plane
+56m         Normal    Scheduled               pod/api-645bbbd56b-h99vx             Successfully assigned demo/api-645bbbd56b-h99vx to self-heal-control-plane
+42m         Normal    Scheduled               pod/api-645bbbd56b-n2s6t             Successfully assigned demo/api-645bbbd56b-n2s6t to self-heal-control-plane
+13m         Warning   FailedScheduling        pod/valkey-6b44fcd4bd-vcxwp          0/1 nodes are available: 1 node(s) had untolerated taint(s). preemption: 0/1 nodes are available: 1 Preemption is not helpful for scheduling.
+17m         Normal    Scheduled               pod/postgres-app-role-zhgfl          Successfully assigned demo/postgres-app-role-zhgfl to self-heal-control-plane
+16m         Normal    Scheduled               pod/valkey-6b44fcd4bd-7lnrl          Successfully assigned demo/valkey-6b44fcd4bd-7lnrl to self-heal-control-plane
+18m         Normal    Scheduled               pod/frontend-584696cb56-2ssjd        Successfully assigned demo/frontend-584696cb56-2ssjd to self-heal-control-plane
+4m55s       Warning   FailedScheduling        pod/valkey-6b44fcd4bd-rtkjm          0/1 nodes are available: 1 node(s) had untolerated taint(s). preemption: 0/1 nodes are available: 1 Preemption is not helpful for scheduling.
+15m         Normal    Scheduled               pod/valkey-6b44fcd4bd-957j7          Successfully assigned demo/valkey-6b44fcd4bd-957j7 to self-heal-control-plane
+14m         Warning   FailedScheduling        pod/valkey-6b44fcd4bd-fgszl          0/1 nodes are available: 1 node(s) had untolerated taint(s). preemption: 0/1 nodes are available: 1 Preemption is not helpful for scheduling.
+8m2s        Normal    Scheduled               pod/api-74bccd894f-5fcwj             Successfully assigned demo/api-74bccd894f-5fcwj to self-heal-control-plane
+5m17s       Warning   FailedScheduling        pod/valkey-6b44fcd4bd-rtkjm          0/1 nodes are available: 1 node(s) were unschedulable. preemption: 0/1 nodes are available: 1 Preemption is not helpful for scheduling.
+14m         Warning   FailedScheduling        pod/valkey-6b44fcd4bd-fgszl          0/1 nodes are available: 1 node(s) were unschedulable. preemption: 0/1 nodes are available: 1 Preemption is not helpful for scheduling.
+14m         Normal    Scheduled               pod/valkey-6b44fcd4bd-fgszl          Successfully assigned demo/valkey-6b44fcd4bd-fgszl to self-heal-control-plane
+56m         Warning   Unhealthy               pod/api-645bbbd56b-rsv77             Readiness probe failed: HTTP probe failed with statuscode: 503
+56m         Normal    SuccessfulCreate        replicaset/api-645bbbd56b            Created pod: api-645bbbd56b-h99vx
+56m         Normal    Killing                 pod/api-645bbbd56b-rsv77             Stopping container api
+56m         Normal    Created                 pod/api-645bbbd56b-h99vx             Container created
+56m         Normal    Started                 pod/api-645bbbd56b-h99vx             Container started
+56m         Normal    Pulled                  pod/api-645bbbd56b-h99vx             Container image "ghcr.io/siddanthosalli99/demo-api:40134359c10093a7d6207bf678625e3e2e058e01" already present on machine and can be accessed by the pod
+56m         Warning   Unhealthy               pod/api-645bbbd56b-h99vx             Readiness probe failed: Get "http://10.244.0.120:8000/readyz": dial tcp 10.244.0.120:8000: connect: connection refused
+42m         Normal    Started                 pod/worker-56f57bb8fd-7lb26          Container started
+42m         Normal    Created                 pod/worker-56f57bb8fd-7lb26          Container created
+42m         Normal    Pulled                  pod/worker-56f57bb8fd-7lb26          Container image "ghcr.io/siddanthosalli99/demo-worker:40134359c10093a7d6207bf678625e3e2e058e01" already present on machine and can be accessed by the pod
+42m         Normal    Killing                 pod/worker-56f57bb8fd-5tcw7          Stopping container worker
+42m         Normal    SuccessfulCreate        replicaset/worker-56f57bb8fd         Created pod: worker-56f57bb8fd-7lb26
+42m         Warning   Unhealthy               pod/worker-56f57bb8fd-7lb26          Liveness probe failed: Get "http://10.244.0.121:8000/healthz": dial tcp 10.244.0.121:8000: connect: connection refused
+42m         Normal    Killing                 pod/api-645bbbd56b-h99vx             Stopping container api
+42m         Normal    SuccessfulCreate        replicaset/api-645bbbd56b            Created pod: api-645bbbd56b-n2s6t
+42m         Normal    Pulled                  pod/api-645bbbd56b-n2s6t             Container image "ghcr.io/siddanthosalli99/demo-api:40134359c10093a7d6207bf678625e3e2e058e01" already present on machine and can be accessed by the pod
+42m         Normal    Started                 pod/api-645bbbd56b-n2s6t             Container started
+42m         Normal    Created                 pod/api-645bbbd56b-n2s6t             Container created
+22m         Normal    SuccessfulCreate        replicaset/worker-56f57bb8fd         Created pod: worker-56f57bb8fd-nsmbm
+22m         Normal    Killing                 pod/worker-56f57bb8fd-7lb26          Stopping container worker
+22m         Normal    Pulled                  pod/worker-56f57bb8fd-nsmbm          Container image "ghcr.io/siddanthosalli99/demo-worker:40134359c10093a7d6207bf678625e3e2e058e01" already present on machine and can be accessed by the pod
+22m         Normal    Created                 pod/worker-56f57bb8fd-nsmbm          Container created
+22m         Normal    Started                 pod/worker-56f57bb8fd-nsmbm          Container started
+22m         Warning   Unhealthy               pod/worker-56f57bb8fd-nsmbm          Readiness probe failed: Get "http://10.244.0.125:8000/readyz": dial tcp 10.244.0.125:8000: connect: connection refused
+22m         Warning   Unhealthy               pod/worker-56f57bb8fd-7lb26          Readiness probe failed: Get "http://10.244.0.121:8000/readyz": dial tcp 10.244.0.121:8000: connect: connection refused
+20m         Normal    SuccessfulCreate        replicaset/api-645bbbd56b            Created pod: api-645bbbd56b-lzzvw
+20m         Normal    Killing                 pod/api-645bbbd56b-n2s6t             Stopping container api
+20m         Warning   Unhealthy               pod/api-645bbbd56b-n2s6t             Readiness probe failed: Get "http://10.244.0.122:8000/readyz": dial tcp 10.244.0.122:8000: connect: connection refused
+20m         Normal    Started                 pod/api-645bbbd56b-lzzvw             Container started
+20m         Normal    Created                 pod/api-645bbbd56b-lzzvw             Container created
+20m         Normal    Pulled                  pod/api-645bbbd56b-lzzvw             Container image "ghcr.io/siddanthosalli99/demo-api:40134359c10093a7d6207bf678625e3e2e058e01" already present on machine and can be accessed by the pod
+20m         Warning   Unhealthy               pod/api-645bbbd56b-lzzvw             Readiness probe failed: Get "http://10.244.0.126:8000/readyz": dial tcp 10.244.0.126:8000: connect: connection refused
+18m         Normal    Started                 pod/frontend-584696cb56-2ssjd        Container started
+18m         Normal    Killing                 pod/frontend-584696cb56-r4c2c        Stopping container frontend
+18m         Normal    Created                 pod/frontend-584696cb56-2ssjd        Container created
+18m         Normal    SuccessfulCreate        replicaset/frontend-584696cb56       Created pod: frontend-584696cb56-2ssjd
+18m         Normal    Pulled                  pod/frontend-584696cb56-2ssjd        Container image "ghcr.io/siddanthosalli99/demo-frontend:40134359c10093a7d6207bf678625e3e2e058e01" already present on machine and can be accessed by the pod
+18m         Warning   Unhealthy               pod/frontend-584696cb56-2ssjd        Liveness probe failed: Get "http://10.244.0.127:8000/healthz": dial tcp 10.244.0.127:8000: connect: connection refused
+17m         Normal    SuccessfulCreate        job/postgres-app-role                Created pod: postgres-app-role-zhgfl
+17m         Normal    Pulled                  pod/postgres-app-role-zhgfl          Container image "postgres:18-alpine@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5" already present on machine and can be accessed by the pod
+17m         Normal    Created                 pod/postgres-app-role-zhgfl          Container created
+17m         Normal    Started                 pod/postgres-app-role-zhgfl          Container started
+16m         Normal    Completed               job/postgres-app-role                Job completed
+16m         Normal    Created                 pod/valkey-6b44fcd4bd-7lnrl          Container created
+16m         Normal    SuccessfulCreate        replicaset/valkey-6b44fcd4bd         Created pod: valkey-6b44fcd4bd-7lnrl
+16m         Normal    Killing                 pod/valkey-6b44fcd4bd-vqz69          Stopping container valkey
+16m         Normal    Pulled                  pod/valkey-6b44fcd4bd-7lnrl          Container image "valkey/valkey:9-alpine@sha256:ae04a5023e8dcdcf6aee74542ca38e1e55769bad888e7b2fb99c232b6a63b21a" already present on machine and can be accessed by the pod
+16m         Normal    Started                 pod/valkey-6b44fcd4bd-7lnrl          Container started
+16m         Warning   Unhealthy               pod/valkey-6b44fcd4bd-7lnrl          Readiness probe failed: Could not connect to Valkey at 127.0.0.1:6379: Connection refused
+15m         Normal    Killing                 pod/valkey-6b44fcd4bd-7lnrl          Stopping container valkey
+15m         Normal    ScalingReplicaSet       deployment/valkey                    Scaled up replica set valkey-6b44fcd4bd from 0 to 1
+15m         Normal    ScalingReplicaSet       deployment/valkey                    Scaled down replica set valkey-6b44fcd4bd from 1 to 0
+15m         Normal    SuccessfulCreate        replicaset/valkey-6b44fcd4bd         Created pod: valkey-6b44fcd4bd-957j7
+15m         Normal    SuccessfulDelete        replicaset/valkey-6b44fcd4bd         Deleted pod: valkey-6b44fcd4bd-7lnrl
+15m         Normal    Pulled                  pod/valkey-6b44fcd4bd-957j7          Container image "valkey/valkey:9-alpine@sha256:ae04a5023e8dcdcf6aee74542ca38e1e55769bad888e7b2fb99c232b6a63b21a" already present on machine and can be accessed by the pod
+15m         Normal    Created                 pod/valkey-6b44fcd4bd-957j7          Container created
+15m         Normal    Started                 pod/valkey-6b44fcd4bd-957j7          Container started
+14m         Normal    SuccessfulCreate        replicaset/valkey-6b44fcd4bd         Created pod: valkey-6b44fcd4bd-fgszl
+14m         Normal    Killing                 pod/valkey-6b44fcd4bd-957j7          Stopping container valkey
+14m         Normal    Created                 pod/valkey-6b44fcd4bd-fgszl          Container created
+14m         Normal    Pulled                  pod/valkey-6b44fcd4bd-fgszl          Container image "valkey/valkey:9-alpine@sha256:ae04a5023e8dcdcf6aee74542ca38e1e55769bad888e7b2fb99c232b6a63b21a" already present on machine and can be accessed by the pod
+14m         Normal    Started                 pod/valkey-6b44fcd4bd-fgszl          Container started
+14m         Warning   Unhealthy               pod/valkey-6b44fcd4bd-fgszl          Readiness probe failed: Could not connect to Valkey at 127.0.0.1:6379: Connection refused
+13m         Normal    Killing                 pod/valkey-6b44fcd4bd-fgszl          Stopping container valkey
+13m         Normal    SuccessfulCreate        replicaset/valkey-6b44fcd4bd         Created pod: valkey-6b44fcd4bd-vcxwp
+13m         Warning   Unhealthy               pod/api-645bbbd56b-lzzvw             Readiness probe failed: Get "http://10.244.0.126:8000/readyz": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+13m         Warning   Unhealthy               pod/worker-56f57bb8fd-nsmbm          Readiness probe failed: Get "http://10.244.0.125:8000/readyz": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+13m         Normal    Started                 pod/valkey-6b44fcd4bd-vcxwp          Container started
+13m         Normal    Created                 pod/valkey-6b44fcd4bd-vcxwp          Container created
+13m         Normal    Pulled                  pod/valkey-6b44fcd4bd-vcxwp          Container image "valkey/valkey:9-alpine@sha256:ae04a5023e8dcdcf6aee74542ca38e1e55769bad888e7b2fb99c232b6a63b21a" already present on machine and can be accessed by the pod
+8m3s        Normal    ScalingReplicaSet       rollout/frontend                     Scaled up ReplicaSet frontend-5975d6b75f (revision 20) from 0 to 1
+8m3s        Normal    RolloutUpdated          rollout/api                          Rollout updated to revision 5
+8m3s        Normal    SuccessfulCreate        job/postgres-app-role                Created pod: postgres-app-role-xnszw
+8m3s        Normal    ScalingReplicaSet       rollout/worker                       Scaled up ReplicaSet worker-677ccb657c (revision 5) from 0 to 1
+8m3s        Normal    Pulling                 pod/api-74bccd894f-5fcwj             Pulling image "ghcr.io/siddanthosalli99/demo-api:e57cd38d651e5149bc7aa91d8bb3289be80c547c"
+8m3s        Normal    RolloutNotCompleted     rollout/frontend                     Rollout not completed, started update to revision 20 (5975d6b75f)
+8m3s        Normal    NewReplicaSetCreated    rollout/frontend                     Created ReplicaSet frontend-5975d6b75f (revision 20)
+8m3s        Normal    RolloutNotCompleted     rollout/worker                       Rollout not completed, started update to revision 5 (677ccb657c)
+8m3s        Normal    NewReplicaSetCreated    rollout/worker                       Created ReplicaSet worker-677ccb657c (revision 5)
+8m3s        Normal    RolloutUpdated          rollout/worker                       Rollout updated to revision 5
+8m3s        Normal    SuccessfulCreate        replicaset/loadgen-598957f87d        Created pod: loadgen-598957f87d-gtshz
+8m3s        Normal    ScalingReplicaSet       rollout/api                          Scaled up ReplicaSet api-74bccd894f (revision 5) from 0 to 1
+8m3s        Normal    RolloutNotCompleted     rollout/api                          Rollout not completed, started update to revision 5 (74bccd894f)
+8m3s        Normal    ScalingReplicaSet       deployment/loadgen                   Scaled up replica set loadgen-598957f87d from 0 to 1
+8m3s        Normal    NewReplicaSetCreated    rollout/api                          Created ReplicaSet api-74bccd894f (revision 5)
+8m3s        Normal    RolloutUpdated          rollout/frontend                     Rollout updated to revision 20
+8m3s        Normal    SuccessfulCreate        replicaset/api-74bccd894f            Created pod: api-74bccd894f-5fcwj
+8m3s        Normal    SuccessfulCreate        replicaset/frontend-5975d6b75f       Created pod: frontend-5975d6b75f-mmjst
+8m3s        Normal    SuccessfulCreate        replicaset/worker-677ccb657c         Created pod: worker-677ccb657c-8q766
+8m2s        Normal    Pulling                 pod/loadgen-598957f87d-gtshz         Pulling image "ghcr.io/siddanthosalli99/demo-frontend:e57cd38d651e5149bc7aa91d8bb3289be80c547c"
+8m2s        Normal    Pulled                  pod/postgres-app-role-xnszw          Container image "postgres:18-alpine@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5" already present on machine and can be accessed by the pod
+8m2s        Normal    Created                 pod/postgres-app-role-xnszw          Container created
+8m2s        Normal    Started                 pod/postgres-app-role-xnszw          Container started
+8m2s        Normal    Pulling                 pod/frontend-5975d6b75f-mmjst        Pulling image "ghcr.io/siddanthosalli99/demo-frontend:e57cd38d651e5149bc7aa91d8bb3289be80c547c"
+8m2s        Normal    Pulling                 pod/worker-677ccb657c-8q766          Pulling image "ghcr.io/siddanthosalli99/demo-worker:e57cd38d651e5149bc7aa91d8bb3289be80c547c"
+7m59s       Normal    Completed               job/postgres-app-role                Job completed
+7m57s       Normal    Started                 pod/api-74bccd894f-5fcwj             Container started
+7m57s       Normal    Created                 pod/api-74bccd894f-5fcwj             Container created
+7m57s       Normal    Pulled                  pod/api-74bccd894f-5fcwj             Successfully pulled image "ghcr.io/siddanthosalli99/demo-api:e57cd38d651e5149bc7aa91d8bb3289be80c547c" in 5.42s (5.42s including waiting). Image size: 61398943 bytes.
+7m55s       Normal    Started                 pod/frontend-5975d6b75f-mmjst        Container started
+7m55s       Normal    Created                 pod/frontend-5975d6b75f-mmjst        Container created
+7m55s       Normal    Pulled                  pod/frontend-5975d6b75f-mmjst        Successfully pulled image "ghcr.io/siddanthosalli99/demo-frontend:e57cd38d651e5149bc7aa91d8bb3289be80c547c" in 1.917s (7.268s including waiting). Image size: 61398548 bytes.
+7m54s       Normal    SuccessfulDelete        replicaset/loadgen-5f559bdb67        Deleted pod: loadgen-5f559bdb67-298x4
+7m54s       Normal    ScalingReplicaSet       deployment/loadgen                   Scaled down replica set loadgen-5f559bdb67 from 1 to 0
+7m54s       Normal    Pulled                  pod/loadgen-598957f87d-gtshz         Successfully pulled image "ghcr.io/siddanthosalli99/demo-frontend:e57cd38d651e5149bc7aa91d8bb3289be80c547c" in 1.216s (8.481s including waiting). Image size: 61398548 bytes.
+7m54s       Normal    Created                 pod/loadgen-598957f87d-gtshz         Container created
+7m54s       Normal    Started                 pod/loadgen-598957f87d-gtshz         Container started
+7m54s       Normal    Killing                 pod/loadgen-5f559bdb67-298x4         Stopping container loadgen
+7m53s       Warning   Unhealthy               pod/api-74bccd894f-5fcwj             Liveness probe failed: Get "http://10.244.0.135:8000/healthz": dial tcp 10.244.0.135:8000: connect: connection refused
+7m53s       Warning   Unhealthy               pod/frontend-5975d6b75f-mmjst        Liveness probe failed: Get "http://10.244.0.136:8000/healthz": dial tcp 10.244.0.136:8000: connect: connection refused
+7m52s       Warning   Unhealthy               pod/api-74bccd894f-5fcwj             Readiness probe failed: Get "http://10.244.0.135:8000/readyz": dial tcp 10.244.0.135:8000: connect: connection refused
+7m50s       Warning   Unhealthy               pod/frontend-5975d6b75f-mmjst        Readiness probe failed: Get "http://10.244.0.136:8000/readyz": dial tcp 10.244.0.136:8000: connect: connection refused
+7m48s       Normal    Pulled                  pod/worker-677ccb657c-8q766          Successfully pulled image "ghcr.io/siddanthosalli99/demo-worker:e57cd38d651e5149bc7aa91d8bb3289be80c547c" in 5.886s (14.211s including waiting). Image size: 61398909 bytes.
+7m48s       Normal    Started                 pod/worker-677ccb657c-8q766          Container started
+7m48s       Normal    Created                 pod/worker-677ccb657c-8q766          Container created
+7m47s       Normal    RolloutStepCompleted    rollout/api                          Rollout step 1/2 completed (setWeight: 50)
+7m46s       Normal    RolloutPaused           rollout/api                          Rollout is paused (CanaryPauseStep)
+7m46s       Normal    AnalysisRunRunning      rollout/api                          Background Analysis Run 'api-74bccd894f-5' Status New: 'Running' Previous: ''
+7m45s       Normal    AnalysisRunRunning      rollout/frontend                     Background Analysis Run 'frontend-5975d6b75f-20' Status New: 'Running' Previous: ''
+7m43s       Warning   Unhealthy               pod/worker-677ccb657c-8q766          Readiness probe failed: Get "http://10.244.0.137:8000/readyz": dial tcp 10.244.0.137:8000: connect: connection refused
+7m42s       Warning   Unhealthy               pod/worker-677ccb657c-8q766          Liveness probe failed: Get "http://10.244.0.137:8000/healthz": dial tcp 10.244.0.137:8000: connect: connection refused
+7m38s       Normal    RolloutPaused           rollout/worker                       Rollout is paused (CanaryPauseStep)
+7m38s       Normal    RolloutStepCompleted    rollout/worker                       Rollout step 1/2 completed (setWeight: 50)
+7m38s       Normal    AnalysisRunRunning      rollout/worker                       Background Analysis Run 'worker-677ccb657c-5' Status New: 'Running' Previous: ''
+5m46s       Normal    SuccessfulDelete        replicaset/api-645bbbd56b            Deleted pod: api-645bbbd56b-lzzvw
+5m46s       Normal    RolloutCompleted        rollout/api                          Rollout completed update to revision 5 (74bccd894f): Completed all 2 canary steps
+5m46s       Normal    AnalysisRunSuccessful   analysisrun/api-74bccd894f-5         Analysis Completed. Result: Successful
+5m46s       Normal    MetricSuccessful        analysisrun/api-74bccd894f-5         Metric 'error-rate' Completed. Result: Successful
+5m46s       Normal    MetricSuccessful        analysisrun/api-74bccd894f-5         Metric 'p95-latency' Completed. Result: Successful
+5m46s       Normal    RolloutResumed          rollout/api                          Rollout is resumed
+5m46s       Normal    RolloutStepCompleted    rollout/api                          Rollout step 2/2 completed (pause: 120s)
+5m46s       Normal    ScalingReplicaSet       rollout/api                          Scaled down ReplicaSet api-645bbbd56b (revision 4) from 1 to 0
+5m46s       Normal    Killing                 pod/api-645bbbd56b-lzzvw             Stopping container api
+5m45s       Normal    ScalingReplicaSet       rollout/frontend                     Scaled down ReplicaSet frontend-584696cb56 (revision 19) from 1 to 0
+5m45s       Normal    MetricSuccessful        analysisrun/frontend-5975d6b75f-20   Metric 'p95-latency' Completed. Result: Successful
+5m45s       Normal    Killing                 pod/frontend-584696cb56-2ssjd        Stopping container frontend
+5m45s       Normal    RolloutStepCompleted    rollout/frontend                     Rollout step 2/2 completed (pause: 120s)
+5m45s       Normal    RolloutResumed          rollout/frontend                     Rollout is resumed
+5m45s       Normal    SuccessfulDelete        replicaset/frontend-584696cb56       Deleted pod: frontend-584696cb56-2ssjd
+5m45s       Normal    MetricSuccessful        analysisrun/frontend-5975d6b75f-20   Metric 'error-rate' Completed. Result: Successful
+5m45s       Warning   Unhealthy               pod/frontend-584696cb56-2ssjd        Readiness probe failed: Get "http://10.244.0.127:8000/readyz": dial tcp 10.244.0.127:8000: connect: connection refused
+5m45s       Normal    AnalysisRunSuccessful   analysisrun/frontend-5975d6b75f-20   Analysis Completed. Result: Successful
+5m45s       Normal    RolloutCompleted        rollout/frontend                     Rollout completed update to revision 20 (5975d6b75f): Completed all 2 canary steps
+5m38s       Normal    RolloutCompleted        rollout/worker                       Rollout completed update to revision 5 (677ccb657c): Completed all 2 canary steps
+5m38s       Normal    RolloutResumed          rollout/worker                       Rollout is resumed
+5m38s       Normal    RolloutStepCompleted    rollout/worker                       Rollout step 2/2 completed (pause: 120s)
+5m38s       Normal    ScalingReplicaSet       rollout/worker                       Scaled down ReplicaSet worker-56f57bb8fd (revision 4) from 1 to 0
+5m38s       Normal    Killing                 pod/worker-56f57bb8fd-nsmbm          Stopping container worker
+5m38s       Normal    SuccessfulDelete        replicaset/worker-56f57bb8fd         Deleted pod: worker-56f57bb8fd-nsmbm
+5m38s       Normal    MetricSuccessful        analysisrun/worker-677ccb657c-5      Metric 'error-rate' Completed. Result: Successful
+5m38s       Normal    MetricSuccessful        analysisrun/worker-677ccb657c-5      Metric 'p95-latency' Completed. Result: Successful
+5m38s       Normal    AnalysisRunSuccessful   analysisrun/worker-677ccb657c-5      Analysis Completed. Result: Successful
+5m17s       Normal    SuccessfulCreate        replicaset/valkey-6b44fcd4bd         Created pod: valkey-6b44fcd4bd-rtkjm
+5m17s       Normal    Killing                 pod/valkey-6b44fcd4bd-vcxwp          Stopping container valkey
+5m10s       Warning   Unhealthy               pod/api-74bccd894f-5fcwj             Readiness probe failed: Get "http://10.244.0.135:8000/readyz": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+4m58s       Warning   Unhealthy               pod/worker-677ccb657c-8q766          Readiness probe failed: HTTP probe failed with statuscode: 503
+4m56s       Warning   Unhealthy               pod/api-74bccd894f-5fcwj             Readiness probe failed: HTTP probe failed with statuscode: 503
+4m55s       Warning   Unhealthy               pod/valkey-6b44fcd4bd-rtkjm          Readiness probe failed: Could not connect to Valkey at 127.0.0.1:6379: Connection refused
+4m55s       Normal    Started                 pod/valkey-6b44fcd4bd-rtkjm          Container started
+4m55s       Normal    Created                 pod/valkey-6b44fcd4bd-rtkjm          Container created
+4m55s       Normal    Pulled                  pod/valkey-6b44fcd4bd-rtkjm          Container image "valkey/valkey:9-alpine@sha256:ae04a5023e8dcdcf6aee74542ca38e1e55769bad888e7b2fb99c232b6a63b21a" already present on machine and can be accessed by the pod
+3m13s       Normal    ScalingReplicaSet       rollout/frontend                     Scaled up ReplicaSet frontend-655c5f6875 (revision 21) from 0 to 1
+3m13s       Normal    SuccessfulCreate        job/postgres-app-role                Created pod: postgres-app-role-7qbmp
+3m13s       Normal    RolloutUpdated          rollout/frontend                     Rollout updated to revision 21
+3m13s       Normal    NewReplicaSetCreated    rollout/frontend                     Created ReplicaSet frontend-655c5f6875 (revision 21)
+3m13s       Normal    RolloutNotCompleted     rollout/frontend                     Rollout not completed, started update to revision 21 (655c5f6875)
+3m12s       Normal    Started                 pod/postgres-app-role-7qbmp          Container started
+3m12s       Normal    SuccessfulCreate        replicaset/frontend-655c5f6875       Created pod: frontend-655c5f6875-jnhqm
+3m12s       Normal    Pulled                  pod/frontend-655c5f6875-jnhqm        Container image "ghcr.io/siddanthosalli99/demo-frontend:e57cd38d651e5149bc7aa91d8bb3289be80c547c" already present on machine and can be accessed by the pod
+3m12s       Normal    Created                 pod/frontend-655c5f6875-jnhqm        Container created
+3m12s       Normal    Started                 pod/frontend-655c5f6875-jnhqm        Container started
+3m12s       Normal    Pulled                  pod/postgres-app-role-7qbmp          Container image "postgres:18-alpine@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5" already present on machine and can be accessed by the pod
+3m12s       Normal    Created                 pod/postgres-app-role-7qbmp          Container created
+3m10s       Normal    Completed               job/postgres-app-role                Job completed
+3m7s        Normal    RolloutStepCompleted    rollout/frontend                     Rollout step 1/2 completed (setWeight: 50)
+3m7s        Normal    RolloutPaused           rollout/frontend                     Rollout is paused (CanaryPauseStep)
+3m7s        Normal    AnalysisRunRunning      rollout/frontend                     Background Analysis Run 'frontend-655c5f6875-21' Status New: 'Running' Previous: ''
+97s         Warning   AnalysisRunFailed       rollout/frontend                     Background Analysis Run 'frontend-655c5f6875-21' Status New: 'Failed' Previous: 'Running'
+97s         Normal    SuccessfulDelete        replicaset/frontend-655c5f6875       Deleted pod: frontend-655c5f6875-jnhqm
+97s         Normal    Killing                 pod/frontend-655c5f6875-jnhqm        Stopping container frontend
+97s         Warning   Unhealthy               pod/frontend-655c5f6875-jnhqm        Readiness probe failed: Get "http://10.244.0.140:8000/readyz": dial tcp 10.244.0.140:8000: connect: connection refused
+97s         Normal    ScalingReplicaSet       rollout/frontend                     Scaled down ReplicaSet frontend-655c5f6875 (revision 21) from 1 to 0
+97s         Warning   RolloutAborted          rollout/frontend                     Rollout aborted update to revision 21: Background analysis phase error/failed: Metric "error-rate" assessed Failed due to failed (2) > failureLimit (1)
+97s         Warning   AnalysisRunFailed       analysisrun/frontend-655c5f6875-21   Analysis Completed. Result: Failed
+97s         Normal    MetricSuccessful        analysisrun/frontend-655c5f6875-21   Metric 'p95-latency' Completed. Result: Successful
+97s         Warning   MetricFailed            analysisrun/frontend-655c5f6875-21   Metric 'error-rate' Completed. Result: Failed

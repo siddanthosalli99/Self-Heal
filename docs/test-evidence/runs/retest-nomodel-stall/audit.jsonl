@@ -1,0 +1,7 @@
+{"ts": 1798001219.77, "event": "alert_received", "incident": "e97c5d29", "alert": "DemoWorkerQueueBacklog", "service": "worker", "status": "firing"}
+{"ts": 1798001233.291, "event": "triage", "incident": "e97c5d29", "alert": "DemoWorkerQueueBacklog", "provider": "rules", "runbook": "restart-worker-requeue", "service": "worker", "confidence": 0.5, "root_cause": "unknown (rule-based, no diagnosis)", "tokens": 0, "seconds": 10.1, "fallbacks": ["groq: ConnectError: [Errno 101] Network is unreachable"]}
+{"ts": 1798001233.303, "event": "action_started", "dry_run": false, "incident": "e97c5d29", "alert": "DemoWorkerQueueBacklog", "runbook": "restart-worker-requeue", "service": "worker"}
+{"ts": 1798001233.305, "event": "requeued", "jobs": 1, "incident": "e97c5d29", "alert": "DemoWorkerQueueBacklog", "runbook": "restart-worker-requeue", "service": "worker"}
+{"ts": 1798001233.336, "event": "action_done", "incident": "e97c5d29", "alert": "DemoWorkerQueueBacklog", "runbook": "restart-worker-requeue", "service": "worker"}
+{"ts": 1798001279.773, "event": "alert_received", "incident": "89d04715", "alert": "DemoWorkerQueueBacklog", "service": "worker", "status": "resolved"}
+{"ts": 1798001338.436, "event": "verified", "incident": "e97c5d29", "alert": "DemoWorkerQueueBacklog", "runbook": "restart-worker-requeue", "service": "worker"}

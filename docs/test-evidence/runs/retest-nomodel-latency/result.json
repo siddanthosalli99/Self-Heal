@@ -1,0 +1,153 @@
+{
+ "tag": "retest-nomodel-latency",
+ "fault": "latency",
+ "service": "api",
+ "fault_on": "2026-12-23T04:32:45Z",
+ "pod": "api-645bbbd56b-5ztbh",
+ "expected_alert": "DemoHighLatency/api",
+ "time_to_alert_s": 82,
+ "first_alert_s": 82,
+ "alerts_fired_s": {
+  "DemoHighLatency/api": 82,
+  "DemoHighLatency/frontend": 82
+ },
+ "alerts_cleared_s": {
+  "DemoHighLatency/frontend": 141,
+  "DemoHighLatency/api": 157
+ },
+ "user_impact_from_s": 1.7,
+ "recovered_s": 111.6,
+ "quiet_and_verified": true,
+ "switches_after": {
+  "frontend": [],
+  "api": [],
+  "worker": []
+ },
+ "human_clicks": 0,
+ "max_queue": 0,
+ "engine": [
+  {
+   "s": 14.7,
+   "event": "alert_received",
+   "incident": "bbcc5d96",
+   "alert": "DemoCrashLooping",
+   "service": "frontend",
+   "status": "resolved"
+  },
+  {
+   "s": 89.6,
+   "event": "alert_received",
+   "incident": "8e1bea04",
+   "alert": "DemoHighLatency",
+   "service": "api",
+   "status": "firing"
+  },
+  {
+   "s": 89.6,
+   "event": "alert_received",
+   "incident": "01b5eb24",
+   "alert": "DemoHighLatency",
+   "service": "frontend",
+   "status": "firing"
+  },
+  {
+   "s": 103.9,
+   "event": "triage",
+   "incident": "01b5eb24",
+   "alert": "DemoHighLatency",
+   "provider": "rules",
+   "runbook": "restart-service",
+   "service": "frontend",
+   "confidence": 0.5,
+   "root_cause": "unknown (rule-based, no diagnosis)",
+   "tokens": 0,
+   "seconds": 10.1,
+   "fallbacks": [
+    "groq: ConnectError: [Errno 101] Network is unreachable"
+   ]
+  },
+  {
+   "s": 103.9,
+   "event": "triage",
+   "incident": "8e1bea04",
+   "alert": "DemoHighLatency",
+   "provider": "rules",
+   "runbook": "restart-service",
+   "service": "api",
+   "confidence": 0.5,
+   "root_cause": "unknown (rule-based, no diagnosis)",
+   "tokens": 0,
+   "seconds": 10.1,
+   "fallbacks": [
+    "groq: ConnectError: [Errno 101] Network is unreachable"
+   ]
+  },
+  {
+   "s": 104.0,
+   "event": "action_started",
+   "dry_run": false,
+   "incident": "8e1bea04",
+   "alert": "DemoHighLatency",
+   "runbook": "restart-service",
+   "service": "api"
+  },
+  {
+   "s": 104.0,
+   "event": "action_started",
+   "dry_run": false,
+   "incident": "01b5eb24",
+   "alert": "DemoHighLatency",
+   "runbook": "restart-service",
+   "service": "frontend"
+  },
+  {
+   "s": 104.0,
+   "event": "action_done",
+   "incident": "8e1bea04",
+   "alert": "DemoHighLatency",
+   "runbook": "restart-service",
+   "service": "api"
+  },
+  {
+   "s": 104.0,
+   "event": "action_done",
+   "incident": "01b5eb24",
+   "alert": "DemoHighLatency",
+   "runbook": "restart-service",
+   "service": "frontend"
+  },
+  {
+   "s": 149.6,
+   "event": "alert_received",
+   "incident": "ed457fc2",
+   "alert": "DemoHighLatency",
+   "service": "frontend",
+   "status": "resolved"
+  },
+  {
+   "s": 209.4,
+   "event": "verified",
+   "incident": "01b5eb24",
+   "alert": "DemoHighLatency",
+   "runbook": "restart-service",
+   "service": "frontend"
+  },
+  {
+   "s": 209.6,
+   "event": "alert_received",
+   "incident": "1defd744",
+   "alert": "DemoHighLatency",
+   "service": "api",
+   "status": "resolved"
+  },
+  {
+   "s": 224.4,
+   "event": "verified",
+   "incident": "8e1bea04",
+   "alert": "DemoHighLatency",
+   "runbook": "restart-service",
+   "service": "api"
+  }
+ ],
+ "result": "PASS"
+}

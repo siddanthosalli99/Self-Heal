@@ -1,0 +1,17 @@
+12:12:54 waiting: alerts {'DemoHighErrorRate/frontend': 'pending', 'DemoHighErrorRate/api': 'pending', 'DemoHighLatency/frontend': 'pending', 'DemoHighLatency/api': 'pending'}
+12:13:25 waiting: alerts {'DemoHighErrorRate/frontend': 'pending', 'DemoHighLatency/frontend': 'pending'}
+12:14:09 === retest-bad-deploy: pushed bad commit e23211e at 2026-12-23T06:44:09Z
+12:14:09   +0.2s {"rollout": {"phase": "Healthy", "abort": false, "canary": false, "message": ""}, "pods": {"frontend-5975d6b75f-mmjst": [true, 0, null]}, "alerts": {}}
+12:14:13   +4.4s {"rollout": {"phase": "Progressing", "abort": false, "canary": true, "message": "old replicas are pending termination"}, "pods": {"frontend-5975d6b75f-mmjst": [true, 0, null], "frontend-655c5f6875-jnhqm": [false, 0, null]}, "alerts": {}}
+12:14:17   +8.6s {"rollout": {"phase": "Paused", "abort": false, "canary": true, "message": "CanaryPauseStep"}, "pods": {"frontend-5975d6b75f-mmjst": [true, 0, null], "frontend-655c5f6875-jnhqm": [true, 0, null]}, "alerts": {}}
+12:15:08   +59.5s {"rollout": {"phase": "Paused", "abort": false, "canary": true, "message": "CanaryPauseStep"}, "pods": {"frontend-5975d6b75f-mmjst": [true, 0, null], "frontend-655c5f6875-jnhqm": [true, 0, null]}, "alerts": {"DemoHighErrorRate/frontend": "pending"}}
+12:15:51   +101.9s {"rollout": {"phase": "Degraded", "abort": true, "canary": true, "message": "RolloutAborted: Rollout aborted update to revision 21: Background analysis phase error/failed: Metric \"error-rate\" assessed Failed due to failed (2) > failureLi"}, "pods": {"frontend-5975d6b75f-mmjst": [true, 0, null]}, "alerts": {"DemoHighErrorRate/frontend": "pending"}}
+12:16:07   +118.8s {"rollout": {"phase": "Degraded", "abort": true, "canary": true, "message": "RolloutAborted: Rollout aborted update to revision 21: Background analysis phase error/failed: Metric \"error-rate\" assessed Failed due to failed (2) > failureLi"}, "pods": {"frontend-5975d6b75f-mmjst": [true, 0, null]}, "alerts": {"DemoHighErrorRate/frontend": "firing"}}
+12:16:37   +148.5s {"rollout": {"phase": "Degraded", "abort": true, "canary": true, "message": "RolloutAborted: Rollout aborted update to revision 21: Background analysis phase error/failed: Metric \"error-rate\" assessed Failed due to failed (2) > failureLi"}, "pods": {"frontend-5975d6b75f-mmjst": [true, 0, null]}, "alerts": {}}
+12:17:24   PASS (rolled back): canary +4.4s, aborted +101.9s, 21/195 bad probes
+12:17:24     125.6 alert_received DemoHighErrorRate None frontend 
+12:17:24     127.6 triage DemoHighErrorRate abort-rollout frontend Bad frontend release (canary) causing errors, triggering error-rate metric failure
+12:17:24     128.1 blocked DemoHighErrorRate abort-rollout frontend rate limit: 6 actions in the last hour
+12:17:24     128.1 blocked DemoHighErrorRate restart-service frontend rate limit: 6 actions in the last hour
+12:17:24     185.6 alert_received DemoHighErrorRate None frontend 
+12:17:26   reverted and pushed e7397ab

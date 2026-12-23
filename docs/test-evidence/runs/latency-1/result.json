@@ -1,0 +1,127 @@
+{
+ "tag": "latency-1",
+ "fault": "latency",
+ "service": "api",
+ "fault_on": "2026-12-22T11:54:24Z",
+ "pod": "api-57cb9bf848-d9j2d",
+ "expected_alert": "DemoHighLatency/api",
+ "time_to_alert_s": 98,
+ "first_alert_s": 98,
+ "alerts_fired_s": {
+  "DemoHighLatency/frontend": 98,
+  "DemoHighLatency/api": 98
+ },
+ "alerts_cleared_s": {
+  "DemoHighLatency/api": 156,
+  "DemoHighLatency/frontend": 173
+ },
+ "user_impact_from_s": 2.4,
+ "recovered_s": 106.9,
+ "quiet_and_verified": true,
+ "switches_after": {
+  "frontend": [],
+  "api": [],
+  "worker": []
+ },
+ "human_clicks": 0,
+ "max_queue": 0,
+ "engine": [
+  {
+   "s": 95.5,
+   "event": "alert_received",
+   "incident": "f0e7bbf1",
+   "alert": "DemoHighLatency",
+   "service": "api",
+   "status": "firing"
+  },
+  {
+   "s": 95.5,
+   "event": "alert_received",
+   "incident": "1f86171d",
+   "alert": "DemoHighLatency",
+   "service": "frontend",
+   "status": "firing"
+  },
+  {
+   "s": 98.5,
+   "event": "triage",
+   "incident": "1f86171d",
+   "alert": "DemoHighLatency",
+   "provider": "groq/openai/gpt-oss-120b",
+   "runbook": "restart-service",
+   "service": "api",
+   "confidence": 0.78,
+   "root_cause": "api pod OOMKilled and recent restart causing degraded response times that affect frontend latency",
+   "tokens": 1704,
+   "seconds": 1.3,
+   "fallbacks": []
+  },
+  {
+   "s": 98.7,
+   "event": "triage",
+   "incident": "f0e7bbf1",
+   "alert": "DemoHighLatency",
+   "provider": "groq/openai/gpt-oss-120b",
+   "runbook": "restart-service",
+   "service": "api",
+   "confidence": 0.8,
+   "root_cause": "Recent OOMKilled restart of the api pod introduced latency spikes",
+   "tokens": 1906,
+   "seconds": 1.6,
+   "fallbacks": []
+  },
+  {
+   "s": 99.1,
+   "event": "approval_requested",
+   "incident": "1f86171d",
+   "alert": "DemoHighLatency",
+   "runbook": "restart-service",
+   "service": "api",
+   "ai": true,
+   "approval": "d6e78f93f7bb",
+   "expires": 1797941283
+  },
+  {
+   "s": 99.2,
+   "event": "action_started",
+   "dry_run": false,
+   "incident": "f0e7bbf1",
+   "alert": "DemoHighLatency",
+   "runbook": "restart-service",
+   "service": "api"
+  },
+  {
+   "s": 99.2,
+   "event": "action_done",
+   "incident": "f0e7bbf1",
+   "alert": "DemoHighLatency",
+   "runbook": "restart-service",
+   "service": "api"
+  },
+  {
+   "s": 155.5,
+   "event": "alert_received",
+   "incident": "db576e11",
+   "alert": "DemoHighLatency",
+   "service": "api",
+   "status": "resolved"
+  },
+  {
+   "s": 215.5,
+   "event": "alert_received",
+   "incident": "ec0cda1a",
+   "alert": "DemoHighLatency",
+   "service": "frontend",
+   "status": "resolved"
+  },
+  {
+   "s": 219.3,
+   "event": "verified",
+   "incident": "f0e7bbf1",
+   "alert": "DemoHighLatency",
+   "runbook": "restart-service",
+   "service": "api"
+  }
+ ],
+ "result": "PASS"
+}

@@ -1,0 +1,12 @@
+{"ts": 1797956759.789, "event": "alert_received", "incident": "739c3836", "alert": "DemoHighErrorRate", "service": "frontend", "status": "firing"}
+{"ts": 1797956760.616, "event": "triage", "incident": "739c3836", "alert": "DemoHighErrorRate", "provider": "rules", "runbook": "restart-service", "service": "frontend", "confidence": 0.5, "root_cause": "unknown (rule-based, no diagnosis)", "tokens": 0, "seconds": 0.0, "fallbacks": ["groq: daily cap of 30 calls reached"]}
+{"ts": 1797956760.629, "event": "action_started", "dry_run": false, "incident": "739c3836", "alert": "DemoHighErrorRate", "runbook": "restart-service", "service": "frontend"}
+{"ts": 1797956760.667, "event": "action_done", "incident": "739c3836", "alert": "DemoHighErrorRate", "runbook": "restart-service", "service": "frontend"}
+{"ts": 1797956774.79, "event": "alert_received", "incident": "4df234ab", "alert": "DemoHighErrorRate", "service": "api", "status": "firing"}
+{"ts": 1797956775.385, "event": "triage", "incident": "4df234ab", "alert": "DemoHighErrorRate", "provider": "rules", "runbook": "restart-service", "service": "api", "confidence": 0.5, "root_cause": "unknown (rule-based, no diagnosis)", "tokens": 0, "seconds": 0.0, "fallbacks": ["groq: daily cap of 30 calls reached"]}
+{"ts": 1797956775.4, "event": "action_started", "dry_run": false, "incident": "4df234ab", "alert": "DemoHighErrorRate", "runbook": "restart-service", "service": "api"}
+{"ts": 1797956775.42, "event": "action_done", "incident": "4df234ab", "alert": "DemoHighErrorRate", "runbook": "restart-service", "service": "api"}
+{"ts": 1797956879.791, "event": "alert_received", "incident": "4fef67ec", "alert": "DemoHighErrorRate", "service": "frontend", "status": "resolved"}
+{"ts": 1797956894.79, "event": "alert_received", "incident": "8bdb0abf", "alert": "DemoHighErrorRate", "service": "api", "status": "resolved"}
+{"ts": 1797956895.527, "event": "verified", "incident": "4df234ab", "alert": "DemoHighErrorRate", "runbook": "restart-service", "service": "api"}
+{"ts": 1797956925.818, "event": "verified", "incident": "739c3836", "alert": "DemoHighErrorRate", "runbook": "restart-service", "service": "frontend"}

@@ -1,0 +1,127 @@
+{
+ "tag": "retest-errors",
+ "fault": "errors",
+ "service": "api",
+ "fault_on": "2026-12-23T04:57:50Z",
+ "pod": "api-645bbbd56b-v9znz",
+ "expected_alert": "DemoHighErrorRate/api",
+ "time_to_alert_s": 107,
+ "first_alert_s": 90,
+ "alerts_fired_s": {
+  "DemoHighErrorRate/frontend": 90,
+  "DemoHighErrorRate/api": 107
+ },
+ "alerts_cleared_s": {
+  "DemoHighErrorRate/api": 166,
+  "DemoHighErrorRate/frontend": 182
+ },
+ "user_impact_from_s": 3.5,
+ "recovered_s": 128.6,
+ "quiet_and_verified": true,
+ "switches_after": {
+  "frontend": [],
+  "api": [],
+  "worker": []
+ },
+ "human_clicks": 0,
+ "max_queue": 0,
+ "engine": [
+  {
+   "s": 98.9,
+   "event": "alert_received",
+   "incident": "525a012e",
+   "alert": "DemoHighErrorRate",
+   "service": "frontend",
+   "status": "firing"
+  },
+  {
+   "s": 101.3,
+   "event": "triage",
+   "incident": "525a012e",
+   "alert": "DemoHighErrorRate",
+   "provider": "groq/openai/gpt-oss-120b",
+   "runbook": "restart-service",
+   "service": "api",
+   "confidence": 0.78,
+   "root_cause": "API service is returning 500 Internal Server Errors, leading to high error_ratio on both API and frontend",
+   "tokens": 1821,
+   "seconds": 1.7,
+   "fallbacks": []
+  },
+  {
+   "s": 101.9,
+   "event": "approval_requested",
+   "incident": "525a012e",
+   "alert": "DemoHighErrorRate",
+   "runbook": "restart-service",
+   "service": "api",
+   "ai": true,
+   "approval": "3db145645806",
+   "expires": 1798002693
+  },
+  {
+   "s": 113.9,
+   "event": "alert_received",
+   "incident": "c9fbf405",
+   "alert": "DemoHighErrorRate",
+   "service": "api",
+   "status": "firing"
+  },
+  {
+   "s": 116.2,
+   "event": "triage",
+   "incident": "c9fbf405",
+   "alert": "DemoHighErrorRate",
+   "provider": "groq/openai/gpt-oss-120b",
+   "runbook": "none",
+   "service": "api",
+   "confidence": 0.73,
+   "root_cause": "API is returning 500 errors, likely due to a recent code issue rather than a downstream dependency",
+   "tokens": 1694,
+   "seconds": 1.6,
+   "fallbacks": []
+  },
+  {
+   "s": 116.6,
+   "event": "action_started",
+   "dry_run": false,
+   "incident": "c9fbf405",
+   "alert": "DemoHighErrorRate",
+   "runbook": "restart-service",
+   "service": "api"
+  },
+  {
+   "s": 116.6,
+   "event": "action_done",
+   "incident": "c9fbf405",
+   "alert": "DemoHighErrorRate",
+   "runbook": "restart-service",
+   "service": "api"
+  },
+  {
+   "s": 173.9,
+   "event": "alert_received",
+   "incident": "8612225e",
+   "alert": "DemoHighErrorRate",
+   "service": "api",
+   "status": "resolved"
+  },
+  {
+   "s": 218.9,
+   "event": "alert_received",
+   "incident": "ccfcb12e",
+   "alert": "DemoHighErrorRate",
+   "service": "frontend",
+   "status": "resolved"
+  },
+  {
+   "s": 236.7,
+   "event": "verified",
+   "incident": "c9fbf405",
+   "alert": "DemoHighErrorRate",
+   "runbook": "restart-service",
+   "service": "api"
+  }
+ ],
+ "result": "PASS"
+}

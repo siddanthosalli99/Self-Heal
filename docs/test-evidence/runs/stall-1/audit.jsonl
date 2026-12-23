@@ -1,0 +1,7 @@
+{"ts": 1797944279.791, "event": "alert_received", "incident": "a6e1c6c5", "alert": "DemoWorkerQueueBacklog", "service": "worker", "status": "firing"}
+{"ts": 1797944281.492, "event": "triage", "incident": "a6e1c6c5", "alert": "DemoWorkerQueueBacklog", "provider": "groq/openai/gpt-oss-120b", "runbook": "restart-worker-requeue", "service": "worker", "confidence": 0.85, "root_cause": "The worker process reported a stall fault and is not processing jobs, leading to queue depth of 79", "tokens": 1363, "seconds": 1.2, "fallbacks": []}
+{"ts": 1797944282.116, "event": "action_started", "dry_run": false, "incident": "a6e1c6c5", "alert": "DemoWorkerQueueBacklog", "runbook": "restart-worker-requeue", "service": "worker"}
+{"ts": 1797944282.119, "event": "requeued", "jobs": 2, "incident": "a6e1c6c5", "alert": "DemoWorkerQueueBacklog", "runbook": "restart-worker-requeue", "service": "worker"}
+{"ts": 1797944282.152, "event": "action_done", "incident": "a6e1c6c5", "alert": "DemoWorkerQueueBacklog", "runbook": "restart-worker-requeue", "service": "worker"}
+{"ts": 1797944339.795, "event": "alert_received", "incident": "1cb2ef33", "alert": "DemoWorkerQueueBacklog", "service": "worker", "status": "resolved"}
+{"ts": 1797944387.23, "event": "verified", "incident": "a6e1c6c5", "alert": "DemoWorkerQueueBacklog", "runbook": "restart-worker-requeue", "service": "worker"}

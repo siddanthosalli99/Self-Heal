@@ -1,0 +1,162 @@
+{
+ "tag": "retest-db_exhaustion",
+ "fault": "db_exhaustion",
+ "service": "api",
+ "fault_on": "2026-12-23T05:48:50Z",
+ "pod": "api-645bbbd56b-rsv77",
+ "expected_alert": "DemoDBConnectionsExhausted/postgres",
+ "time_to_alert_s": 91,
+ "first_alert_s": 74,
+ "alerts_fired_s": {
+  "DemoHighErrorRate/frontend": 74,
+  "DemoHighLatency/frontend": 91,
+  "DemoDBConnectionsExhausted/postgres": 91
+ },
+ "alerts_cleared_s": {
+  "DemoDBConnectionsExhausted/postgres": 121,
+  "DemoHighLatency/frontend": 150,
+  "DemoHighErrorRate/frontend": 167
+ },
+ "user_impact_from_s": 3.6,
+ "recovered_s": 114.9,
+ "quiet_and_verified": true,
+ "switches_after": {
+  "frontend": [],
+  "api": [],
+  "worker": []
+ },
+ "human_clicks": 0,
+ "max_queue": 0,
+ "engine": [
+  {
+   "s": 84.4,
+   "event": "alert_received",
+   "incident": "76bdeb5b",
+   "alert": "DemoHighErrorRate",
+   "service": "frontend",
+   "status": "firing"
+  },
+  {
+   "s": 86.2,
+   "event": "triage",
+   "incident": "76bdeb5b",
+   "alert": "DemoHighErrorRate",
+   "provider": "groq/openai/gpt-oss-120b",
+   "runbook": "restart-service",
+   "service": "api",
+   "confidence": 0.9,
+   "root_cause": "API pod was OOMKilled and failing liveness/readiness probes, causing connection refusals from frontend",
+   "tokens": 1962,
+   "seconds": 1.2,
+   "fallbacks": []
+  },
+  {
+   "s": 86.8,
+   "event": "approval_requested",
+   "incident": "76bdeb5b",
+   "alert": "DemoHighErrorRate",
+   "runbook": "restart-service",
+   "service": "api",
+   "ai": true,
+   "approval": "b2d3a590bc39",
+   "expires": 1798005737
+  },
+  {
+   "s": 99.4,
+   "event": "alert_received",
+   "incident": "5ab70e30",
+   "alert": "DemoHighLatency",
+   "service": "frontend",
+   "status": "firing"
+  },
+  {
+   "s": 99.4,
+   "event": "alert_received",
+   "incident": "1f99dc88",
+   "alert": "DemoDBConnectionsExhausted",
+   "service": "postgres",
+   "status": "firing"
+  },
+  {
+   "s": 102.3,
+   "event": "triage",
+   "incident": "5ab70e30",
+   "alert": "DemoHighLatency",
+   "provider": "groq/openai/gpt-oss-120b",
+   "runbook": "restart-service",
+   "service": "api",
+   "confidence": 0.92,
+   "root_cause": "API pod OOMKilled and failing readiness/liveness probes, making calls from frontend fail with connection refused",
+   "tokens": 1816,
+   "seconds": 1.1,
+   "fallbacks": []
+  },
+  {
+   "s": 102.8,
+   "event": "approval_requested",
+   "incident": "5ab70e30",
+   "alert": "DemoHighLatency",
+   "runbook": "restart-service",
+   "service": "api",
+   "ai": true,
+   "approval": "811323b53c72",
+   "expires": 1798005753
+  },
+  {
+   "s": 102.8,
+   "event": "triage",
+   "incident": "1f99dc88",
+   "alert": "DemoDBConnectionsExhausted",
+   "provider": "groq/openai/gpt-oss-120b",
+   "runbook": "none",
+   "service": "postgres",
+   "confidence": 0.92,
+   "root_cause": "Too many client connections (likely from the API) have saturated the PostgreSQL max connections limit, leading to connection slot exhaustion",
+   "tokens": 2347,
+   "seconds": 1.6,
+   "fallbacks": []
+  },
+  {
+   "s": 103.3,
+   "event": "action_started",
+   "dry_run": false,
+   "incident": "1f99dc88",
+   "alert": "DemoDBConnectionsExhausted",
+   "runbook": "restart-service",
+   "service": "api"
+  },
+  {
+   "s": 103.3,
+   "event": "action_done",
+   "incident": "1f99dc88",
+   "alert": "DemoDBConnectionsExhausted",
+   "runbook": "restart-service",
+   "service": "api"
+  },
+  {
+   "s": 159.4,
+   "event": "alert_received",
+   "incident": "d5b721f6",
+   "alert": "DemoDBConnectionsExhausted",
+   "service": "postgres",
+   "status": "resolved"
+  },
+  {
+   "s": 159.4,
+   "event": "alert_received",
+   "incident": "d54ffb66",
+   "alert": "DemoHighLatency",
+   "service": "frontend",
+   "status": "resolved"
+  },
+  {
+   "s": 193.4,
+   "event": "verified",
+   "incident": "1f99dc88",
+   "alert": "DemoDBConnectionsExhausted",
+   "runbook": "restart-service",
+   "service": "api"
+  }
+ ],
+ "result": "PASS"
+}

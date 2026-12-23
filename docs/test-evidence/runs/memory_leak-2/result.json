@@ -1,0 +1,62 @@
+{
+ "tag": "memory_leak-2",
+ "fault": "memory_leak",
+ "service": "api",
+ "fault_on": "2026-12-22T13:44:33Z",
+ "pod": "api-57cb9bf848-fvjmm",
+ "expected_alert": "DemoContainerOOMKilled/api",
+ "time_to_alert_s": 73,
+ "first_alert_s": 73,
+ "alerts_fired_s": {
+  "DemoContainerOOMKilled/api": 73
+ },
+ "alerts_cleared_s": {
+  "DemoContainerOOMKilled/api": 357
+ },
+ "user_impact_from_s": 39.8,
+ "recovered_s": 46.9,
+ "quiet_and_verified": true,
+ "switches_after": {
+  "frontend": [],
+  "api": [],
+  "worker": []
+ },
+ "human_clicks": 0,
+ "max_queue": 0,
+ "engine": [
+  {
+   "s": 70.9,
+   "event": "alert_received",
+   "incident": "e290facc",
+   "alert": "DemoContainerOOMKilled",
+   "service": "api",
+   "status": "firing"
+  },
+  {
+   "s": 72.9,
+   "event": "triage",
+   "incident": "e290facc",
+   "alert": "DemoContainerOOMKilled",
+   "provider": "groq/openai/gpt-oss-120b",
+   "runbook": "restart-service",
+   "service": "api",
+   "confidence": 0.92,
+   "root_cause": "Memory leak in the api service caused it to consume all allocated memory and be OOMKilled.",
+   "tokens": 1800,
+   "seconds": 1.4,
+   "fallbacks": []
+  },
+  {
+   "s": 73.4,
+   "event": "approval_requested",
+   "incident": "e290facc",
+   "alert": "DemoContainerOOMKilled",
+   "runbook": "restart-service",
+   "service": "api",
+   "ai": true,
+   "approval": "f28dc7f8df28",
+   "expires": 1797947867
+  }
+ ],
+ "result": "PASS"
+}

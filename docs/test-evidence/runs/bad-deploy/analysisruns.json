@@ -1,0 +1,92 @@
+[
+ {
+  "name": "frontend-7b8968cf44-9",
+  "created": "2026-12-22T13:11:04Z",
+  "status": {
+   "completedAt": "2026-12-22T13:12:34Z",
+   "dryRunSummary": {},
+   "message": "Metric \"error-rate\" assessed Failed due to failed (2) > failureLimit (1)",
+   "metricResults": [
+    {
+     "consecutiveSuccess": 4,
+     "count": 4,
+     "measurements": [
+      {
+       "finishedAt": "2026-12-22T13:11:04Z",
+       "phase": "Successful",
+       "startedAt": "2026-12-22T13:11:04Z",
+       "value": "[0]"
+      },
+      {
+       "finishedAt": "2026-12-22T13:11:34Z",
+       "phase": "Successful",
+       "startedAt": "2026-12-22T13:11:34Z",
+       "value": "[0.04843108639881729]"
+      },
+      {
+       "finishedAt": "2026-12-22T13:12:04Z",
+       "phase": "Successful",
+       "startedAt": "2026-12-22T13:12:04Z",
+       "value": "[0.04827988667621055]"
+      },
+      {
+       "finishedAt": "2026-12-22T13:12:34Z",
+       "phase": "Successful",
+       "startedAt": "2026-12-22T13:12:34Z",
+       "value": "[0.048375]"
+      }
+     ],
+     "metadata": {
+      "ResolvedPrometheusQuery": "histogram_quantile(0.95, sum by (le) (rate(http_request_duration_seconds_bucket{namespace=\"demo\",service=\"frontend\",pod=~\"frontend-7b8968cf44-.*\",path!~\"/healthz|/readyz|/metrics|/faults.*\"}[1m])))\nor vector(0)\n"
+     },
+     "name": "p95-latency",
+     "phase": "Successful",
+     "successful": 4
+    },
+    {
+     "count": 4,
+     "failed": 2,
+     "measurements": [
+      {
+       "finishedAt": "2026-12-22T13:11:04Z",
+       "phase": "Successful",
+       "startedAt": "2026-12-22T13:11:04Z",
+       "value": "[0]"
+      },
+      {
+       "finishedAt": "2026-12-22T13:11:34Z",
+       "phase": "Successful",
+       "startedAt": "2026-12-22T13:11:34Z",
+       "value": "[0]"
+      },
+      {
+       "finishedAt": "2026-12-22T13:12:04Z",
+       "phase": "Failed",
+       "startedAt": "2026-12-22T13:12:04Z",
+       "value": "[0.406404415067702]"
+      },
+      {
+       "finishedAt": "2026-12-22T13:12:34Z",
+       "phase": "Failed",
+       "startedAt": "2026-12-22T13:12:34Z",
+       "value": "[0.49230769230769234]"
+      }
+     ],
+     "metadata": {
+      "ResolvedPrometheusQuery": "(sum(rate(http_requests_total{namespace=\"demo\",service=\"frontend\",pod=~\"frontend-7b8968cf44-.*\",status=~\"5..\",path!~\"/healthz|/readyz|/metrics|/faults.*\"}[1m]))\n  / sum(rate(http_requests_total{namespace=\"demo\",service=\"frontend\",pod=~\"frontend-7b8968cf44-.*\",path!~\"/healthz|/readyz|/metrics|/faults.*\"}[1m])))\nor vector(0)\n"
+     },
+     "name": "error-rate",
+     "phase": "Failed",
+     "successful": 2
+    }
+   ],
+   "phase": "Failed",
+   "runSummary": {
+    "count": 2,
+    "failed": 1,
+    "successful": 1
+   },
+   "startedAt": "2026-12-22T13:11:04Z"
+  }
+ }
+]

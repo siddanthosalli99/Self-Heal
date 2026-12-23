@@ -1,0 +1,21 @@
+21:58:55 === db_exhaustion-3: db_exhaustion on api
+21:58:56 waiting: cooldown from the previous run
+22:06:31 waiting: rate limit: more than 3 of 6 actions used this hour
+22:44:13   fault ON in api-57cb9bf848-5glx2 at 2026-12-22T17:14:10Z
+22:45:33   +83s FIRING DemoDBConnectionsExhausted/postgres
+22:45:46   +96s FIRING DemoHighErrorRate/frontend
+22:46:03   +113s FIRING DemoHighLatency/frontend
+22:46:03   +113s cleared DemoDBConnectionsExhausted/postgres
+22:46:32   +142s cleared DemoHighLatency/frontend
+22:46:45   +155s cleared DemoHighErrorRate/frontend
+22:47:55   PASS: alert +83s, recovered +102.2s, switches {'frontend': [], 'api': [], 'worker': []}
+22:47:55     80.2 triage DemoDBConnectionsExhausted restart-service api rules unknown (rule-based, no diagnosis)
+22:47:55     80.3 action_started DemoDBConnectionsExhausted restart-service api  
+22:47:55     80.3 action_done DemoDBConnectionsExhausted restart-service api  
+22:47:55     95.1 triage DemoHighErrorRate restart-service frontend rules unknown (rule-based, no diagnosis)
+22:47:55     95.1 action_started DemoHighErrorRate restart-service frontend  
+22:47:55     95.1 action_done DemoHighErrorRate restart-service frontend  
+22:47:55     109.9 triage DemoHighLatency restart-service frontend rules unknown (rule-based, no diagnosis)
+22:47:55     109.9 blocked DemoHighLatency restart-service frontend  another action on this service is still running
+22:47:55     170.4 verified DemoDBConnectionsExhausted restart-service api  
+22:47:55     215.2 verified DemoHighErrorRate restart-service frontend  

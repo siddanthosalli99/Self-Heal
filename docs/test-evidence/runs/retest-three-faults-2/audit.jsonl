@@ -1,0 +1,21 @@
+{"ts": 1798007084.774, "event": "alert_received", "incident": "d518aaf4", "alert": "DemoHighErrorRate", "service": "frontend", "status": "firing"}
+{"ts": 1798007087.202, "event": "triage", "incident": "d518aaf4", "alert": "DemoHighErrorRate", "provider": "groq/openai/gpt-oss-120b", "runbook": "restart-service", "service": "api", "confidence": 0.86, "root_cause": "API service is experiencing a high error ratio (38.6%) leading to 500 responses for frontend requests", "tokens": 1815, "seconds": 1.2, "fallbacks": []}
+{"ts": 1798007087.739, "event": "approval_requested", "incident": "d518aaf4", "alert": "DemoHighErrorRate", "runbook": "restart-service", "service": "api", "ai": true, "approval": "86f11e437fb4", "expires": 1798007808}
+{"ts": 1798007099.767, "event": "alert_received", "incident": "ba1313a4", "alert": "DemoWorkerQueueBacklog", "service": "worker", "status": "firing"}
+{"ts": 1798007099.767, "event": "alert_received", "incident": "c9bd1553", "alert": "DemoHighErrorRate", "service": "api", "status": "firing"}
+{"ts": 1798007101.536, "event": "triage", "incident": "ba1313a4", "alert": "DemoWorkerQueueBacklog", "provider": "groq/openai/gpt-oss-120b", "runbook": "restart-worker-requeue", "service": "worker", "confidence": 0.78, "root_cause": "Worker pod is not processing jobs, leading to a growing jobs queue", "tokens": 1627, "seconds": 1.2, "fallbacks": []}
+{"ts": 1798007101.539, "event": "triage", "incident": "c9bd1553", "alert": "DemoHighErrorRate", "provider": "groq/openai/gpt-oss-120b", "runbook": "restart-worker-requeue", "service": "worker", "confidence": 0.88, "root_cause": "Worker service is stuck/not processing jobs, leading to queue buildup and API 500 errors.", "tokens": 1676, "seconds": 1.2, "fallbacks": []}
+{"ts": 1798007101.899, "event": "approval_requested", "incident": "c9bd1553", "alert": "DemoHighErrorRate", "runbook": "restart-worker-requeue", "service": "worker", "ai": true, "approval": "b92cb421b01a", "expires": 1798007822}
+{"ts": 1798007101.984, "event": "action_started", "dry_run": false, "incident": "ba1313a4", "alert": "DemoWorkerQueueBacklog", "runbook": "restart-worker-requeue", "service": "worker"}
+{"ts": 1798007101.985, "event": "requeued", "jobs": 1, "incident": "ba1313a4", "alert": "DemoWorkerQueueBacklog", "runbook": "restart-worker-requeue", "service": "worker"}
+{"ts": 1798007102.0, "event": "action_done", "incident": "ba1313a4", "alert": "DemoWorkerQueueBacklog", "runbook": "restart-worker-requeue", "service": "worker"}
+{"ts": 1798007159.772, "event": "alert_received", "incident": "e9fa0018", "alert": "DemoWorkerQueueBacklog", "service": "worker", "status": "resolved"}
+{"ts": 1798007192.063, "event": "verified", "incident": "ba1313a4", "alert": "DemoWorkerQueueBacklog", "runbook": "restart-worker-requeue", "service": "worker"}
+{"ts": 1798007192.495, "event": "approval_expired", "incident": "c9bd1553", "alert": "DemoHighErrorRate", "runbook": "restart-worker-requeue", "service": "worker", "approval": "b92cb421b01a", "reason": "the suggested fix already ran and the alert is still firing"}
+{"ts": 1798007192.506, "event": "action_started", "dry_run": false, "incident": "c9bd1553", "alert": "DemoHighErrorRate", "runbook": "restart-service", "service": "api"}
+{"ts": 1798007192.612, "event": "action_done", "incident": "c9bd1553", "alert": "DemoHighErrorRate", "runbook": "restart-service", "service": "api"}
+{"ts": 1798007279.772, "event": "alert_received", "incident": "726f056a", "alert": "DemoHighErrorRate", "service": "api", "status": "resolved"}
+{"ts": 1798007312.704, "event": "verified", "incident": "c9bd1553", "alert": "DemoHighErrorRate", "runbook": "restart-service", "service": "api"}
+{"ts": 1798007313.245, "event": "approval_expired", "incident": "d518aaf4", "alert": "DemoHighErrorRate", "runbook": "restart-service", "service": "api", "approval": "86f11e437fb4", "reason": "the suggested fix already ran and the alert is still firing"}
+{"ts": 1798007313.255, "event": "action_started", "dry_run": false, "incident": "d518aaf4", "alert": "DemoHighErrorRate", "runbook": "restart-service", "service": "frontend"}
+{"ts": 1798007313.268, "event": "action_done", "incident": "d518aaf4", "alert": "DemoHighErrorRate", "runbook": "restart-service", "service": "frontend"}

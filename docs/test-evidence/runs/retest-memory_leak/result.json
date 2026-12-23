@@ -1,0 +1,62 @@
+{
+ "tag": "retest-memory_leak",
+ "fault": "memory_leak",
+ "service": "api",
+ "fault_on": "2026-12-23T05:35:03Z",
+ "pod": "api-645bbbd56b-rsv77",
+ "expected_alert": "DemoContainerOOMKilled/api",
+ "time_to_alert_s": 65,
+ "first_alert_s": 65,
+ "alerts_fired_s": {
+  "DemoContainerOOMKilled/api": 65
+ },
+ "alerts_cleared_s": {
+  "DemoContainerOOMKilled/api": 351
+ },
+ "user_impact_from_s": 40.5,
+ "recovered_s": 52.7,
+ "quiet_and_verified": true,
+ "switches_after": {
+  "frontend": [],
+  "api": [],
+  "worker": []
+ },
+ "human_clicks": 0,
+ "max_queue": 0,
+ "engine": [
+  {
+   "s": 71.7,
+   "event": "alert_received",
+   "incident": "edf276ed",
+   "alert": "DemoContainerOOMKilled",
+   "service": "api",
+   "status": "firing"
+  },
+  {
+   "s": 73.2,
+   "event": "triage",
+   "incident": "edf276ed",
+   "alert": "DemoContainerOOMKilled",
+   "provider": "groq/openai/gpt-oss-120b",
+   "runbook": "scale-up",
+   "service": "api",
+   "confidence": 0.78,
+   "root_cause": "The api container exceeded its memory limit, causing an OOM kill and liveness/readiness failures",
+   "tokens": 1551,
+   "seconds": 1.0,
+   "fallbacks": []
+  },
+  {
+   "s": 74.0,
+   "event": "approval_requested",
+   "incident": "edf276ed",
+   "alert": "DemoContainerOOMKilled",
+   "runbook": "scale-up",
+   "service": "api",
+   "ai": true,
+   "approval": "e0f52e68aa86",
+   "expires": 1798004897
+  }
+ ],
+ "result": "PASS"
+}

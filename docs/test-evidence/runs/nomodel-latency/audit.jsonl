@@ -1,0 +1,12 @@
+{"ts": 1797994709.771, "event": "alert_received", "incident": "ad1a7982", "alert": "DemoHighLatency", "service": "frontend", "status": "firing"}
+{"ts": 1797994709.772, "event": "alert_received", "incident": "c0bd02b1", "alert": "DemoHighLatency", "service": "api", "status": "firing"}
+{"ts": 1797994769.847, "event": "triage_failed", "incident": "c0bd02b1", "alert": "DemoHighLatency", "error": "timed out"}
+{"ts": 1797994769.865, "event": "action_started", "dry_run": false, "incident": "c0bd02b1", "alert": "DemoHighLatency", "runbook": "restart-service", "service": "api"}
+{"ts": 1797994769.911, "event": "triage_failed", "incident": "ad1a7982", "alert": "DemoHighLatency", "error": "timed out"}
+{"ts": 1797994769.974, "event": "action_done", "incident": "c0bd02b1", "alert": "DemoHighLatency", "runbook": "restart-service", "service": "api"}
+{"ts": 1797994770.007, "event": "action_started", "dry_run": false, "incident": "ad1a7982", "alert": "DemoHighLatency", "runbook": "restart-service", "service": "frontend"}
+{"ts": 1797994770.025, "event": "action_done", "incident": "ad1a7982", "alert": "DemoHighLatency", "runbook": "restart-service", "service": "frontend"}
+{"ts": 1797994829.777, "event": "alert_received", "incident": "2f02af61", "alert": "DemoHighLatency", "service": "api", "status": "resolved"}
+{"ts": 1797994829.778, "event": "alert_received", "incident": "daf7725e", "alert": "DemoHighLatency", "service": "frontend", "status": "resolved"}
+{"ts": 1797994875.107, "event": "verified", "incident": "ad1a7982", "alert": "DemoHighLatency", "runbook": "restart-service", "service": "frontend"}
+{"ts": 1797994890.078, "event": "verified", "incident": "c0bd02b1", "alert": "DemoHighLatency", "runbook": "restart-service", "service": "api"}

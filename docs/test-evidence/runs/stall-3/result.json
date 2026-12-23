@@ -1,0 +1,95 @@
+{
+ "tag": "stall-3",
+ "fault": "stall",
+ "service": "worker",
+ "fault_on": "2026-12-22T15:59:34Z",
+ "pod": "worker-8489cbbcbd-bcf86",
+ "expected_alert": "DemoWorkerQueueBacklog/worker",
+ "time_to_alert_s": 102,
+ "first_alert_s": 102,
+ "alerts_fired_s": {
+  "DemoWorkerQueueBacklog/worker": 102
+ },
+ "alerts_cleared_s": {
+  "DemoWorkerQueueBacklog/worker": 131
+ },
+ "user_impact_from_s": 9.9,
+ "recovered_s": 110.5,
+ "quiet_and_verified": true,
+ "switches_after": {
+  "frontend": [],
+  "api": [],
+  "worker": []
+ },
+ "human_clicks": 0,
+ "max_queue": 98,
+ "engine": [
+  {
+   "s": 99.8,
+   "event": "alert_received",
+   "incident": "f560c828",
+   "alert": "DemoWorkerQueueBacklog",
+   "service": "worker",
+   "status": "firing"
+  },
+  {
+   "s": 100.3,
+   "event": "triage",
+   "incident": "f560c828",
+   "alert": "DemoWorkerQueueBacklog",
+   "provider": "rules",
+   "runbook": "restart-worker-requeue",
+   "service": "worker",
+   "confidence": 0.5,
+   "root_cause": "unknown (rule-based, no diagnosis)",
+   "tokens": 0,
+   "seconds": 0.0,
+   "fallbacks": [
+    "groq: daily cap of 30 calls reached"
+   ]
+  },
+  {
+   "s": 100.4,
+   "event": "action_started",
+   "dry_run": false,
+   "incident": "f560c828",
+   "alert": "DemoWorkerQueueBacklog",
+   "runbook": "restart-worker-requeue",
+   "service": "worker"
+  },
+  {
+   "s": 100.4,
+   "event": "requeued",
+   "jobs": 1,
+   "incident": "f560c828",
+   "alert": "DemoWorkerQueueBacklog",
+   "runbook": "restart-worker-requeue",
+   "service": "worker"
+  },
+  {
+   "s": 100.4,
+   "event": "action_done",
+   "incident": "f560c828",
+   "alert": "DemoWorkerQueueBacklog",
+   "runbook": "restart-worker-requeue",
+   "service": "worker"
+  },
+  {
+   "s": 159.8,
+   "event": "alert_received",
+   "incident": "3c7d71c7",
+   "alert": "DemoWorkerQueueBacklog",
+   "service": "worker",
+   "status": "resolved"
+  },
+  {
+   "s": 190.5,
+   "event": "verified",
+   "incident": "f560c828",
+   "alert": "DemoWorkerQueueBacklog",
+   "runbook": "restart-worker-requeue",
+   "service": "worker"
+  }
+ ],
+ "result": "PASS"
+}
