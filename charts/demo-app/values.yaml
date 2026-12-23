@@ -2,7 +2,7 @@
 # Argo CD (platform/argocd/apps/demo-app.yaml) deploys whatever is committed here.
 image:
   registry: ghcr.io/siddanthosalli99/
-  tag: 40134359c10093a7d6207bf678625e3e2e058e01
+  tag: e57cd38d651e5149bc7aa91d8bb3289be80c547c
   pullPolicy: IfNotPresent
 
 services:
