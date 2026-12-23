@@ -1,5 +1,6 @@
 # Checks run against Prometheus every 30 s during a canary. 2 failed checks -> rollout aborts,
-# all traffic goes back to the stable version. `or vector(0)` = no traffic counts as healthy.
+# all traffic goes back to the stable version. No traffic counts as healthy: `or vector(0)` if there never
+# was any, isNaN if it stopped (0/0; without it an idle but healthy canary was rolled back).
 # Only the canary's own pods are measured (pod names are <service>-<pod-template-hash>-<id>):
 # a service-wide query once blamed a healthy canary for the broken stable version's errors.
 apiVersion: argoproj.io/v1alpha1
@@ -12,7 +13,7 @@ spec:
     - name: error-rate
       interval: 30s
       failureLimit: 1
-      successCondition: result[0] < 0.05
+      successCondition: isNaN(result[0]) || result[0] < 0.05
       provider:
         prometheus:
           address: http://kube-prometheus-stack-prometheus.monitoring.svc:9090
@@ -23,7 +24,7 @@ spec:
     - name: p95-latency
       interval: 30s
       failureLimit: 1
-      successCondition: result[0] < 1
+      successCondition: isNaN(result[0]) || result[0] < 1
       provider:
         prometheus:
           address: http://kube-prometheus-stack-prometheus.monitoring.svc:9090
