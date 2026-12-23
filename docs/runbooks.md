@@ -35,7 +35,7 @@ Alertmanager webhook ─► rules.yaml ─► safety checks ─► low risk: run
 1. **Blast radius:** the service must be in the runbook's `targets`, and the alert must be in `rules.yaml`. These allowlists also keep webhook text out of PromQL.
 2. **One at a time per service:** no second action while one is running or verifying.
 3. **Cooldown** per runbook + service, and a **global rate limit** (6 actions/hour). Both are rebuilt from the audit log at startup, so a restart doesn't reset them.
-4. **Don't trust the webhook:** the alert must be firing in Prometheus (`ALERTS{...}`) right now.
+4. **Don't trust the webhook:** the alert must be firing in Prometheus (`ALERTS{...}`) right now. If Prometheus can't be reached, nothing runs and Slack says so.
 5. **Preconditions:** `scale-up` below `max_replicas`; `abort-rollout` only while a canary is in progress.
 
 Approval requests are re-checked when approved, because the world may have changed while waiting.
@@ -45,7 +45,7 @@ Approval requests are re-checked when approved, because the world may have chang
 Messages (fixes, blocks, escalations, approval links) go to Slack `#incidents` through an incoming webhook (SealedSecret `slack-webhook`, made with `make slack-seal`). Without it, they go to the engine log.
 
 - Link: `http://localhost:8090/approvals/<id>?token=<random>`. Run `make approvals` (port-forward) and open it.
-- Expires after 12 min (before Alertmanager re-sends the alert at 15), works once, wrong token = invalid. An AI suggestion that is rejected, or expires with the alert still firing, is replaced by the `rules.yaml` fix (same safety checks); any other request just lapses. GET only shows the request; the buttons POST, so a link preview can't approve anything.
+- Expires after 12 min (before Alertmanager re-sends the alert at 15), works once, wrong token = invalid. An AI suggestion that is blocked by a safety check, rejected, or expires with the alert still firing is replaced by the `rules.yaml` fix (same safety checks). Any other request that expires with the alert still firing does nothing, but is logged and reported in Slack. GET only shows the request; the buttons POST, so a link preview can't approve anything.
 - Pending approvals live in memory: an engine restart cancels them (the safe direction). Alertmanager re-sends a still-firing alert every 15 min, which makes a new request.
 
 ## Verify and undo
@@ -79,7 +79,7 @@ On every firing alert the engine POSTs `{alert, service, runbook catalog, rules.
 | Agent answer | What the engine does |
 |---|---|
 | same runbook + service as `rules.yaml` | normal path (low risk runs on its own) |
-| a different runbook or service, or a runbook for an alert with no rule | **waits for approval** (Slack link says "AI suggestion"); rejected or ignored → the `rules.yaml` fix, if there is one |
+| a different runbook or service, or a runbook for an alert with no rule | **waits for approval** (Slack link says "AI suggestion"); blocked, rejected or ignored → the `rules.yaml` fix, if there is one |
 | `none`, timeout, error, malformed | `rules.yaml` decides, as before |
 
 Either way the pick goes through the same `check()`: allowlisted runbook, target inside its blast radius, cooldown, rate limit, alert really firing.

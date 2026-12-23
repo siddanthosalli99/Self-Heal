@@ -264,13 +264,22 @@ def test_ai_none_failure_or_garbage_falls_back_to_rules(tmp_path, answer):
 def test_ai_pick_still_gets_the_safety_checks(tmp_path):
     eng, ops = make(tmp_path)
     ops.diagnosis = diag("restart-service", "postgres")    # outside the runbook's targets
-    assert eng.handle_alert(alert("DemoHighErrorRate", "api")) == "blocked"
-    assert ops.calls == []
+    assert eng.handle_alert(alert("DemoHighErrorRate", "api")) == "done"
+    assert ops.calls == [("restart", "api")] and "blocked" in events(tmp_path)    # rules.yaml's fix, never postgres
 
 
 def test_model_text_is_defanged_for_slack():
     out = safe("click <https://evil.example|approve> or www.evil.example now")
     assert "evil" not in out and "<" not in out
+
+
+def test_blocked_ai_suggestion_runs_the_rules_fix(tmp_path):
+    # Regression (live test 2026-12-23): AI blamed the busy worker, so the broken api was never restarted.
+    eng, ops = make(tmp_path)
+    eng.busy.add("worker")
+    ops.diagnosis = diag("restart-worker-requeue", "worker")
+    assert eng.handle_alert(alert("DemoHighErrorRate", "api")) == "done"
+    assert ops.calls == [("restart", "api")]
 
 
 def test_rejecting_an_ai_suggestion_runs_the_rules_fix(tmp_path):

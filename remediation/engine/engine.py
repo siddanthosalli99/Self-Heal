@@ -140,12 +140,14 @@ class Engine:
         """Run or queue a runbook on `service`. `alert_service` is the alert's own service label, which can
         differ (DB alert -> fix api). The AI agent's picks come through here too: same checks, and
         force_approval makes even a low-risk runbook wait for a human; `fallback` is the rules.yaml pick
-        that runs instead if the human rejects the AI's suggestion or lets the link expire."""
+        that runs instead if the AI's suggestion is blocked, rejected or left to expire."""
         alert_service = alert_service or service
         rb = self.runbooks.get(runbook_id)
         reason = "unknown runbook" if rb is None else self.check(rb, service, alert, alert_service)
         if reason:
             self.audit("blocked", incident=incident, alert=alert, runbook=runbook_id, service=service, reason=reason)
+            if fallback:     # only the AI's pick is blocked: do what rules.yaml would have done without the AI
+                return self.propose(incident, alert, *fallback, alert_service=alert_service)
             then = "No action needed yet." if reason == BUSY else "Needs a human."
             self.ops.notify(f":no_entry: {alert}: {runbook_id} on {service} blocked ({reason}). {then}")
             return "blocked"
