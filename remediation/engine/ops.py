@@ -20,6 +20,8 @@ config.load_incluster_config()
 api = client.CustomObjectsApi()
 core = client.CoreV1Api()
 valkey = redis.Redis(host=os.getenv("VALKEY_HOST", "valkey.demo"), socket_timeout=5)
+# Retries failed connections only (e.g. a DNS blip), where nothing was sent, so no message arrives twice.
+slack = httpx.Client(transport=httpx.HTTPTransport(retries=3), timeout=5)
 
 
 def _get(name):
@@ -78,7 +80,7 @@ def notify(text):
         print(f'{{"event": "notify", "text": {text!r}}}', flush=True)
         return
     try:
-        httpx.post(SLACK, json={"text": text}, timeout=5).raise_for_status()
+        slack.post(SLACK, json={"text": text}).raise_for_status()
     except httpx.HTTPError as exc:   # Slack down must never stop a fix
         # Never print exc itself: it can contain the webhook URL, which is a secret.
         status = getattr(getattr(exc, "response", None), "status_code", "no answer")

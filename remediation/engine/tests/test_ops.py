@@ -1,4 +1,5 @@
 """ops.py talks to real services; only the parts that must never leak or crash are tested here."""
+import socket
 import sys
 from pathlib import Path
 
@@ -14,7 +15,22 @@ def test_slack_errors_never_log_the_webhook_address(monkeypatch, capsys):
     import ops
     url = "https://hooks.example/services/SECRET"
     monkeypatch.setattr(ops, "SLACK", url)
-    monkeypatch.setattr(ops.httpx, "post", lambda *a, **k: httpx.Response(404, request=httpx.Request("POST", url)))
+    monkeypatch.setattr(ops.slack, "post", lambda *a, **k: httpx.Response(404, request=httpx.Request("POST", url)))
     ops.notify("hello")
     out = capsys.readouterr().out
     assert "notify_failed" in out and "404" in out and "SECRET" not in out
+
+
+def test_slack_message_survives_a_dns_blip(monkeypatch, capsys):
+    # Regression (live test 2026-12-22): one failed DNS lookup lost an approval link for good.
+    monkeypatch.setattr(kubernetes.config, "load_incluster_config", lambda: None)
+    import ops
+    lookups = []
+    def no_dns(*a, **k):
+        lookups.append(1)
+        raise socket.gaierror(-5, "No address associated with hostname")
+    monkeypatch.setattr(ops, "SLACK", "http://hooks.example/services/SECRET")
+    monkeypatch.setattr(socket, "create_connection", no_dns)
+    ops.notify("hello")
+    out = capsys.readouterr().out
+    assert len(lookups) == 4 and "notify_failed" in out and "SECRET" not in out
