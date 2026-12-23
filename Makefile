@@ -108,6 +108,8 @@ TF_BOOT    := terraform -chdir=infra/terraform/bootstrap
 TF_CLOUD   := terraform -chdir=infra/terraform/cluster
 AWS_REGION := ap-south-1
 
+# Own data dir: after `cloud-up`, .terraform remembers the S3 backend and init would sign in to AWS.
+cloud-test: export TF_DATA_DIR := .terraform/offline
 cloud-test: ## Check the Terraform code offline (creates nothing, needs no AWS account)
 	terraform fmt -check -recursive infra/terraform
 	$(TF_BOOT) init -backend=false -input=false >/dev/null && $(TF_BOOT) validate
