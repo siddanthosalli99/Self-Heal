@@ -18,6 +18,7 @@ class Settings:
     max_replicas: int = 1
     depends_on: tuple = ()        # "namespace/name"
     problem: str = ""             # why a setting could not be used
+    ai: bool = False              # may its logs and events go to the AI adviser?
 
 
 def full_name(name):
@@ -39,7 +40,7 @@ def read(labels, annotations):
     if not (replicas.isdecimal() and 1 <= int(replicas) <= 10):
         level, problem, replicas = "watch", f"max-replicas {replicas[:20]!r} is not a number from 1 to 10", "1"
     return Settings(level, labels.get(f"{PREFIX}/kind", ""), names("runbooks"), int(replicas),
-                    tuple(map(full_name, names("depends-on"))), problem)
+                    tuple(map(full_name, names("depends-on"))), problem, note("ai") == "true")
 
 
 def find_cause(service, settings_of, troubles, seen=()):

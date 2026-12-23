@@ -79,7 +79,7 @@ class Outside:
                               if alert == "ServiceOutOfMemory" else "There is no runbook for this alert.")
         # The AI may explain, and it may send a fix past a human. It can never start one that the rules would not
         pick = (rule["runbook"], service)
-        advice = self.ask_agent(incident, alert, service, pick, settings.depends_on)
+        advice = self.ask_agent(incident, alert, service, pick, settings.depends_on) if settings.ai else None
         settings = self.settings(service)            # waiting for a dependency, or for the AI, can take minutes
         if settings and settings.level != "watch" and advice and advice["runbook"] != "none" \
                 and (advice["runbook"], advice["service"]) != pick:
