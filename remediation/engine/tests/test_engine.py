@@ -191,9 +191,10 @@ def test_high_risk_waits_then_runs_once(tmp_path):
 
 
 def test_expired_approval_does_nothing(tmp_path):
-    eng, ops = make(tmp_path, approval_ttl_seconds=0)
+    eng, ops = make(tmp_path)
     eng.handle_alert(alert("DemoCrashLooping", "frontend"))
     aid, token = approval_link(ops)
+    eng.approvals[aid]["expires"] = 0
     assert eng.get_approval(aid, token) is None
     assert eng.decide(aid, token, True) == "expired"
     assert ops.calls == []
@@ -342,6 +343,42 @@ def test_click_after_expiry_still_runs_the_rules_fix(tmp_path):
     assert eng.decide(aid, token, True) == "expired"
     wait_for(lambda: ops.calls)
     assert ops.calls == [("restart", "frontend")]
+
+
+def test_unanswered_normal_approval_is_logged_and_reported(tmp_path):
+    # Regression (live test 2026-12-22): a crash-loop approval lapsed with no audit entry and no message.
+    eng, ops = make(tmp_path, approval_ttl_seconds=0.1)
+    eng.handle_alert(alert("DemoCrashLooping", "frontend"))
+    wait_for(lambda: "nobody answered" in ops.messages[-1])
+    assert ops.calls == [] and "approval_expired" in events(tmp_path)
+
+
+def test_prometheus_down_blocks_and_reports(tmp_path):
+    # Regression: the exception killed the alert's thread, so the alert vanished without a trace.
+    eng, ops = make(tmp_path)
+    ops.alert_firing = lambda *_: 1 / 0
+    assert eng.handle_alert(alert("DemoHighErrorRate", "api")) == "blocked"
+    assert ops.calls == [] and "Needs a human" in ops.messages[-1]
+
+
+def test_prometheus_blip_during_verify_is_not_a_failure(tmp_path):
+    eng, ops = make(tmp_path)
+    answers = [True, RuntimeError("blip"), False, False]      # check, then three verify polls
+    def flaky(*_):
+        a = answers.pop(0) if answers else False
+        if isinstance(a, Exception):
+            raise a
+        return a
+    ops.alert_firing = flaky
+    eng.handle_alert(alert("DemoHighErrorRate", "api"))
+    assert events(tmp_path)[-1] == "verified"
+
+
+def test_busy_service_does_not_call_a_human(tmp_path):
+    eng, ops = make(tmp_path)
+    eng.busy.add("api")
+    assert eng.handle_alert(alert("DemoHighErrorRate", "api")) == "blocked"
+    assert "human" not in ops.messages[-1]
 
 
 def test_approvals_expire_before_alertmanager_resends():

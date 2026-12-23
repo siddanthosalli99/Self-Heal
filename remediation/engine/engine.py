@@ -16,6 +16,7 @@ import yaml
 
 ACTIONS = {"restart", "restart_and_requeue", "scale_up", "abort_rollout"}
 RISKS = {"low", "medium", "high"}
+BUSY = "another action on this service is still running"
 
 
 @dataclass
@@ -145,7 +146,8 @@ class Engine:
         reason = "unknown runbook" if rb is None else self.check(rb, service, alert, alert_service)
         if reason:
             self.audit("blocked", incident=incident, alert=alert, runbook=runbook_id, service=service, reason=reason)
-            self.ops.notify(f":no_entry: {alert}: {runbook_id} on {service} blocked ({reason}). Needs a human.")
+            then = "No action needed yet." if reason == BUSY else "Needs a human."
+            self.ops.notify(f":no_entry: {alert}: {runbook_id} on {service} blocked ({reason}). {then}")
             return "blocked"
         if rb.risk == "low" and not force_approval:
             self.run(incident, alert, rb, service, alert_service)
@@ -166,19 +168,29 @@ class Engine:
         now = time.time()
         with self.lock:
             if service in self.busy:
-                return "another action on this service is still running"
+                return BUSY
             last = [ts for ts, rid, svc in self.history if rid == rb.id and svc == service]
             if last and now - max(last) < rb.cooldown_minutes * 60:
                 return f"cooldown: ran {int(now - max(last))}s ago (cooldown {rb.cooldown_minutes} min)"
             if sum(1 for ts, _, _ in self.history if now - ts < 3600) >= self.max_actions_per_hour:
                 return f"rate limit: {self.max_actions_per_hour} actions in the last hour"
-        if not self.ops.alert_firing(alert, alert_service):
-            return "alert is not firing in Prometheus (stale or fake webhook)"
-        if rb.action == "scale_up" and self.ops.replicas(service) >= rb.max_replicas:
-            return f"already at max_replicas {rb.max_replicas}"
-        if rb.action == "abort_rollout" and not self.ops.rollout_in_progress(service):
-            return "no canary in progress to abort"
+        try:
+            if not self.ops.alert_firing(alert, alert_service):
+                return "alert is not firing in Prometheus (stale or fake webhook)"
+            if rb.action == "scale_up" and self.ops.replicas(service) >= rb.max_replicas:
+                return f"already at max_replicas {rb.max_replicas}"
+            if rb.action == "abort_rollout" and not self.ops.rollout_in_progress(service):
+                return "no canary in progress to abort"
+        except Exception as exc:     # Prometheus or the API server is down: say so, don't lose the alert
+            return f"could not check the cluster ({type(exc).__name__})"
         return None
+
+    def maybe_firing(self, alert, service):
+        """Like ops.alert_firing, but an unreachable Prometheus counts as "still firing": never call that fixed."""
+        try:
+            return self.ops.alert_firing(alert, service)
+        except Exception:
+            return True
 
     # ---- doing it ----
     def run(self, incident, alert, rb, service, alert_service=None):
@@ -242,7 +254,7 @@ class Engine:
         time.sleep(self.settle)        # give the new pods and the metric windows time to move
         deadline, clear_since = time.time() + timeout, None
         while time.time() < deadline:
-            if self.ops.alert_firing(alert, service):
+            if self.maybe_firing(alert, service):
                 clear_since = None
             else:
                 clear_since = clear_since or time.time()
@@ -264,10 +276,10 @@ class Engine:
         # the token is never written to the audit log
         self.audit("approval_requested", incident=incident, alert=alert, runbook=rb.id, service=service, ai=ai,
                    approval=aid, expires=round(expires))
-        if fallback:     # nobody clicks -> the rules.yaml fix still runs (Phase 8: it used to run nothing)
-            timer = threading.Timer(self.approval_ttl, self.expire, args=(aid,))
-            timer.daemon = True
-            timer.start()
+        # nobody clicks -> the rules.yaml fix still runs (Phase 8), or a human hears that nothing was done
+        timer = threading.Timer(self.approval_ttl, self.expire, args=(aid,))
+        timer.daemon = True
+        timer.start()
         otherwise = f"; then {fallback[0]} on {fallback[1]} runs instead" if fallback else ""
         why = "AI suggestion (differs from rules.yaml)" if ai else f"{rb.risk}-risk runbook"
         self.ops.notify(f":warning: {alert} on {service}: {why} {rb.id} needs approval "
@@ -289,8 +301,13 @@ class Engine:
         self.audit("approval_expired", incident=a["incident"], alert=a["alert"], runbook=a["runbook"],
                    service=a["service"], approval=aid)
         # Cleared in the meantime = nothing left to fix; don't bother anyone with a "blocked" message.
-        if a["fallback"] and self.ops.alert_firing(a["alert"], a["alert_service"]):
+        if not self.maybe_firing(a["alert"], a["alert_service"]):
+            return
+        if a["fallback"]:
             self.propose(a["incident"], a["alert"], *a["fallback"], alert_service=a["alert_service"])
+        else:
+            self.ops.notify(f":hourglass: {a['alert']}: nobody answered the approval for {a['runbook']} on "
+                            f"{a['service']}, so nothing was done. Needs a human.")
 
     def decide(self, aid, token, approve):
         """Approve or reject. Single use: the request is removed whatever the outcome."""
