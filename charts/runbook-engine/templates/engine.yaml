@@ -25,6 +25,19 @@ metadata: { name: {{ .Values.name }}, namespace: demo }
 roleRef: { apiGroup: rbac.authorization.k8s.io, kind: Role, name: {{ .Values.name }} }
 subjects: [{ kind: ServiceAccount, name: {{ .Values.name }}, namespace: {{ .Release.Namespace }} }]
 {{- end }}
+{{- if .Values.enrolments }}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata: { name: {{ .Values.name }}-enrolments }
+rules: [{ apiGroups: [""], resources: [configmaps], verbs: [get] }]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata: { name: {{ .Values.name }}-enrolments }
+roleRef: { apiGroup: rbac.authorization.k8s.io, kind: Role, name: {{ .Values.name }}-enrolments }
+subjects: [{ kind: ServiceAccount, name: {{ .Values.name }}, namespace: {{ .Release.Namespace }} }]
+{{- end }}
 ---
 # Audit log lives here, so it survives pod restarts (and cooldowns are rebuilt from it).
 apiVersion: v1
@@ -55,6 +68,12 @@ spec:
             - { name: MAX_ACTIONS_PER_HOUR, value: {{ .Values.maxActionsPerHour | quote }} }
             - { name: PUBLIC_URL, value: {{ .Values.publicUrl | quote }} }
             - { name: AUDIT_PATH, value: /data/audit.jsonl }
+            - { name: DEMO, value: {{ .Values.demo | quote }} }
+            {{- if .Values.enrolments }}
+            - { name: NAMESPACE, value: {{ .Release.Namespace }} }
+            {{- end }}
+            - name: API_TOKEN            # optional: without it, the API for a website doesn't exist
+              valueFrom: { secretKeyRef: { name: {{ .Values.name }}-api, key: token, optional: true } }
             - { name: TRIAGE_URL, value: {{ .Values.triageUrl | quote }} }
             {{- if .Values.slack }}
             - name: SLACK_WEBHOOK_URL    # optional: without it, notifications only go to the log

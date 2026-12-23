@@ -4,5 +4,6 @@ description: Requeue stuck jobs and restart the worker
 risk: low
 action: restart_and_requeue
 targets: [worker]
+kinds: [worker]
 cooldown_minutes: 10
 verify_timeout_seconds: 300

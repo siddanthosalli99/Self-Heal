@@ -8,13 +8,14 @@ import os
 from datetime import datetime, timezone
 
 import httpx
+import protect
 import redis
 from kubernetes import client, config
 
 PROM = os.getenv("PROMETHEUS_URL", "http://kube-prometheus-stack-prometheus.monitoring:9090")
 SLACK = os.getenv("SLACK_WEBHOOK_URL", "")
 TRIAGE = os.getenv("TRIAGE_URL", "")   # empty = no AI agent, rules.yaml only
-OPT_IN = "selfheal.launchpad"
+ENROLMENTS = os.getenv("NAMESPACE", "")   # ConfigMaps for apps that Launchpad didn't create live beside the engine
 
 config.load_incluster_config()
 api = client.CustomObjectsApi()
@@ -40,10 +41,40 @@ def _patch(service, body):
     api.patch_namespaced_custom_object(*_rollout(service), body)   # dict body = merge patch
 
 
-def opted_in(service):
-    meta = _get(service)["metadata"]
-    return (meta.get("labels", {}).get(f"{OPT_IN}/enabled") == "true"
-            and meta.get("annotations", {}).get(f"{OPT_IN}/level") == "auto")
+def settings(service):
+    """What the service allows, read fresh every time. None = not opted in. No permission to read it means the same."""
+    namespace, name = _split(service)
+    try:
+        if ENROLMENTS:
+            try:
+                meta = core.read_namespaced_config_map(f"{namespace}.{name}", ENROLMENTS).metadata
+                return protect.read(meta.labels, meta.annotations)
+            except client.ApiException as exc:
+                if exc.status != 404:
+                    raise
+        meta = _get(service)["metadata"]
+    except client.ApiException as exc:
+        if exc.status in (403, 404):
+            return None
+        raise
+    return protect.read(meta.get("labels"), meta.get("annotations"))
+
+
+def may_change(service):
+    """Does Kubernetes let this engine change the service right now?"""
+    namespace, name = _split(service)
+    wish = client.V1ResourceAttributes(group="argoproj.io", resource="rollouts", verb="patch", namespace=namespace, name=name)
+    review = client.V1SelfSubjectAccessReview(spec=client.V1SelfSubjectAccessReviewSpec(resource_attributes=wish))
+    return client.AuthorizationV1Api().create_self_subject_access_review(review).status.allowed
+
+
+def troubles(service):
+    """Its alerts, also those that have only just begun (pending): [(alert, store)]."""
+    namespace, name = _split(service)   # from settings and checked labels only, see Engine.handle_outside
+    q = f'ALERTS{{alertname=~"Service.+", namespace="{namespace}", service="{name}"}}'
+    r = httpx.get(f"{PROM}/api/v1/query", params={"query": q}, timeout=10)
+    r.raise_for_status()
+    return sorted({(x["metric"]["alertname"], x["metric"].get("store")) for x in r.json()["data"]["result"]}, key=str)
 
 
 def restart(service):
@@ -85,7 +116,7 @@ def requeue_stuck(service):
 def alert_firing(alert, service):
     # Callers pass allowlisted names only (Engine.check), so this string is safe to build.
     namespace, name = _split(service)
-    where = "" if namespace == "demo" else f', namespace="{namespace}"'   # the demo's alerts have no such label
+    where = f', namespace="{namespace}"' if "/" in service else ""   # the demo's alerts have no such label
     q = f'ALERTS{{alertstate="firing", alertname="{alert}", service="{name}"{where}}}'
     r = httpx.get(f"{PROM}/api/v1/query", params={"query": q}, timeout=10)
     r.raise_for_status()

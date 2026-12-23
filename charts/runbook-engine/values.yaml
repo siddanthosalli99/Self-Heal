@@ -3,7 +3,8 @@ image:
   repository: ghcr.io/siddanthosalli99/runbook-engine
   tag: a2198e73153561cf9797c609a14b07f17b11076a
 name: runbook-engine        # another name lets a new version run beside this one while it is tested
-demo: true                  # rights in the demo's namespace
+demo: true                  # rights in the demo's namespace, and its rules. false: that namespace is like any other
+enrolments: false           # true = also read enrolment ConfigMaps in this namespace (apps that Launchpad didn't create)
 slack: true                 # false = messages only go to the log
 dryRun: false               # true = log what would be done, touch nothing
 maxActionsPerHour: 6        # global rate limit across all runbooks
