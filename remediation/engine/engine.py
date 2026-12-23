@@ -148,13 +148,13 @@ class Engine(Outside):
             return "no_runbook"
         return self.propose(incident, name, *rule_pick, alert_service=service)
 
-    def ask_agent(self, incident, alert, service, rule_pick):
+    def ask_agent(self, incident, alert, service, rule_pick, needs=()):
         """Ask the triage agent for a diagnosis. Advice only: any failure just means rules.yaml decides."""
-        catalog = [{"id": r.id, "description": r.description, "risk": r.risk, "targets": r.targets}
-                   for r in self.runbooks.values()]
+        catalog = [{"id": r.id, "description": r.description, "risk": r.risk,
+                    "targets": [service, *needs] if "/" in service else r.targets} for r in self.runbooks.values()]
         rule = {"runbook": rule_pick[0], "service": rule_pick[1]} if rule_pick else None
         try:
-            d = self.ops.triage({"alert": alert, "service": service, "runbooks": catalog, "rule": rule})
+            d = self.ops.triage({"alert": alert, "service": service, "runbooks": catalog, "rule": rule, "needs": list(needs)})
             if not d:
                 return None          # no agent configured
             if not (isinstance(d.get("runbook"), str) and isinstance(d.get("service"), str)):
@@ -333,8 +333,9 @@ class Engine(Outside):
         timer.daemon = True
         timer.start()
         otherwise = f"; then {fallback[0]} on {fallback[1]} runs instead" if fallback else ""
-        why = ("it wants to be asked first about" if "/" in service else "AI suggestion (differs from rules.yaml)") if ai \
-            else f"{rb.risk}-risk runbook"
+        rule = self.rules.get(alert, {}).get("runbook")
+        why = f"{rb.risk}-risk runbook" if not ai else "it wants to be asked first about" \
+            if "/" in service and rb.id == rule and service == alert_service else "AI suggestion (differs from rules.yaml)"
         self.ops.notify(f":warning: {alert} on {service}: {why} {rb.id} needs approval "
                         f"(expires in {self.approval_ttl // 60} min{otherwise}): {self.public_url}/approvals/{aid}?token={token}")
 

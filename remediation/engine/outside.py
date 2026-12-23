@@ -77,7 +77,14 @@ class Outside:
         if not rule:
             return self.leave(ids, "Its container was killed, and Kubernetes has already restarted it."
                               if alert == "ServiceOutOfMemory" else "There is no runbook for this alert.")
-        settings = self.settings(service)            # waiting for a dependency can take minutes
+        # The AI may explain, and it may send a fix past a human. It can never start one that the rules would not
+        pick = (rule["runbook"], service)
+        advice = self.ask_agent(incident, alert, service, pick, settings.depends_on)
+        settings = self.settings(service)            # waiting for a dependency, or for the AI, can take minutes
+        if settings and settings.level != "watch" and advice and advice["runbook"] != "none" \
+                and (advice["runbook"], advice["service"]) != pick:
+            return self.propose(incident, alert, advice["runbook"], advice["service"], alert_service=service,
+                                force_approval=True, fallback=None if settings.level == "ask" else pick)
         if settings and settings.level == "watch":
             why = f" ({settings.problem})" if settings.problem else ""
             return self.leave(ids, f"It is on watch{why}, so nothing is changed. The fix would be {rule['runbook']}.",

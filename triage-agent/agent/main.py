@@ -20,10 +20,11 @@ def healthz():
 
 def _checked(req):
     # These names go into PromQL/LogQL/API paths: allow plain names only.
-    alert, service = req.get("alert", ""), req.get("service", "")
-    if not re.fullmatch(r"[A-Za-z0-9_]+", alert) or not re.fullmatch(r"[a-z0-9-]+", service):
+    alert, service, needs = req.get("alert", ""), req.get("service", ""), req.get("needs", [])
+    plain = all(re.fullmatch(r"([a-z0-9-]+/)?[a-z0-9-]+", s) for s in (service, *needs))
+    if not re.fullmatch(r"[A-Za-z0-9_]+", alert) or not plain:
         raise HTTPException(400, "bad alert or service name")
-    return alert, service
+    return alert, service, needs
 
 
 @app.post("/evidence")
@@ -34,6 +35,6 @@ def get_evidence(req: dict):
 
 @app.post("/triage")
 def run_triage(req: dict):
-    alert, service = _checked(req)
+    alert, service, needs = _checked(req)
     return triage(alert, service, req.get("runbooks", []), req.get("rule"),
-                  evidence.gather(alert, service), PROVIDERS)
+                  evidence.gather(alert, service, needs), PROVIDERS)

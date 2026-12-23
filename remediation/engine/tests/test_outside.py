@@ -321,3 +321,37 @@ def wait(true, seconds=2):
     while not true():
         assert time.time() < end
         time.sleep(0.01)
+
+
+# ---- the AI's advice ----
+def advice(runbook, service, **more):
+    return {"runbook": runbook, "service": service, "provider": "x", "confidence": 0.9, "summary": "s", "root_cause": "c", **more}
+
+
+def test_advice_that_agrees_changes_nothing_about_the_rules(world):
+    world.diagnosis = advice("restart-service", ORDERS)
+    assert fire(world, world.engine(), ORDERS) == "done" and world.calls == [("restart", ORDERS)]
+
+
+def test_other_advice_waits_for_a_human_and_then_the_rules_decide(world):
+    world.diagnosis = advice("scale-up", ORDERS)
+    eng = world.engine(approval_ttl_seconds=0.05)
+    assert fire(world, eng, ORDERS) == "pending" and world.calls == []
+    wait(lambda: world.calls == [("restart", ORDERS)])
+
+
+def test_advice_never_gets_past_watch_or_opt_in(world):
+    world.meta[ORDERS] = Cluster.enrol("watch")
+    world.diagnosis = advice("scale-up", ORDERS)
+    assert fire(world, world.engine(), ORDERS) == "left_alone"
+    world.meta[ORDERS] = Cluster.enrol("auto")
+    world.diagnosis = advice("restart-service", EMAILS)      # another service altogether, not opted in
+    del world.meta[EMAILS]
+    fire(world, world.engine(), ORDERS)
+    assert ("restart", EMAILS) not in world.calls
+
+
+@pytest.mark.parametrize("answer", [None, {"runbook": 1}, RuntimeError("down"), advice("none", "")])
+def test_no_or_broken_advice_leaves_it_to_the_rules(world, answer):
+    world.diagnosis = answer
+    assert fire(world, world.engine(), ORDERS) == "done"
