@@ -18,6 +18,7 @@ queue_depth{container=worker,queue=jobs} = 77
 queue_depth{container=worker,queue=processing} = 2
 db_connections_used{} = 0.0333
 ## logs
+(no warnings, errors or slow requests)
 ## kubernetes
 pod api-57cb9bf848-tt5l2 (started 41m ago): ready=True 
 pod frontend-6b7f66f6b6-f5rbp (started 29m ago): ready=True 
