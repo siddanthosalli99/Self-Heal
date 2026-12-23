@@ -2,6 +2,7 @@
 
 RBAC (charts/runbook-engine) limits the ServiceAccount to get/patch Rollouts and delete pods (by label) in namespace demo.
 """
+import json
 import os
 from datetime import datetime, timezone
 
@@ -79,7 +80,9 @@ def notify(text):
     try:
         httpx.post(SLACK, json={"text": text}, timeout=5).raise_for_status()
     except httpx.HTTPError as exc:   # Slack down must never stop a fix
-        print(f'{{"event": "notify_failed", "error": {str(exc)!r}}}', flush=True)
+        # Never print exc itself: it can contain the webhook URL, which is a secret.
+        status = getattr(getattr(exc, "response", None), "status_code", "no answer")
+        print(json.dumps({"event": "notify_failed", "error": type(exc).__name__, "status": status}), flush=True)
 
 
 def triage(request):
