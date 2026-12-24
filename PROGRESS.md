@@ -327,4 +327,26 @@
 - `api needs postgres` is not declared. It would add 20 s to every repair of the api.
 
 ### Open / next
-- The merge of this branch.
+- ~~The merge of this branch~~ → merged the same day (pull request 2).
+
+## Session 14 — 2026-12-24 (last check before the video)
+
+### Done
+- Full scan of all phases: Git history for secrets (71 hits: 68 image tags, 3 encrypted SealedSecrets), workflows, Python and Debian packages of our images (nothing with a fix available), Terraform, charts, code, docs.
+- **Fixed, security:**
+  - Any pod without a fence could reach the engine, the AI agent, the demo's fault switches and Valkey (no password). Network policies now allow only who needs it. Launchpad's own services were already fenced.
+  - Postgres and Valkey ran with root rights. Now they run as their own user, without extra rights. The data was kept.
+  - Valkey's base image had 4 known holes in BusyBox. The new one has none.
+  - kind opened ports 80 and 443 to the whole Wi-Fi. `scripts/kind-config.yaml` now says this laptop only.
+- **Fixed, bugs:**
+  - A strange character in an approval token crashed the approval page.
+  - One odd log line (a number, or `"status": "done"`) made the AI agent lose all log evidence. That matters for Launchpad's services.
+  - Three workflows push their tag bump to `main`. If two finished at once, one deploy was lost. They try again now.
+  - The shop showed a raw Python dict. Now: "Orders: 171,999 done, 0 waiting".
+- **Verified live on the new version:** a good release passed the canary (3 of 3). Latency: alert 85 s, usable 113 s, verified 222 s. Stuck worker: 85, 106 and 202 s. No clicks. Launchpad's healer saw the api's alert and left it alone. 24 of 24 apps healthy. 144 unit tests.
+
+### Open / next
+- Record the video. Leave 15 minutes after the last fault, and don't push right before.
+- The port change needs a new cluster (`make down`, `make up`), so today's cluster still listens on all addresses. Launchpad's network policy limits Traefik to this laptop. Not tested on a new cluster.
+- Postgres' image still has the BusyBox holes and one in Kerberos: there is no newer image yet. The database doesn't use the affected tools.
+- Launchpad's healer runs from the branch `launchpad-healing`, which doesn't have these fixes. It stays as it is until the videos are done (decided 2026-12-24). After that: merge `main` into it, or move Launchpad to `main`.

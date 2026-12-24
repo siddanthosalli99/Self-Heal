@@ -1,0 +1,10 @@
+{"ts": 1798127023.209, "event": "alert_received", "incident": "49c0150e", "alert": "DemoHighLatency", "service": "api", "status": "firing"}
+{"ts": 1798127023.209, "event": "alert_received", "incident": "d0c981f8", "alert": "DemoHighLatency", "service": "frontend", "status": "firing"}
+{"ts": 1798127023.372, "event": "waiting_for", "cause": "api", "incident": "d0c981f8", "alert": "DemoHighLatency", "service": "frontend"}
+{"ts": 1798127030.705, "event": "triage", "incident": "49c0150e", "alert": "DemoHighLatency", "provider": "groq/openai/gpt-oss-120b", "runbook": "none", "service": "api", "confidence": 0.78, "root_cause": "New demo-app release (0a4629e) introduced slower request handling in api", "tokens": 2013, "seconds": 1.5, "fallbacks": []}
+{"ts": 1798127031.287, "event": "action_started", "dry_run": false, "incident": "49c0150e", "alert": "DemoHighLatency", "runbook": "restart-service", "service": "api"}
+{"ts": 1798127031.316, "event": "action_done", "incident": "49c0150e", "alert": "DemoHighLatency", "runbook": "restart-service", "service": "api"}
+{"ts": 1798127098.613, "event": "resolved", "by": "api works again", "incident": "d0c981f8", "alert": "DemoHighLatency", "service": "frontend"}
+{"ts": 1798127143.21, "event": "alert_received", "incident": "dce9fa5d", "alert": "DemoHighLatency", "service": "frontend", "status": "resolved"}
+{"ts": 1798127143.21, "event": "alert_received", "incident": "e44c330c", "alert": "DemoHighLatency", "service": "api", "status": "resolved"}
+{"ts": 1798127151.417, "event": "verified", "incident": "49c0150e", "alert": "DemoHighLatency", "runbook": "restart-service", "service": "api"}

@@ -1,0 +1,93 @@
+{
+ "tag": "final-stall",
+ "fault": "stall",
+ "service": "worker",
+ "fault_on": "2026-12-24T15:46:23Z",
+ "pod": "worker-6b8647687-sfrkk",
+ "expected_alert": "DemoWorkerQueueBacklog/worker",
+ "time_to_alert_s": 85,
+ "first_alert_s": 85,
+ "alerts_fired_s": {
+  "DemoWorkerQueueBacklog/worker": 85
+ },
+ "alerts_cleared_s": {
+  "DemoWorkerQueueBacklog/worker": 131
+ },
+ "user_impact_from_s": 9.9,
+ "recovered_s": 106.2,
+ "quiet_and_verified": true,
+ "switches_after": {
+  "frontend": [],
+  "api": [],
+  "worker": []
+ },
+ "human_clicks": 0,
+ "max_queue": 90,
+ "engine": [
+  {
+   "s": 94.7,
+   "event": "alert_received",
+   "incident": "b55d9afe",
+   "alert": "DemoWorkerQueueBacklog",
+   "service": "worker",
+   "status": "firing"
+  },
+  {
+   "s": 96.4,
+   "event": "triage",
+   "incident": "b55d9afe",
+   "alert": "DemoWorkerQueueBacklog",
+   "provider": "groq/openai/gpt-oss-120b",
+   "runbook": "restart-worker-requeue",
+   "service": "worker",
+   "confidence": 0.86,
+   "root_cause": "Worker is not consuming jobs fast enough, likely stuck or under\u2011provisioned",
+   "tokens": 1377,
+   "seconds": 0.9,
+   "fallbacks": []
+  },
+  {
+   "s": 96.8,
+   "event": "action_started",
+   "dry_run": false,
+   "incident": "b55d9afe",
+   "alert": "DemoWorkerQueueBacklog",
+   "runbook": "restart-worker-requeue",
+   "service": "worker"
+  },
+  {
+   "s": 96.8,
+   "event": "requeued",
+   "jobs": 1,
+   "incident": "b55d9afe",
+   "alert": "DemoWorkerQueueBacklog",
+   "runbook": "restart-worker-requeue",
+   "service": "worker"
+  },
+  {
+   "s": 96.9,
+   "event": "action_done",
+   "incident": "b55d9afe",
+   "alert": "DemoWorkerQueueBacklog",
+   "runbook": "restart-worker-requeue",
+   "service": "worker"
+  },
+  {
+   "s": 154.7,
+   "event": "alert_received",
+   "incident": "1c410662",
+   "alert": "DemoWorkerQueueBacklog",
+   "service": "worker",
+   "status": "resolved"
+  },
+  {
+   "s": 202.0,
+   "event": "verified",
+   "incident": "b55d9afe",
+   "alert": "DemoWorkerQueueBacklog",
+   "runbook": "restart-worker-requeue",
+   "service": "worker"
+  }
+ ],
+ "result": "PASS"
+}

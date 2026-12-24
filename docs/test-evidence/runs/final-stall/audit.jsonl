@@ -1,0 +1,7 @@
+{"ts": 1798127278.204, "event": "alert_received", "incident": "b55d9afe", "alert": "DemoWorkerQueueBacklog", "service": "worker", "status": "firing"}
+{"ts": 1798127279.843, "event": "triage", "incident": "b55d9afe", "alert": "DemoWorkerQueueBacklog", "provider": "groq/openai/gpt-oss-120b", "runbook": "restart-worker-requeue", "service": "worker", "confidence": 0.86, "root_cause": "Worker is not consuming jobs fast enough, likely stuck or under\u2011provisioned", "tokens": 1377, "seconds": 0.9, "fallbacks": []}
+{"ts": 1798127280.33, "event": "action_started", "dry_run": false, "incident": "b55d9afe", "alert": "DemoWorkerQueueBacklog", "runbook": "restart-worker-requeue", "service": "worker"}
+{"ts": 1798127280.341, "event": "requeued", "jobs": 1, "incident": "b55d9afe", "alert": "DemoWorkerQueueBacklog", "runbook": "restart-worker-requeue", "service": "worker"}
+{"ts": 1798127280.375, "event": "action_done", "incident": "b55d9afe", "alert": "DemoWorkerQueueBacklog", "runbook": "restart-worker-requeue", "service": "worker"}
+{"ts": 1798127338.207, "event": "alert_received", "incident": "1c410662", "alert": "DemoWorkerQueueBacklog", "service": "worker", "status": "resolved"}
+{"ts": 1798127385.498, "event": "verified", "incident": "b55d9afe", "alert": "DemoWorkerQueueBacklog", "runbook": "restart-worker-requeue", "service": "worker"}

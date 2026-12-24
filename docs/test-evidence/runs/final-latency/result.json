@@ -1,0 +1,118 @@
+{
+ "tag": "final-latency",
+ "fault": "latency",
+ "service": "api",
+ "fault_on": "2026-12-24T15:42:09Z",
+ "pod": "api-64f67c59bc-vgj9x",
+ "expected_alert": "DemoHighLatency/api",
+ "time_to_alert_s": 85,
+ "first_alert_s": 85,
+ "alerts_fired_s": {
+  "DemoHighLatency/frontend": 85,
+  "DemoHighLatency/api": 85
+ },
+ "alerts_cleared_s": {
+  "DemoHighLatency/frontend": 160,
+  "DemoHighLatency/api": 160
+ },
+ "user_impact_from_s": 1.9,
+ "recovered_s": 112.9,
+ "quiet_and_verified": true,
+ "switches_after": {
+  "frontend": [],
+  "api": [],
+  "worker": []
+ },
+ "human_clicks": 0,
+ "max_queue": 0,
+ "engine": [
+  {
+   "s": 93.5,
+   "event": "alert_received",
+   "incident": "49c0150e",
+   "alert": "DemoHighLatency",
+   "service": "api",
+   "status": "firing"
+  },
+  {
+   "s": 93.5,
+   "event": "alert_received",
+   "incident": "d0c981f8",
+   "alert": "DemoHighLatency",
+   "service": "frontend",
+   "status": "firing"
+  },
+  {
+   "s": 93.7,
+   "event": "waiting_for",
+   "cause": "api",
+   "incident": "d0c981f8",
+   "alert": "DemoHighLatency",
+   "service": "frontend"
+  },
+  {
+   "s": 101.0,
+   "event": "triage",
+   "incident": "49c0150e",
+   "alert": "DemoHighLatency",
+   "provider": "groq/openai/gpt-oss-120b",
+   "runbook": "none",
+   "service": "api",
+   "confidence": 0.78,
+   "root_cause": "New demo-app release (0a4629e) introduced slower request handling in api",
+   "tokens": 2013,
+   "seconds": 1.5,
+   "fallbacks": []
+  },
+  {
+   "s": 101.6,
+   "event": "action_started",
+   "dry_run": false,
+   "incident": "49c0150e",
+   "alert": "DemoHighLatency",
+   "runbook": "restart-service",
+   "service": "api"
+  },
+  {
+   "s": 101.6,
+   "event": "action_done",
+   "incident": "49c0150e",
+   "alert": "DemoHighLatency",
+   "runbook": "restart-service",
+   "service": "api"
+  },
+  {
+   "s": 168.9,
+   "event": "resolved",
+   "by": "api works again",
+   "incident": "d0c981f8",
+   "alert": "DemoHighLatency",
+   "service": "frontend"
+  },
+  {
+   "s": 213.5,
+   "event": "alert_received",
+   "incident": "dce9fa5d",
+   "alert": "DemoHighLatency",
+   "service": "frontend",
+   "status": "resolved"
+  },
+  {
+   "s": 213.5,
+   "event": "alert_received",
+   "incident": "e44c330c",
+   "alert": "DemoHighLatency",
+   "service": "api",
+   "status": "resolved"
+  },
+  {
+   "s": 221.7,
+   "event": "verified",
+   "incident": "49c0150e",
+   "alert": "DemoHighLatency",
+   "runbook": "restart-service",
+   "service": "api"
+  }
+ ],
+ "result": "PASS"
+}

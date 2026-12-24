@@ -4,6 +4,8 @@ One live failure, from break to heal. The wait for the alert (about 95 s) is whe
 
 Rehearsed on 2026-12-22 with the API latency fault: page slow at 0:00, alert at 1:34, fix at 1:39, page fast again by 1:50, fix logged as verified at 3:39 (all counted from the moment the fault is switched on).
 
+Rehearsed again on 2026-12-24, after the last changes: alert at 1:25, fix at 1:42, page fast again by 1:53, verified at 3:42 ([log](test-evidence/final-check.log)).
+
 ## Before recording
 
 1. `make status`: every pod is Running (`postgres-app-role` is a finished job and says Completed). Nothing is firing in Grafana.
@@ -79,6 +81,7 @@ make audit
 | What you see | What to do |
 |---|---|
 | The AI is asked about the frontend after all | The API works again, but the frontend still has an alert, so it is treated as a problem of its own. Read out what the AI says |
+| The AI answers "none" for the API | The rules restart it anyway, at the same moment. Say: "The AI had no fix to offer, so my fixed rules decided." It happened in the last rehearsal: a release minutes earlier made the AI suspect that one. So don't push or deploy right before recording |
 | The AI disagrees about the API, so nothing runs | Open the Slack link and click Reject. The rules fix runs right away |
 | "blocked: cooldown" | You recorded too soon after the last run. Wait 10 minutes |
 | No AI message | The free quota is used up or the network is down. The rules still fix it. Say so, it's a feature |

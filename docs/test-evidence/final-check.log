@@ -1,0 +1,23 @@
+21:11:45 === final-latency: latency on api
+21:12:10   fault ON in api-64f67c59bc-vgj9x at 2026-12-24T15:42:09Z
+21:13:34   +85s FIRING DemoHighLatency/frontend
+21:13:34   +85s FIRING DemoHighLatency/api
+21:14:50   +160s cleared DemoHighLatency/frontend
+21:14:50   +160s cleared DemoHighLatency/api
+21:15:58   PASS: alert +85s, recovered +112.9s, switches {'frontend': [], 'api': [], 'worker': []}
+21:15:58     93.7 waiting_for DemoHighLatency None frontend  
+21:15:58     101.0 triage DemoHighLatency none api groq/openai/gpt-oss-120b New demo-app release (0a4629e) introduced slower request handling in api
+21:15:58     101.6 action_started DemoHighLatency restart-service api  
+21:15:58     101.6 action_done DemoHighLatency restart-service api  
+21:15:58     168.9 resolved DemoHighLatency None frontend  
+21:15:58     221.7 verified DemoHighLatency restart-service api  
+21:16:03 === final-stall: stall on worker
+21:16:25   fault ON in worker-6b8647687-sfrkk at 2026-12-24T15:46:23Z
+21:17:48   +85s FIRING DemoWorkerQueueBacklog/worker
+21:18:34   +131s cleared DemoWorkerQueueBacklog/worker
+21:19:51   PASS: alert +85s, recovered +106.2s, switches {'frontend': [], 'api': [], 'worker': []}
+21:19:51     96.4 triage DemoWorkerQueueBacklog restart-worker-requeue worker groq/openai/gpt-oss-120b Worker is not consuming jobs fast enough, likely stuck or under‑provisioned
+21:19:51     96.8 action_started DemoWorkerQueueBacklog restart-worker-requeue worker  
+21:19:51     96.8 requeued DemoWorkerQueueBacklog restart-worker-requeue worker  
+21:19:51     96.9 action_done DemoWorkerQueueBacklog restart-worker-requeue worker  
+21:19:51     202.0 verified DemoWorkerQueueBacklog restart-worker-requeue worker  
