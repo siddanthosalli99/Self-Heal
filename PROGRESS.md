@@ -314,3 +314,17 @@
 - `make down` / `make up` from nothing was not repeated: it would delete the cluster and the audit log.
 - Record the demo video and link it in the README.
 - With one replica each restart costs a few seconds of downtime. Two replicas would fix that, for about 64 MiB each.
+
+## Session 13 — 2026-12-24 (the demo gets the search for the real cause)
+
+### Done
+- Branch `demo-dependency-rules`: the demo's healthy frontend is no longer restarted when only the api is broken. It uses the same steps as services that opted in. `DEMO` in `remediation/engine/protect.py` says that the frontend needs the api.
+- 113 engine tests, 5 of them new. Both live tests pass on the branch: only the api was restarted (`docs/results.md`, last section).
+- Demo script changed: the frontend's alert no longer asks for an approval in the latency demo.
+
+### Decisions
+- Tested before the merge by pausing Argo CD for the engine's app and swapping its image. Everything was put back.
+- `api needs postgres` is not declared. It would add 20 s to every repair of the api.
+
+### Open / next
+- The merge of this branch.

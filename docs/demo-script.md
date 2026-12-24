@@ -53,7 +53,7 @@ curl -X POST "localhost:18081/faults/latency?on=true"
 
 **2:15 – 3:00 · It heals** *(screen: Slack, then refresh the shop)*
 
-> "There are two alerts, API and frontend. For the API, the AI and the rules agree, so the engine restarts it by itself. For the frontend, the rules would restart the frontend, which is useless, because it's only slow while it waits for the API. The AI points at the API instead. That's a disagreement, so it asks me."
+> "There are two alerts, API and frontend. For the API, the AI and the rules agree, so the engine restarts it by itself. The frontend is only slow while it waits for the API, so restarting it would be useless. The engine sees that the API it needs is broken too, and leaves the frontend alone."
 >
 > *(refresh)* "And the page is fast again. I didn't touch anything."
 
@@ -71,13 +71,13 @@ curl -X POST "localhost:18081/faults/latency?on=true"
 make audit
 ```
 
-> "Every decision is in the audit log: the alert, the diagnosis, the fix, and 'verified', which means the alert stayed clear for a minute. The approval link that's left over does nothing now, because the engine checks the alert again before acting."
+> "Every decision is in the audit log: the alert, the diagnosis, the fix, and 'verified', which means the alert stayed clear for a minute. The frontend's alert ended with 'resolved: api works again', without a restart."
 
 ## If something goes differently
 
 | What you see | What to do |
 |---|---|
-| The AI suggests something else for the frontend, or "none" | Read out what it says. If it says none or agrees with the rules, the frontend gets restarted too. The API fix is the same either way |
+| The AI is asked about the frontend after all | The API works again, but the frontend still has an alert, so it is treated as a problem of its own. Read out what the AI says |
 | The AI disagrees about the API, so nothing runs | Open the Slack link and click Reject. The rules fix runs right away |
 | "blocked: cooldown" | You recorded too soon after the last run. Wait 10 minutes |
 | No AI message | The free quota is used up or the network is down. The rules still fix it. Say so, it's a feature |

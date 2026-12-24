@@ -120,7 +120,7 @@ Errors in the API, errors in the frontend and a stuck worker, switched on again 
 Not fixed, by choice:
 
 - **Restarts treat symptoms**, and each one costs a few seconds of downtime with one replica.
-- **Without an AI answer, the frontend is restarted too when only the API is broken.** The rules look at one alert at a time.
+- **Without an AI answer, the frontend is restarted too when only the API is broken.** The rules look at one alert at a time. (Fixed later, on 2026-12-24: see the end of [results.md](results.md).)
 - **The AI is often unavailable.** Before the fixes it answered 12 of 31 diagnoses in the fault, control and injection runs; the rest hit Groq's free limit or the agent's own cap of 30 calls a day.
 - **There is one Valkey, and it saves nothing.** While it is down the page says "API unavailable", and jobs waiting in it are lost.
 - **An approval can be asked for after the app has already recovered**, because the alert looks back a minute or more.
