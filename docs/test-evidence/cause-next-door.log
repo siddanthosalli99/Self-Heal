@@ -1,0 +1,41 @@
+# The latency and error tests on branch demo-dependency-rules (engine f4810ac), 2026-12-24, unchanged livetest.py.
+# Argo CD was paused for the engine's app during the test, and its image from main was put back afterwards.
+testing ghcr.io/siddanthosalli99/runbook-engine:f4810acf1e93cbb4b312b9be2ca91dd7e09bef6b
+16:21:47 === branch-latency: latency on api
+16:21:47 waiting: cooldown from the previous run
+16:24:02   fault ON in api-74bccd894f-bcz45 at 2026-12-24T10:53:59Z
+16:25:34   +95s FIRING DemoHighLatency/api
+16:25:34   +95s FIRING DemoHighLatency/frontend
+16:26:37   +157s cleared DemoHighLatency/api
+16:26:49   +170s cleared DemoHighLatency/frontend
+16:27:54   PASS: alert +95s, recovered +117.7s, switches {'frontend': [], 'api': [], 'worker': []}
+16:27:54     103.5 waiting_for DemoHighLatency None frontend  
+16:27:54     105.7 triage DemoHighLatency restart-service api groq/openai/gpt-oss-120b Intermittent internal slowdown in the API pod (e.g., slow downstream DB query) – no downstream dependency shows overload, so the issue is li
+16:27:54     106.1 action_started DemoHighLatency restart-service api  
+16:27:54     106.2 action_done DemoHighLatency restart-service api  
+16:27:54     179.1 resolved DemoHighLatency None frontend  
+16:27:54     226.3 verified DemoHighLatency restart-service api  
+16:27:59 === branch-errors: errors on api
+16:27:59 waiting: cooldown from the previous run
+16:36:05 waiting: rate limit: more than 3 of 6 actions used this hour
+16:59:50   fault ON in api-74bccd894f-qh6cx at 2026-12-24T11:29:48Z
+17:01:18   +90s FIRING DemoHighErrorRate/frontend
+17:01:18   +90s FIRING DemoHighErrorRate/api
+17:02:21   +153s cleared DemoHighErrorRate/api
+17:02:51   +182s cleared DemoHighErrorRate/frontend
+17:03:39   PASS: alert +90s, recovered +115.3s, switches {'frontend': [], 'api': [], 'worker': []}
+17:03:39     99.7 waiting_for DemoHighErrorRate None frontend  
+17:03:39     102.5 triage DemoHighErrorRate none api groq/openai/gpt-oss-120b Likely a bug in the api code causing internal 500 errors
+17:03:39     103.1 action_started DemoHighErrorRate restart-service api  
+17:03:39     103.2 action_done DemoHighErrorRate restart-service api  
+17:03:39     190.2 resolved DemoHighErrorRate None frontend  
+17:03:39     223.2 verified DemoHighErrorRate restart-service api  
+after the tests still ghcr.io/siddanthosalli99/runbook-engine:f4810acf1e93cbb4b312b9be2ca91dd7e09bef6b
+deployment.apps/runbook-engine image updated
+application.argoproj.io/runbook-engine annotated
+Waiting for deployment "runbook-engine" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "runbook-engine" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "runbook-engine" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "runbook-engine" rollout to finish: 0 of 1 updated replicas are available...
+deployment "runbook-engine" successfully rolled out
+restored: ghcr.io/siddanthosalli99/runbook-engine:42706da486b4b666cbedfa6b16d488dcedd9e8b3

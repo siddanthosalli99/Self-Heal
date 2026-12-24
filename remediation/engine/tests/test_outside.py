@@ -401,3 +401,40 @@ def test_no_or_broken_advice_leaves_it_to_the_rules(world, answer):
     world.meta[ORDERS] = Cluster.enrol("auto", ai="true")
     world.diagnosis = answer
     assert fire(world, world.engine(), ORDERS) == "done"
+
+
+# ---- the demo itself: the same search for the cause ----
+def demo(ops, eng, service, alert="DemoHighErrorRate"):
+    ops.alerts.setdefault(service, {})[alert] = None
+    return eng.handle_alert({"status": "firing", "labels": {"alertname": alert, "service": service}})
+
+
+def test_the_demos_healthy_frontend_is_left_alone_while_the_api_is_broken(world):
+    # Regression (live test 2026-12-24): the AI said "none", and the rules restarted both.
+    world.diagnosis = advice("none", "")
+    eng, results = world.engine(), []
+    world.alerts = {"api": {"DemoHighErrorRate": None}, "frontend": {"DemoHighErrorRate": None}}
+    waiting = threading.Thread(target=lambda: results.append(demo(world, eng, "frontend")))
+    waiting.start()
+    wait(lambda: world.audit.exists() and "waiting_for" in [e["event"] for e in events(world)])
+    world.alerts.pop("frontend")                        # it recovers together with the api
+    assert demo(world, eng, "api") == "done"
+    waiting.join(2)
+    assert results == ["resolved"] and world.calls == [("restart", "api")]
+
+
+def test_the_demos_api_alert_may_come_a_little_later(world):
+    threading.Timer(0.005, lambda: world.alerts.update(api={"DemoHighLatency": None})).start()
+    assert demo(world, world.engine(), "frontend", "DemoHighLatency") == "left_alone" and world.calls == []
+
+
+def test_the_demos_frontend_with_its_own_problem_is_repaired(world):
+    assert demo(world, world.engine(), "frontend") == "done"
+    assert world.calls == [("restart", "frontend")]
+
+
+def test_the_demos_frontend_that_stays_broken_after_the_api_works_again(world):
+    world.alerts = {"api": {"DemoHighErrorRate": None}}
+    threading.Timer(0.05, lambda: world.alerts.pop("api")).start()
+    assert demo(world, world.engine(), "frontend") == "done"
+    assert world.calls == [("restart", "frontend")]

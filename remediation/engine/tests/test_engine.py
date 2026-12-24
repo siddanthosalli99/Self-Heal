@@ -35,6 +35,9 @@ class FakeOps:
         if self.clears:
             self.firing = False
 
+    def troubles(self, service):
+        return []
+
     def requeue_stuck(self, service):
         self.calls.append(("requeue",))
         return 2
@@ -59,7 +62,7 @@ class FakeOps:
 
 def make(tmp_path, ops=None, **kw):
     ops = ops or FakeOps()
-    kw = {"settle_seconds": 0, "poll_seconds": 0, "clear_seconds": 0, **kw}
+    kw = {"settle_seconds": 0, "poll_seconds": 0, "clear_seconds": 0, "look_twice_seconds": 0, **kw}
     return Engine(RUNBOOKS, RULES, ops, tmp_path / "audit.jsonl", **kw), ops
 
 

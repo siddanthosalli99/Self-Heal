@@ -71,7 +71,9 @@ def may_change(service):
 def troubles(service):
     """Its alerts, also those that have only just begun (pending): [(alert, store)]."""
     namespace, name = _split(service)   # from settings and checked labels only, see Engine.handle_outside
-    q = f'ALERTS{{alertname=~"Service.+", namespace="{namespace}", service="{name}"}}'
+    # the demo's alerts have no namespace label, see alert_firing
+    which = f'alertname=~"Service.+", namespace="{namespace}"' if "/" in service else 'alertname=~"Demo.+"'
+    q = f'ALERTS{{{which}, service="{name}"}}'
     r = httpx.get(f"{PROM}/api/v1/query", params={"query": q}, timeout=10)
     r.raise_for_status()
     return sorted({(x["metric"]["alertname"], x["metric"].get("store")) for x in r.json()["data"]["result"]}, key=str)

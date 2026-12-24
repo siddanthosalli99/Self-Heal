@@ -232,3 +232,17 @@ Three runs per fault, seconds after the fault was switched on. "Usable again" is
 - **Three faults at once** (api errors, frontend errors, stuck worker): failed first, the frontend was still broken after 600 s. After the engine fix (`124ac62`) all three healed in 382 s, one run.
 - **Control:** with the alerts silenced, the slow api was still broken after 606 s (297 of 299 page loads bad). With healing on again, the page was good within 52 s.
 - **"Fault → fixed" here is shorter than the 2 min 40 s of Phase 6** because it stops when the page works again, not when the alert resolves.
+
+## The healthy frontend is left alone (2026-12-24)
+
+When only the api is broken, the frontend has an alert too. Until now the frontend was restarted as well if the AI didn't answer or said "none". Now the engine knows that the frontend needs the api, and waits while the api has an alert. One run each, with `livetest.py`, seconds after the fault:
+
+| Fault in the api | Before: restarted, usable again | After: restarted, usable again | Frontend's alert after the change |
+|---|---|---|---|
+| latency | api, 117 | api, 118 | waited, ended at 179 without a restart |
+| errors (the AI said "none" both times) | api **and frontend**, 113 | api only, 115 | waited, ended at 190 without a restart |
+
+- "Before" is the engine of commit `42706da`, on the same day ([raw output](https://github.com/siddant-launchpad/launchpad/blob/main/docs/evidence/phase6/self-heal-merged.txt)). "After" is [here](test-evidence/cause-next-door.log).
+- It isn't faster. It avoids a useless restart, which costs a few seconds of downtime.
+- The price: a frontend with a fault of its own is looked at twice, 20 s apart, so its repair starts up to 20 s later. If the api is broken too, the frontend waits until the api works, at most 10 minutes. Then a human is told. Tested with unit tests only.
+- Only `frontend needs api` is declared. When Postgres is down, the api can still be restarted for nothing.

@@ -12,6 +12,7 @@ import uuid
 from dataclasses import dataclass
 from pathlib import Path
 
+import protect
 import yaml
 from outside import Outside
 
@@ -135,6 +136,10 @@ class Engine(Outside):
             return "ignored"
         rule = self.rules.get(name)
         service = labels.get("service")
+        # Only names from our own list go into a query here: the label is still unchecked text
+        if service in protect.DEMO and (cause := self.cause_or_look_again(service, protect.DEMO[service].depends_on)) \
+                and (done := self.wait_for(dict(incident=incident, alert=name, service=service), cause[1])):
+            return done
         rule_pick = (rule["runbook"], rule.get("service", service)) if rule else None
         diag = self.ask_agent(incident, name, service, rule_pick)
         # The AI may only redirect a fix through a human: a pick that differs from rules.yaml (or an
