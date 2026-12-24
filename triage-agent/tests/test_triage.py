@@ -96,3 +96,29 @@ def test_provider_error_names_the_limit_but_not_the_account(monkeypatch):
     r = triage("DemoHighErrorRate", "api", RUNBOOKS, RULE, "evidence", [LLM("groq")])
     assert r["provider"] == "rules"
     assert "tokens per day" in r["fallbacks"][0] and "org_01abc" not in r["fallbacks"][0]
+
+
+# ---- services outside the demo ----
+def test_the_demo_is_asked_about_exactly_as_before():
+    from tools.evidence import queries
+    q = queries(["api"])
+    assert q["firing_alerts"] == 'ALERTS{alertstate="firing", alertname=~"Demo.*"}'
+    assert 'namespace="demo"' in q["error_ratio"] and "db_connections_used" in q
+
+
+def test_an_outside_service_is_asked_about_with_what_it_needs(monkeypatch):
+    from tools import evidence
+    asked = []
+    monkeypatch.setattr(evidence, "_get", lambda url, **p: asked.append(p.get("query", url)) or {"data": {"result": []}})
+    monkeypatch.setattr(evidence, "kubernetes", lambda service: [])
+    text = evidence.gather("ServiceHighErrorRate", "svc-invoices/invoices", ["svc-orders/orders"])
+    assert "svc-invoices/invoices needs: svc-orders/orders" in text and "recent_commits" not in text
+    assert any('namespace=~"svc-invoices|svc-orders"' in q for q in asked) and any('app="invoices"' in q for q in asked)
+    assert not any('"demo"' in q for q in asked)
+
+
+@pytest.mark.parametrize("names", [{"service": 'a/b"}'}, {"service": "a/b/c"}, {"service": "a/b", "needs": ["x y"]}])
+def test_strange_names_are_refused(names):
+    from agent.main import _checked
+    with pytest.raises(Exception, match="400"):
+        _checked({"alert": "A", **names})

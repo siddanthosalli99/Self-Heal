@@ -1,7 +1,7 @@
 """Read-only investigation tools. Everything here only GETs: Prometheus, Loki, the Kubernetes API, GitHub.
 
-RBAC (charts/triage-agent) gives the ServiceAccount get/list on pods, pods/log, events and rollouts
-in `demo`, nothing that writes. The output is one compact text block: it is sent to an LLM with
+RBAC gives the ServiceAccount get/list on pods, pods/log, events and rollouts in `demo` (charts/triage-agent)
+and in namespaces that opted in, nothing that writes. The output is one compact text block: it is sent to an LLM with
 daily token limits, so numbers are rounded and repeated log lines are counted, not repeated.
 """
 import json
@@ -18,23 +18,37 @@ LOKI = os.getenv("LOKI_URL", "http://loki.logging:3100")
 REPO = os.getenv("GITHUB_REPO", "siddanthosalli99/Self-Heal")
 APP_PATHS = 'path!~"/healthz|/readyz|/metrics|/faults.*"'
 
-# name -> PromQL. Fixed queries over all demo services, so an upstream cause (api slow -> frontend slow) shows up.
-QUERIES = {
-    "firing_alerts": 'ALERTS{alertstate="firing", alertname=~"Demo.*"}',
-    "req_per_s": f'sum by (service) (rate(http_requests_total{{namespace="{NS}", {APP_PATHS}}}[2m]))',
-    # "or 0 * total": a healthy service shows 0 instead of no line at all (missing data reads as "unknown")
-    "error_ratio": f'(sum by (service) (rate(http_requests_total{{namespace="{NS}", status=~"5..", {APP_PATHS}}}[2m]))'
-                   f' or 0 * sum by (service) (rate(http_requests_total{{namespace="{NS}", {APP_PATHS}}}[2m])))'
-                   f' / sum by (service) (rate(http_requests_total{{namespace="{NS}", {APP_PATHS}}}[2m]))',
-    "p95_seconds": f'histogram_quantile(0.95, sum by (service, le) (rate(http_request_duration_seconds_bucket'
-                   f'{{namespace="{NS}", {APP_PATHS}}}[2m])))',
-    "restarts_15m": f'sum by (container) (increase(kube_pod_container_status_restarts_total{{namespace="{NS}"}}[15m]))',
-    "memory_vs_limit": f'max by (container) (container_memory_working_set_bytes{{namespace="{NS}", container!=""}}'
-                       f' / on (namespace, pod, container) kube_pod_container_resource_limits{{resource="memory"}})',
-    "queue_depth": f'worker_queue_depth{{namespace="{NS}"}}',
-    "db_connections_used": f'sum(pg_stat_activity_count{{namespace="{NS}"}})'
-                           f' / max(pg_settings_max_connections{{namespace="{NS}"}})',
-}
+
+
+def split(service):
+    """A service outside the demo is written "namespace/name"."""
+    return tuple(service.split("/")) if "/" in service else (NS, service)
+
+
+def queries(services):
+    """name -> PromQL, over all demo services, or over the given ones: an upstream cause (api slow -> frontend slow) must show."""
+    places = sorted({split(s)[0] for s in services})
+    ns = f'namespace=~"{"|".join(places)}"' if places != [NS] else f'namespace="{NS}"'
+    alerts = 'alertname=~"Demo.*"' if places == [NS] else f'alertname=~"Service.*", alertname!="ServiceErrorBudgetBurn", {ns}'
+    real = f"{ns}, {APP_PATHS}"
+    total = f"sum by (service) (rate(http_requests_total{{{real}}}[2m]))"
+    found = {
+        "firing_alerts": f'ALERTS{{alertstate="firing", {alerts}}}',
+        "req_per_s": total,
+        # "or 0 * total": a healthy service shows 0 instead of no line at all (missing data reads as "unknown")
+        "error_ratio": f'(sum by (service) (rate(http_requests_total{{{ns}, status=~"5..", {APP_PATHS}}}[2m])) or 0 * {total})'
+                       f" / {total}",
+        "p95_seconds": "histogram_quantile(0.95, sum by (service, le)"
+                       f" (rate(http_request_duration_seconds_bucket{{{real}}}[2m])))",
+        "restarts_15m": f"sum by (container) (increase(kube_pod_container_status_restarts_total{{{ns}}}[15m]))",
+        "memory_vs_limit": f'max by (container) (container_memory_working_set_bytes{{{ns}, container!=""}}'
+                           f' / on (namespace, pod, container) kube_pod_container_resource_limits{{resource="memory"}})',
+        "queue_depth": f"worker_queue_depth{{{ns}}}",
+    }
+    if NS in places:
+        found["db_connections_used"] = (f'sum(pg_stat_activity_count{{namespace="{NS}"}})'
+                                        f' / max(pg_settings_max_connections{{namespace="{NS}"}})')
+    return found
 
 
 def _get(url, **params):
@@ -43,9 +57,9 @@ def _get(url, **params):
     return r.json()
 
 
-def metrics():
+def metrics(services):
     out = []
-    for name, q in QUERIES.items():
+    for name, q in queries(services).items():
         for s in _get(f"{PROM}/api/v1/query", query=q)["data"]["result"]:
             labels = {k: v for k, v in s["metric"].items() if k in ("alertname", "service", "container", "queue")}
             tag = ",".join(f"{k}={v}" for k, v in sorted(labels.items()))
@@ -58,7 +72,8 @@ def metrics():
 
 def logs(service, minutes=5, limit=200, top=12):
     """Warnings/errors, failed and slow requests from Loki, repeated lines collapsed into counts."""
-    q = f'{{namespace="{NS}", app="{service}"}}'
+    namespace, name = split(service)
+    q = f'{{namespace="{namespace}", app="{name}"}}'
     end = time.time_ns()
     data = _get(f"{LOKI}/loki/api/v1/query_range", query=q, limit=limit, direction="backward",
                 start=end - minutes * 60 * 10**9, end=end)["data"]["result"]
@@ -93,11 +108,12 @@ def kubernetes(service):
     except config.ConfigException:
         config.load_kube_config()
     core, custom = client.CoreV1Api(), client.CustomObjectsApi()
+    namespace, service = split(service)
     now = datetime.now(timezone.utc)
     minutes = lambda t: (now - t).total_seconds() / 60        # noqa: E731
     ago = lambda t: f"{int(minutes(t))}m ago" if t else "?"   # noqa: E731
     out, ready = [], {}
-    for p in core.list_namespaced_pod(NS).items:
+    for p in core.list_namespaced_pod(namespace).items:
         if p.status.phase == "Succeeded":
             continue                      # finished Jobs
         ready[p.metadata.name] = bool(p.status.container_statuses) and all(c.ready for c in p.status.container_statuses)
@@ -109,10 +125,10 @@ def kubernetes(service):
             out.append(f"pod {p.metadata.name} (started {ago(p.status.start_time)}): ready={c.ready} {waiting}"
                        + (f" last_exit={last.reason}/{last.exit_code} {ago(last.finished_at)}" if recent else ""))
             if waiting == "CrashLoopBackOff" and p.metadata.labels.get("app") == service:
-                tail = core.read_namespaced_pod_log(p.metadata.name, NS, container=c.name, previous=True, tail_lines=3)
+                tail = core.read_namespaced_pod_log(p.metadata.name, namespace, container=c.name, previous=True, tail_lines=3)
                 out += [f"  previous log: {line[:200]}" for line in tail.splitlines()]
     cutoff = now - timedelta(minutes=15)
-    events = [e for e in core.list_namespaced_event(NS, field_selector="type=Warning").items
+    events = [e for e in core.list_namespaced_event(namespace, field_selector="type=Warning").items
               if (e.last_timestamp or e.event_time or cutoff) > cutoff
               and not resolved(minutes(e.last_timestamp or e.event_time), ready.get(e.involved_object.name))]
     events.sort(key=lambda e: e.last_timestamp or e.event_time)
@@ -120,7 +136,7 @@ def kubernetes(service):
     out += [f"event {ago(e.last_timestamp or e.event_time)} {e.reason} {e.involved_object.name} (x{e.count or 1}): "
             f"{e.message[:150]}" for e in events][-8:]
     try:
-        ro = custom.get_namespaced_custom_object("argoproj.io", "v1alpha1", NS, "rollouts", service)
+        ro = custom.get_namespaced_custom_object("argoproj.io", "v1alpha1", namespace, "rollouts", service)
         s = ro.get("status", {})
         out.append(f"rollout {service}: phase={s.get('phase')} step={s.get('currentStepIndex')} "
                    f"canary_in_progress={s.get('currentPodHash') != s.get('stableRS')} aborted={s.get('abort', False)}")
@@ -135,11 +151,14 @@ def recent_commits(n=5):
     return [f"{c['commit']['author']['date']} {c['commit']['message'].splitlines()[0][:100]}" for c in data]
 
 
-def gather(alert, service):
-    """All evidence as one text block. A failing tool is reported, not fatal: triage goes on with the rest."""
-    sections = {"metrics": metrics, "logs": lambda: logs(service), "kubernetes": lambda: kubernetes(service),
-                "recent_commits": recent_commits}
-    text = [f"alert: {alert} on service {service}"]
+def gather(alert, service, needs=()):
+    """All evidence as one text block. A failing tool is reported, not fatal: triage goes on with the rest.
+    `needs`: the services this one depends on, for a service outside the demo."""
+    sections = {"metrics": lambda: metrics([service, *needs]), "logs": lambda: logs(service),
+                "kubernetes": lambda: kubernetes(service)}
+    if "/" not in service:
+        sections["recent_commits"] = recent_commits      # the demo's repo
+    text = [f"alert: {alert} on service {service}"] + ([f"{service} needs: {', '.join(needs)}"] if needs else [])
     for name, fn in sections.items():
         try:
             lines = fn()

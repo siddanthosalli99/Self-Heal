@@ -13,6 +13,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 import yaml
+from outside import Outside
 
 ACTIONS = {"restart", "restart_and_requeue", "scale_up", "abort_rollout"}
 RISKS = {"low", "medium", "high"}
@@ -29,6 +30,7 @@ class Runbook:
     cooldown_minutes: int
     verify_timeout_seconds: int = 300
     max_replicas: int = 0     # scale_up only
+    kinds: tuple = ("api", "worker")   # outside the demo: the kinds of service it fits
 
 
 def load_runbooks(folder):
@@ -56,11 +58,12 @@ def safe(text, limit=300):
     return text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")[:limit]
 
 
-class Engine:
+class Engine(Outside):
     # Approvals expire (12 min) before Alertmanager re-sends a firing alert (repeat_interval 15 min), or both start a fix.
     def __init__(self, runbooks, rules, ops, audit_path, dry_run=False, max_actions_per_hour=6,
                  approval_ttl_seconds=720, public_url="http://localhost:8090",
-                 settle_seconds=30, poll_seconds=15, clear_seconds=60):
+                 settle_seconds=30, poll_seconds=15, clear_seconds=60, demo=True, max_per_service=3,
+                 look_twice_seconds=20, wait_for_dependency_seconds=600):
         self.runbooks, self.rules, self.ops = runbooks, rules, ops
         self.audit_path = Path(audit_path)
         self.dry_run = dry_run
@@ -68,10 +71,15 @@ class Engine:
         self.approval_ttl = approval_ttl_seconds
         self.public_url = public_url
         self.settle, self.poll, self.clear = settle_seconds, poll_seconds, clear_seconds
+        self.demo = demo                          # False: the demo's namespace is an outside one like any other
+        self.max_per_service = max_per_service    # actions an hour on one service outside the demo
+        self.look_twice, self.wait_for_dependency = look_twice_seconds, wait_for_dependency_seconds
         self.lock = threading.Lock()
         self.busy = set()          # services with an action running right now
         self.approvals = {}        # approval id -> pending request (in memory: a restart expires them all)
+        self.failed = {}           # (runbook id, service) -> when it last didn't help
         self.history = self._load_history()   # (ts, runbook id, service) of every action started
+        self.report_lost_approvals()
 
     # ---- audit log ----
     def audit(self, event, **fields):
@@ -82,12 +90,35 @@ class Engine:
 
     def _load_history(self):
         """Rebuild cooldown/rate-limit state from the audit log, so a restart doesn't reset them."""
-        if not self.audit_path.exists():
-            return []
         cutoff = time.time() - 86400
-        events = (json.loads(line) for line in self.audit_path.read_text().splitlines() if line.strip())
+        events = self.read_audit()
+        self.failed = {(e["runbook"], e["service"]): e["ts"] for e in events if e["event"] == "verify_failed"}
         return [(e["ts"], e["runbook"], e["service"]) for e in events
                 if e["event"] == "action_started" and e["ts"] > cutoff]
+
+    def read_audit(self):
+        """Every event so far. A half-written line, after a crash, is skipped."""
+        events = []
+        for line in self.audit_path.read_text().splitlines() if self.audit_path.exists() else ():
+            try:
+                events.append(json.loads(line))
+            except ValueError:
+                continue
+        return events
+
+    def report_lost_approvals(self):
+        """Open requests live in memory, so a restart ends them. Say so: an approval never disappears silently."""
+        open_ = {}
+        for e in self.read_audit():
+            if e["event"] == "approval_requested":
+                open_[e["approval"]] = e
+            elif e["event"] in ("approved", "rejected", "approval_expired"):
+                open_.pop(e.get("approval"), None)
+        for aid, e in open_.items():
+            ids = {key: e.get(key) for key in ("incident", "alert", "runbook", "service")}
+            self.audit("approval_expired", approval=aid, reason="the engine restarted", **ids)
+            self.ops.notify(f":hourglass: {ids['alert']}: the engine restarted, so the approval for {ids['runbook']} on "
+                            f"{ids['service']} is gone and nothing was done. It asks again if the alert still fires.")
 
     # ---- entry points ----
     def handle_alert(self, alert):
@@ -95,6 +126,10 @@ class Engine:
         labels = alert.get("labels", {})
         name, status = labels.get("alertname", "?"), alert.get("status", "?")
         incident = uuid.uuid4().hex[:8]
+        namespace = labels.get("namespace", "demo")
+        # A service outside the demo is written "namespace/name" from here on, so equal names never get mixed up
+        if namespace != "demo" or not self.demo:
+            return self.handle_outside(incident, name, f"{namespace}/{labels.get('service')}", status)
         self.audit("alert_received", incident=incident, alert=name, service=labels.get("service"), status=status)
         if status != "firing":
             return "ignored"
@@ -113,13 +148,13 @@ class Engine:
             return "no_runbook"
         return self.propose(incident, name, *rule_pick, alert_service=service)
 
-    def ask_agent(self, incident, alert, service, rule_pick):
+    def ask_agent(self, incident, alert, service, rule_pick, needs=()):
         """Ask the triage agent for a diagnosis. Advice only: any failure just means rules.yaml decides."""
-        catalog = [{"id": r.id, "description": r.description, "risk": r.risk, "targets": r.targets}
-                   for r in self.runbooks.values()]
+        catalog = [{"id": r.id, "description": r.description, "risk": r.risk,
+                    "targets": [service, *needs] if "/" in service else r.targets} for r in self.runbooks.values()]
         rule = {"runbook": rule_pick[0], "service": rule_pick[1]} if rule_pick else None
         try:
-            d = self.ops.triage({"alert": alert, "service": service, "runbooks": catalog, "rule": rule})
+            d = self.ops.triage({"alert": alert, "service": service, "runbooks": catalog, "rule": rule, "needs": list(needs)})
             if not d:
                 return None          # no agent configured
             if not (isinstance(d.get("runbook"), str) and isinstance(d.get("service"), str)):
@@ -161,12 +196,15 @@ class Engine:
     def check(self, rb, service, alert, alert_service):
         """Return why the runbook must NOT run, or None if it may."""
         # Allowlist checks first: they also keep webhook text out of the PromQL query below.
-        if service not in rb.targets:
-            return f"{service!r} is outside this runbook's targets {rb.targets}"
-        if not re.fullmatch(r"Demo[A-Za-z]+", alert):   # our own alerts only; also keeps the PromQL safe
+        if not re.fullmatch(r"(Demo|Service)[A-Za-z]+", alert):   # our own alerts only; also keeps the PromQL safe
             return f"unknown alert {alert!r}"
-        if not re.fullmatch(r"[a-z0-9-]+", alert_service or ""):
+        if not re.fullmatch(r"([a-z0-9-]+/)?[a-z0-9-]+", alert_service or ""):
             return f"bad service label {alert_service!r}"
+        if "/" in service:
+            if reason := self.not_allowed(rb, service):
+                return reason
+        elif service not in rb.targets:
+            return f"{service!r} is outside this runbook's targets {rb.targets}"
         now = time.time()
         with self.lock:
             if service in self.busy:
@@ -176,11 +214,16 @@ class Engine:
                 return f"cooldown: ran {int(now - max(last))}s ago (cooldown {rb.cooldown_minutes} min)"
             if sum(1 for ts, _, _ in self.history if now - ts < 3600) >= self.max_actions_per_hour:
                 return f"rate limit: {self.max_actions_per_hour} actions in the last hour"
+            if "/" in service:
+                if sum(1 for ts, _, svc in self.history if svc == service and now - ts < 3600) >= self.max_per_service:
+                    return f"limit for one service: {self.max_per_service} actions in the last hour"
+                if now - self.failed.get((rb.id, service), 0) < 3600:
+                    return "the same fix didn't help less than an hour ago"
         try:
             if not self.ops.alert_firing(alert, alert_service):
                 return "alert is not firing in Prometheus (stale or fake webhook)"
-            if rb.action == "scale_up" and self.ops.replicas(service) >= rb.max_replicas:
-                return f"already at max_replicas {rb.max_replicas}"
+            if rb.action == "scale_up" and self.ops.replicas(service) >= self.replica_limit(rb, service):
+                return f"already at max_replicas {self.replica_limit(rb, service)}"
             if rb.action == "abort_rollout" and not self.ops.rollout_in_progress(service):
                 return "no canary in progress to abort"
         except Exception as exc:     # Prometheus or the API server is down: say so, don't lose the alert
@@ -195,7 +238,7 @@ class Engine:
             return if_unknown
 
     # ---- doing it ----
-    def run(self, incident, alert, rb, service, alert_service=None):
+    def run(self, incident, alert, rb, service, alert_service=None, approved=False):
         # check() ran without holding the lock, so two alerts at once could both pass it:
         # take the slot and re-count the rate limit here, atomically.
         now = time.time()
@@ -214,12 +257,18 @@ class Engine:
                 self.audit("dry_run", would=f"{rb.action} {service}", **ids)
                 self.ops.notify(f":test_tube: [dry run] would run {rb.id} on {service} for {alert}.")
                 return
+            # Once more, right before acting: somebody may have turned protection down since the alert came
+            if "/" in service and (reason := self.not_allowed(rb, service, approved)):
+                self.audit("stopped", reason=reason, **ids)
+                self.ops.notify(f":no_entry: {alert}: {rb.id} on {service} stopped before acting ({reason}). Needs a human.")
+                return
             undo = self.execute(rb, service, ids)
             if self.verify(alert, alert_service or service, rb.verify_timeout_seconds):
                 self.audit("verified", **ids)
                 self.ops.notify(f":white_check_mark: {alert} on {service}: ran {rb.id}, alert cleared.")
                 return
             self.audit("verify_failed", **ids)
+            self.failed[rb.id, service] = time.time()
             if undo:
                 undo()
                 self.audit("undone", **ids)
@@ -241,11 +290,11 @@ class Engine:
         elif rb.action == "restart_and_requeue":
             # Requeue first: the hung worker keeps its job in memory, not in `processing`, so the
             # new pod picks the job up from `jobs`. (Orders are idempotent if one is done twice.)
-            self.audit("requeued", jobs=self.ops.requeue_stuck(), **ids)
+            self.audit("requeued", jobs=self.ops.requeue_stuck(service), **ids)
             self.ops.restart(service)
         elif rb.action == "scale_up":
             before = self.ops.replicas(service)
-            self.ops.scale(service, min(before + 1, rb.max_replicas))
+            self.ops.scale(service, min(before + 1, self.replica_limit(rb, service)))
             undo = lambda: self.ops.scale(service, before)  # noqa: E731
         elif rb.action == "abort_rollout":
             self.ops.abort_rollout(service)
@@ -284,7 +333,9 @@ class Engine:
         timer.daemon = True
         timer.start()
         otherwise = f"; then {fallback[0]} on {fallback[1]} runs instead" if fallback else ""
-        why = "AI suggestion (differs from rules.yaml)" if ai else f"{rb.risk}-risk runbook"
+        rule = self.rules.get(alert, {}).get("runbook")
+        why = f"{rb.risk}-risk runbook" if not ai else "it wants to be asked first about" \
+            if "/" in service and rb.id == rule and service == alert_service else "AI suggestion (differs from rules.yaml)"
         self.ops.notify(f":warning: {alert} on {service}: {why} {rb.id} needs approval "
                         f"(expires in {self.approval_ttl // 60} min{otherwise}): {self.public_url}/approvals/{aid}?token={token}")
 
@@ -322,14 +373,17 @@ class Engine:
             self.ops.notify(f":hourglass: {a['alert']}: nobody answered the approval for {a['runbook']} on "
                             f"{a['service']}, so nothing was done. Needs a human.")
 
-    def decide(self, aid, token, approve):
-        """Approve or reject. Single use: the request is removed whatever the outcome."""
+    def decide(self, aid, token, approve, by=None):
+        """Approve or reject. Single use: the request is removed whatever the outcome.
+        `by` = somebody the website signed in: main.py has checked the website's own token instead."""
         with self.lock:
             a = self.approvals.get(aid)
-            if not a or not secrets.compare_digest(a["token"], token):
+            if not a or not (by or secrets.compare_digest(a["token"], token)):
                 return "invalid"
             del self.approvals[aid]
         ids = dict(incident=a["incident"], alert=a["alert"], runbook=a["runbook"], service=a["service"], approval=aid)
+        if by:
+            ids["by"] = by
         if time.time() >= a["expires"]:
             threading.Thread(target=self.on_expired, args=(a, aid), daemon=True).start()
             return "expired"
@@ -347,6 +401,6 @@ class Engine:
         if reason:
             self.audit("blocked", reason=reason, **ids)
             return f"blocked: {reason}"
-        args = (a["incident"], a["alert"], rb, a["service"], a["alert_service"])
+        args = (a["incident"], a["alert"], rb, a["service"], a["alert_service"], True)
         threading.Thread(target=self.run, args=args, daemon=True).start()
         return "approved"

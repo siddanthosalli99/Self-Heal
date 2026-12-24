@@ -1,7 +1,11 @@
 # CI (.github/workflows/engine.yml) overwrites `tag` with the commit SHA.
 image:
   repository: ghcr.io/siddanthosalli99/runbook-engine
-  tag: 05171a5b0a051b5740c5bd264d539defc4236da9
+  tag: 95f07f448126516338307d4b24d9ae09b0ae0b0c
+name: runbook-engine        # another name lets a new version run beside this one while it is tested
+demo: true                  # rights in the demo's namespace, and its rules. false: that namespace is like any other
+enrolments: false           # true = also read enrolment ConfigMaps in this namespace (apps that Launchpad didn't create)
+slack: true                 # false = messages only go to the log
 dryRun: false               # true = log what would be done, touch nothing
 maxActionsPerHour: 6        # global rate limit across all runbooks
 publicUrl: http://localhost:8090   # approval links; reach it with `make approvals`

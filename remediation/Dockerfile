@@ -9,7 +9,7 @@ RUN /venv/bin/pip install --no-cache-dir -r requirements.txt
 FROM ${PYTHON_IMAGE}
 ENV PYTHONUNBUFFERED=1 PATH=/venv/bin:$PATH
 COPY --from=build /venv /venv
-COPY engine/engine.py engine/ops.py engine/main.py /srv/
+COPY engine/engine.py engine/outside.py engine/protect.py engine/ops.py engine/api.py engine/main.py /srv/
 COPY runbooks /srv/runbooks
 WORKDIR /srv
 USER 10001:10001

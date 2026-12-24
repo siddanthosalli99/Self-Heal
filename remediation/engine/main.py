@@ -3,6 +3,7 @@ import os
 import threading
 from html import escape
 
+import api
 from fastapi import FastAPI
 from fastapi.responses import HTMLResponse
 
@@ -13,8 +14,10 @@ runbooks, rules = load_runbooks(os.getenv("RUNBOOKS_DIR", "/srv/runbooks"))
 engine = Engine(runbooks, rules, ops, os.getenv("AUDIT_PATH", "/data/audit.jsonl"),
                 dry_run=os.getenv("DRY_RUN", "false").lower() == "true",
                 max_actions_per_hour=int(os.getenv("MAX_ACTIONS_PER_HOUR", "6")),
-                public_url=os.getenv("PUBLIC_URL", "http://localhost:8090"))
+                public_url=os.getenv("PUBLIC_URL", "http://localhost:8090"),
+                demo=os.getenv("DEMO", "true").lower() == "true")
 app = FastAPI(title="runbook-engine")
+app.include_router(api.router(engine))
 
 
 @app.get("/healthz")

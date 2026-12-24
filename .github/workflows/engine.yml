@@ -4,7 +4,7 @@ name: engine
 
 on:
   push:
-    branches: [main]
+    branches: [main, launchpad-healing]
     paths: ["remediation/**", ".github/workflows/engine.yml"]
   pull_request:
     paths: ["remediation/**", ".github/workflows/engine.yml"]
@@ -59,15 +59,15 @@ jobs:
           severity: CRITICAL
           ignore-unfixed: true
           exit-code: "1"
-      - name: Push to GHCR (main only)
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+      - name: Push to GHCR (not for pull requests)
+        if: github.event_name == 'push'
         run: |
           echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
           docker push "$IMAGE"
 
   bump-tag:
     needs: image
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: github.event_name == 'push'
     runs-on: ubuntu-latest
     permissions:
       contents: write

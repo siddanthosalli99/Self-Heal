@@ -35,7 +35,7 @@ class FakeOps:
         if self.clears:
             self.firing = False
 
-    def requeue_stuck(self):
+    def requeue_stuck(self, service):
         self.calls.append(("requeue",))
         return 2
 
