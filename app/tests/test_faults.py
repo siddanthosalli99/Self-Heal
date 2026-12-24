@@ -18,6 +18,13 @@ def test_probes_and_metrics():
     assert "http_requests_total" in client.get("/metrics").text
 
 
+def test_home_shows_the_orders(monkeypatch):
+    stats = {"by_status": {"done": 1234, "queued": 5}, "queue_depth": 2}
+    answer = main.httpx.Response(200, json=stats, request=main.httpx.Request("GET", "http://api/"))
+    monkeypatch.setattr(main.api, "get", lambda path: answer)
+    assert "Orders: 1,234 done, 2 waiting" in client.get("/").text
+
+
 def test_unknown_fault_is_rejected():
     assert client.post("/faults/nope").status_code == 404
 

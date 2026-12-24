@@ -1,5 +1,4 @@
 """Frontend: a tiny HTML page that calls the API. It is the user-facing entry point."""
-import html
 import logging
 import os
 
@@ -28,12 +27,14 @@ def home(response: Response):
     try:
         r = api.get("/orders/stats")
         r.raise_for_status()
-        stats = html.escape(str(r.json()))
+        s = r.json()
+        stats = f"{s['by_status'].get('done', 0):,} done, {s['queue_depth']:,} waiting"
     except httpx.HTTPError as exc:
         log_event("api call failed", logging.ERROR, error=str(exc))
         response.status_code = 502
         stats = "API unavailable"
     return f"""<!doctype html><title>Demo shop</title>
+<body style='font-family:sans-serif;max-width:40em;margin:2em auto'>
 <h1>Demo shop</h1><p>Orders: {stats}</p>
 <form method="post" action="/order"><button>Place order</button></form>"""
 
