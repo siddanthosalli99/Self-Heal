@@ -29,16 +29,24 @@ STATES = {
     "rejected": "rejected",
     "approved": "repairing",
     "blocked": "needs_human",
+    "no_runbook": "needs_human",
     "dry_run": "needs_human",
 }
 
 
 def incidents(events, open_approvals, service=None):
     """The audit log as stories, newest first. Alerts that only ended, or that nobody opted in for, are no story."""
-    found = {}
+    found, newest = {}, {}
     for e in events:
         if not (key := e.get("incident")):
             continue
+        if e["event"] == "alert_received":
+            what = e.get("alert"), e.get("service")
+            if e.get("status") != "resolved":
+                newest[what] = key
+            elif (old := found.get(newest.get(what))) and old["state"] in ("looking", "waiting", "needs_human"):
+                old["state"] = "over"  # the alert ended, and it wasn't the healer
+                old["events"].append({"ts": e["ts"], "event": "alert_ended"})
         i = found.setdefault(
             key,
             {

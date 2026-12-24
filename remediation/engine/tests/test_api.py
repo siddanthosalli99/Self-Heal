@@ -76,3 +76,21 @@ def test_protection_is_what_the_engine_itself_sees(site):
     site.may_change = lambda service: 1 / 0
     assert ask(ORDERS).json()["may_change"] is None
     assert ask("svc-x/x").json() == {"opted_in": False} and ask("svc-x/X..").status_code == 422
+
+
+def test_an_alert_that_ends_by_itself_is_over(site):
+    site.meta[ORDERS] = Cluster.enrol("watch")
+    fire(site, site.eng, ORDERS)
+    labels = {"alertname": "ServiceHighErrorRate", "service": "orders", "namespace": "svc-orders"}
+    assert site.client.get("/api/incidents", headers=SIGNED).json()[0]["state"] == "needs_human"
+    site.eng.handle_alert({"status": "resolved", "labels": labels})
+    (story,) = site.client.get("/api/incidents", headers=SIGNED).json()
+    assert story["state"] == "over" and story["events"][-1]["event"] == "alert_ended"
+
+
+def test_a_repair_stays_healed_when_its_alert_ends(site):
+    fire(site, site.eng, ORDERS)
+    labels = {"alertname": "ServiceHighErrorRate", "service": "orders", "namespace": "svc-orders"}
+    site.eng.handle_alert({"status": "resolved", "labels": labels})
+    (story,) = site.client.get("/api/incidents", headers=SIGNED).json()
+    assert story["state"] == "healed"
