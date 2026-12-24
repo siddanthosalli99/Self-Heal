@@ -80,4 +80,4 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -am "ci: deploy triage-agent ${GITHUB_SHA::7}"
           # The other workflows push here too: try again if one was faster.
-          for i in 1 2 3; do git pull --rebase && git push && exit 0; sleep 5; done; exit 1
+          for _ in 1 2 3; do git pull --rebase && git push && exit 0; sleep 5; done; exit 1
