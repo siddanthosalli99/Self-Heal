@@ -89,6 +89,7 @@ The rules alone beat the AI at picking a fix. The AI is worth having because it 
 - **The engine checks everything.** Allowed targets, a cooldown per service, at most 6 actions an hour, and the alert must really be firing in Prometheus.
 - **Every fix is verified.** The alert must stay clear for 60 s. If not, the engine calls a human. Only adding a replica can be undone, and that undo is unit-tested, not proven live.
 - **It works without AI.** If no model is available, fixed rules map alerts to runbooks.
+- **Other apps in the cluster can't reach it.** Network policies protect the engine, the agent and the demo.
 - **Everything is logged** in an append-only audit log.
 
 Runbooks and checks in detail: [docs/runbooks.md](docs/runbooks.md).

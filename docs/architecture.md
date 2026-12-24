@@ -68,6 +68,7 @@ flowchart LR
 5. **Logs are untrusted input.** Tool output goes into the prompt clearly delimited, and instructions inside it are ignored (tested with an injected log line).
 6. **No AI needed to heal.** The rule-based alert → runbook mapping always works, even if every model is unavailable.
 7. **Git is the only way in.** Argo CD applies what's in Git, and secrets live there only as Sealed Secrets.
+8. **Network policies.** Other apps in the cluster can't reach the engine, the agent or the demo (its fault switches and Valkey have no login). The engine takes calls from `monitoring` (Alertmanager) and `launchpad` (its website, with a token). The agent only takes them from the two engines.
 
 ## Resource budget (16 GB laptop)
 

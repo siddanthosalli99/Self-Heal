@@ -74,6 +74,8 @@ The next real deploy applies the whole manifest, so it also sets the replica cou
 
 ServiceAccount `remediation/runbook-engine`, Role in `demo` only: `get, patch` on `rollouts`, `patch` on `rollouts/status`, `deletecollection` on pods (used only for a restart when no pod is available). It can't read Secrets or touch any other namespace.
 
+Who may call it: only the namespaces in `allowFrom` (`charts/runbook-engine/values.yaml`), through a NetworkPolicy. `make approvals` is not affected, because a port-forward doesn't cross the pod network.
+
 ## The AI triage agent (Phase 7)
 
 On every firing alert the engine POSTs `{alert, service, runbook catalog, rules.yaml pick}` to `triage-agent` (60 s timeout) and gets back `{summary, root_cause, evidence, confidence, runbook, service}`.

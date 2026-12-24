@@ -32,7 +32,7 @@ kubectl 1.36 ↔ cluster 1.37 is within the supported ±1 minor skew.
 |---|---|---|---|
 | `python` | `3.14-slim@sha256:f184ac05…` | Python 3.14.11 | base of frontend / api / worker |
 | `postgres` | `18-alpine@sha256:8b91ad9f…` | PostgreSQL 18.7 | demo DB |
-| `valkey/valkey` | `9-alpine@sha256:ae04a502…` | Valkey 9.2.2 | job queue |
+| `valkey/valkey` | `9-alpine@sha256:63acba13…` | Valkey 9.2.2 | job queue |
 
 Full digests live in `app/Dockerfile` and `charts/demo-app/values.yaml`.
 
