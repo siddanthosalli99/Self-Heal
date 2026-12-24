@@ -24,6 +24,13 @@ spec:
             tcpSocket: { port: valkey }
             periodSeconds: 10
           resources: {{- toYaml .Values.valkey.resources | nindent 12 }}
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 999      # valkey in the alpine image
+            runAsGroup: 1000
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: [ALL] }
 ---
 apiVersion: v1
 kind: Service

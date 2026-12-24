@@ -55,3 +55,14 @@ metadata: { name: triage-agent }
 spec:
   selector: { app: triage-agent }
   ports: [{ name: http, port: 8080, targetPort: http, protocol: TCP }]
+---
+# Only the engines may ask: every question costs free-tier quota. `healing` is Launchpad's engine.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: { name: triage-agent }
+spec:
+  podSelector: { matchLabels: { app: triage-agent } }
+  policyTypes: [Ingress]
+  ingress:
+    - from: [{ namespaceSelector: { matchExpressions: [{ key: kubernetes.io/metadata.name, operator: In, values: [{{ .Release.Namespace }}, healing] }] } }]
+      ports: [{ port: 8080 }]

@@ -97,3 +97,15 @@ metadata: { name: {{ .Values.name }} }
 spec:
   selector: { app: {{ .Values.name }} }
   ports: [{ name: http, port: 8080, targetPort: http }]
+---
+# The webhook has no login, and approval links can be read in the logs when Slack is off: keep other pods out.
+# `make approvals` still works, a port-forward doesn't cross the pod network.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: { name: {{ .Values.name }} }
+spec:
+  podSelector: { matchLabels: { app: {{ .Values.name }} } }
+  policyTypes: [Ingress]
+  ingress:
+    - from: [{ namespaceSelector: { matchExpressions: [{ key: kubernetes.io/metadata.name, operator: In, values: {{ toJson .Values.allowFrom }} }] } }]
+      ports: [{ port: 8080 }]
