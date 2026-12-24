@@ -6,7 +6,8 @@ Rehearsed on 2026-12-22 with the API latency fault: page slow at 0:00, alert at 
 
 ## Before recording
 
-1. `make status`: every pod is Running. Nothing is firing in Grafana.
+1. `make status`: every pod is Running (`postgres-app-role` is a finished job and says Completed). Nothing is firing in Grafana.
+   Launchpad may keep running: it has its own healer, which only watches the demo's api.
 2. Leave **at least 15 minutes** since the last fault or restart. The engine has a 10-minute cooldown per service, and old events mislead the AI.
 3. Open four terminals:
 
