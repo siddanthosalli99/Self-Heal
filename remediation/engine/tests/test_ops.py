@@ -34,3 +34,18 @@ def test_slack_message_survives_a_dns_blip(monkeypatch, capsys):
     ops.notify("hello")
     out = capsys.readouterr().out
     assert len(lookups) == 4 and "notify_failed" in out and "SECRET" not in out
+
+
+def test_troubles_asks_for_the_right_alerts(monkeypatch):
+    # The demo's alerts are called Demo... and have no namespace label; a wrong query would silently find no cause.
+    monkeypatch.setattr(kubernetes.config, "load_incluster_config", lambda: None)
+    import ops
+    asked = []
+    def answer(url, params, timeout):
+        asked.append(params["query"])
+        return httpx.Response(200, json={"data": {"result": []}}, request=httpx.Request("GET", url))
+    monkeypatch.setattr(ops.httpx, "get", answer)
+    ops.troubles("api")
+    ops.troubles("svc-orders/orders")
+    assert asked == ['ALERTS{alertname=~"Demo.+", service="api"}',
+                     'ALERTS{alertname=~"Service.+", namespace="svc-orders", service="orders"}']

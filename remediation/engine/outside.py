@@ -11,6 +11,8 @@ import protect
 class Outside:
     def settings(self, service):
         """What the service allows right now. Kubernetes gives no answer: watch, so nothing is changed."""
+        if "/" not in service:
+            return protect.DEMO.get(service, protect.Settings("auto"))
         try:
             return self.ops.settings(service)
         except Exception as exc:
@@ -42,6 +44,14 @@ class Outside:
         except Exception:
             return None
 
+    def cause_or_look_again(self, service, needs):
+        """The dependency's alert may be a few seconds behind."""
+        cause = self.cause(service)
+        if cause is None and needs:
+            time.sleep(self.look_twice)
+            cause = self.cause(service)
+        return cause
+
     def tell(self, incident, text):
         """Tell a human, and write down that they were told."""
         self.ops.notify(text)
@@ -61,10 +71,7 @@ class Outside:
             return "not_opted_in"
         if alert == "ServiceStoreDown":
             return self.leave(ids, "Its own database or queue is down. No runbook repairs that.")
-        cause = self.cause(service)
-        if cause is None and settings.depends_on:   # the dependency's alert may be a few seconds behind
-            time.sleep(self.look_twice)
-            cause = self.cause(service)
+        cause = self.cause_or_look_again(service, settings.depends_on)
         if cause and cause[0] == "store":
             whose = "its own" if cause[1] == service else f"the one of {cause[1]}"
             return self.leave(ids, f"The cause is {cause[2]} ({whose}), which is down. Restarting {service} can't help.",

@@ -21,6 +21,10 @@ class Settings:
     ai: bool = False              # may its logs and events go to the AI adviser?
 
 
+# The demo has no labels. What its services need is written here, with the names its own alerts use
+DEMO = {"frontend": Settings("auto", depends_on=("api",))}
+
+
 def full_name(name):
     """Launchpad's services live in svc-<name>. Any other app is named with its namespace."""
     return name if "/" in name else f"svc-{name}/{name}"
