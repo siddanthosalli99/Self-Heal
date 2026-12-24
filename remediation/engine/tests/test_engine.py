@@ -184,6 +184,7 @@ def test_high_risk_waits_then_runs_once(tmp_path):
     assert ops.calls == []
     aid, token = approval_link(ops)
     assert eng.decide(aid, "wrong-token", True) == "invalid"
+    assert eng.decide(aid, "é", True) == "invalid" and eng.get_approval(aid, "é") is None   # was a crash
     assert eng.decide(aid, token, True) == "approved"
     assert eng.decide(aid, token, True) == "invalid"          # single use
     deadline = time.time() + 5

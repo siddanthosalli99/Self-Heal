@@ -122,3 +122,13 @@ def test_strange_names_are_refused(names):
     from agent.main import _checked
     with pytest.raises(Exception, match="400"):
         _checked({"alert": "A", **names})
+
+
+def test_odd_log_lines_do_not_hide_the_others(monkeypatch):
+    from tools import evidence
+    lines = ['42', '"text"', '{"level": "INFO", "status": "done", "duration_ms": "fast"}', 'Traceback',
+             '{"level": "ERROR", "msg": "db gone"}', '{"level": "INFO", "status": 500}']
+    found = {"data": {"result": [{"values": [["0", line] for line in lines]}]}}
+    monkeypatch.setattr(evidence, "_get", lambda url, **p: found)
+    text = "\n".join(evidence.logs("svc-orders/orders"))
+    assert "db gone" in text and "500" in text and "Traceback" in text and "42" in text and "done" not in text

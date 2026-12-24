@@ -70,6 +70,14 @@ def metrics(services):
     return out or ["(no data)"]
 
 
+def number(value):
+    """0 for anything else: a service outside the demo may log {"status": "done"}."""
+    try:
+        return float(value)
+    except (TypeError, ValueError):
+        return 0
+
+
 def logs(service, minutes=5, limit=200, top=12):
     """Warnings/errors, failed and slow requests from Loki, repeated lines collapsed into counts."""
     namespace, name = split(service)
@@ -83,10 +91,12 @@ def logs(service, minutes=5, limit=200, top=12):
             try:
                 e = json.loads(line)
             except ValueError:
-                seen[line[:200]] += 1     # not JSON: keep it raw (a crash traceback, say)
+                e = None
+            if not isinstance(e, dict):
+                seen[line[:200]] += 1     # not a JSON object: keep it raw (a crash traceback, say)
                 continue
-            slow = float(e.pop("duration_ms", 0) or 0) >= 1000   # dropped so equal requests collapse into one line
-            if e.get("level") == "INFO" and int(e.get("status", 0)) < 400 and not slow:
+            slow = number(e.pop("duration_ms", 0)) >= 1000   # dropped so equal requests collapse into one line
+            if e.get("level") == "INFO" and number(e.get("status")) < 400 and not slow:
                 continue                  # fast, healthy traffic says nothing
             if slow:
                 e["slow"] = "over 1 s"

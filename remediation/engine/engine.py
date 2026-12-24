@@ -59,6 +59,11 @@ def safe(text, limit=300):
     return text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")[:limit]
 
 
+def same(token, given):
+    """In constant time. As bytes, because compare_digest raises on text that isn't ASCII."""
+    return secrets.compare_digest(token.encode(), given.encode())
+
+
 class Engine(Outside):
     # Approvals expire (12 min) before Alertmanager re-sends a firing alert (repeat_interval 15 min), or both start a fix.
     def __init__(self, runbooks, rules, ops, audit_path, dry_run=False, max_actions_per_hour=6,
@@ -346,7 +351,7 @@ class Engine(Outside):
 
     def get_approval(self, aid, token):
         a = self.approvals.get(aid)
-        if a and secrets.compare_digest(a["token"], token) and time.time() < a["expires"]:
+        if a and same(a["token"], token) and time.time() < a["expires"]:
             return a
         return None
 
@@ -383,7 +388,7 @@ class Engine(Outside):
         `by` = somebody the website signed in: main.py has checked the website's own token instead."""
         with self.lock:
             a = self.approvals.get(aid)
-            if not a or not (by or secrets.compare_digest(a["token"], token)):
+            if not a or not (by or same(a["token"], token)):
                 return "invalid"
             del self.approvals[aid]
         ids = dict(incident=a["incident"], alert=a["alert"], runbook=a["runbook"], service=a["service"], approval=aid)
