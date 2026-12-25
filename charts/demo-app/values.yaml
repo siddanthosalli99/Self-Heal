@@ -8,7 +8,7 @@ image:
 services:
   frontend:
     replicas: 1
-    crashOnStart: true    # fault: crash loop (config-driven, so only a rollback fixes it)
+    crashOnStart: false   # fault: crash loop (config-driven, so only a rollback fixes it)
     faultsOnStart: ""     # fault: "bad release", e.g. "errors" or "latency" (tests canary rollback)
     resources: &appResources
       requests: { cpu: 25m, memory: 64Mi }
