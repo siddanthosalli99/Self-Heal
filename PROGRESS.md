@@ -350,3 +350,17 @@
 - The port change needs a new cluster (`make down`, `make up`), so today's cluster still listens on all addresses. Launchpad's network policy limits Traefik to this laptop. Not tested on a new cluster.
 - Postgres' image still has the BusyBox holes and one in Kerberos: there is no newer image yet. The database doesn't use the affected tools.
 - Launchpad's healer runs from the branch `launchpad-healing`, which doesn't have these fixes. It stays as it is until the videos are done (decided 2026-12-24). After that: merge `main` into it, or move Launchpad to `main`.
+
+## Session 15 — 2026-12-25 (demo video, recorded by script)
+
+### Done
+- Captioned demo video, 3 min 38 s, 1080p, no voice: `~/Videos/Self-Heal/self-heal-demo.mp4` plus `.srt` (not in Git). Nine steps: idea, CI and Argo CD, healthy shop, break it, alert and AI diagnosis, repaired and verified, bad release rolled back, AWS, results.
+- Live runs in the video: latency fault, alert at 92 s, fix at 105 s, page fast at 120 s, verified at 225 s (AI and rules agreed). Bad release `0097f7f` aborted 95 s after its canary started, reverted in `92accab`. A manual `kubectl scale` was undone by Argo CD within 4 s.
+- The AWS part shows the Terraform code, the offline `make cloud-test` and the recorded results of 2026-12-22. Nothing was created on AWS.
+
+### Problems hit
+- First take: Groq answered with `"runbook": null` instead of `"none"`. The agent rejected the answer and the rules made the repair. Safe, but the AI's diagnosis was lost.
+
+### Open / next
+- Treat a `null` runbook from the model as `"none"`, with a test.
+- Upload the video and link it in the README.
