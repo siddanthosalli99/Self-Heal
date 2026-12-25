@@ -349,7 +349,7 @@
 - Record the video. Leave 15 minutes after the last fault, and don't push right before.
 - The port change needs a new cluster (`make down`, `make up`), so today's cluster still listens on all addresses. Launchpad's network policy limits Traefik to this laptop. Not tested on a new cluster.
 - Postgres' image still has the BusyBox holes and one in Kerberos: there is no newer image yet. The database doesn't use the affected tools.
-- Launchpad's healer runs from the branch `launchpad-healing`, which doesn't have these fixes. It stays as it is until the videos are done (decided 2026-12-24). After that: merge `main` into it, or move Launchpad to `main`.
+- ~~Launchpad's healer runs from the branch `launchpad-healing`, which doesn't have these fixes.~~ → `main` merged into it on 2026-12-25, after the videos (session 17).
 
 ## Session 15 — 2026-12-25 (demo video, recorded by script)
 
@@ -379,4 +379,15 @@
 - Credits used: about $0.15 by estimate (two servers, about 60 min together). The Free plan showed $135.81 before the runs.
 
 ### Open / next
+- Upload the video and link it in the README.
+
+## Session 17 — 2026-12-25 (Launchpad's healer updated)
+
+### Done
+- `launchpad-healing` fast-forwarded to `main` (28 commits). Launchpad's healer now runs engine `12fb501`, with the fixes of session 14 and its own network policy. CI green, 24 of 24 apps healthy, audit log kept (507 lines).
+- **Verified live:** `monitoring` (where alerts come from) and `launchpad` reach the healer, the demo's namespace doesn't. No real alert was sent through the new version.
+
+### Open / next
+- CI put its own tag commit on the branch (`4ac7acf`), so the next merge from `main` can conflict on `image.tag` in `charts/runbook-engine/values.yaml`. Moving Launchpad to `main` would end that.
+- `ServiceErrorBudgetBurn` was already firing for Launchpad's `orders` and `invoices` before the update (6-hour error rate 16% and 8%). Not investigated.
 - Upload the video and link it in the README.
