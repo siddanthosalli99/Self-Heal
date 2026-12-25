@@ -40,7 +40,7 @@ def test_valid_answer_passes():
 
 
 @pytest.mark.parametrize("bad", [answer(runbook="kubectl delete ns demo"), answer(service="postgres"),
-                                 answer(runbook=None), ["not", "an", "object"]])
+                                 answer(runbook=""), ["not", "an", "object"]])
 def test_answers_outside_the_allowlist_are_rejected(bad):
     with pytest.raises((ValueError, TypeError)):
         validate(json.dumps(bad), RUNBOOKS)
@@ -48,6 +48,14 @@ def test_answers_outside_the_allowlist_are_rejected(bad):
 
 def test_none_needs_no_service():
     assert validate(json.dumps(answer(runbook="none", service=None)), RUNBOOKS)["runbook"] == "none"
+
+
+def test_null_runbook_means_none_but_a_missing_one_is_refused():
+    assert validate(json.dumps(answer(runbook=None, service=None)), RUNBOOKS)["runbook"] == "none"
+    no_runbook = answer()
+    del no_runbook["runbook"]
+    with pytest.raises(ValueError):
+        validate(json.dumps(no_runbook), RUNBOOKS)
 
 
 def test_confidence_is_clamped():

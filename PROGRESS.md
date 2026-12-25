@@ -362,5 +362,5 @@
 - First take: Groq answered with `"runbook": null` instead of `"none"`. The agent rejected the answer and the rules made the repair. Safe, but the AI's diagnosis was lost.
 
 ### Open / next
-- Treat a `null` runbook from the model as `"none"`, with a test.
+- ~~Treat a `null` runbook from the model as `"none"`, with a test.~~ → done the same day. An existing test had asked for the refusal; it now checks an empty string instead.
 - Upload the video and link it in the README.

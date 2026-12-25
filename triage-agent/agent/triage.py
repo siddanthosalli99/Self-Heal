@@ -41,7 +41,9 @@ def validate(text, runbooks):
     if not isinstance(d, dict):
         raise ValueError("not a JSON object")
     targets = {r["id"]: r["targets"] for r in runbooks}
-    rb, svc = d.get("runbook"), d.get("service")
+    rb, svc = d.get("runbook", ""), d.get("service")
+    if rb is None:      # models write "no fix" as null too; a missing key is still refused
+        rb = "none"
     if rb != "none" and rb not in targets:
         raise ValueError(f"runbook {rb!r} is not in the allowed list")
     if rb != "none" and svc not in targets[rb]:
