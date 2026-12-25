@@ -364,3 +364,19 @@
 ### Open / next
 - ~~Treat a `null` runbook from the model as `"none"`, with a test.~~ → done the same day. An existing test had asked for the refusal; it now checks an empty string instead.
 - Upload the video and link it in the README.
+
+## Session 16 — 2026-12-25 (demo video v2, with live Slack and live AWS)
+
+### Done
+- Second demo video, 5 min, 1080p, 56 captions, no voice: `~/Videos/Self-Heal/self-heal-demo-v2.mp4` plus `.srt` (not in Git). Ten steps, all recorded again: Slack messages arrive live, a risky fix is approved through the Slack link, and AWS is created, used and destroyed on camera.
+- Latency fault: alert at 89 s, diagnosis in Slack at 100 s, fix at 109 s, page fast at 123 s, "alert cleared" in Slack at 221 s (AI and rules agreed).
+- Bad release `4ffa4a2` aborted 95 s after its canary started, reverted in `bc16ebb`. Crashing release `adb1eff`: approval asked in Slack at 140 s, approved at 152 s, alert cleared at 333 s, reverted in `90847b6`.
+- AWS: 11 resources in 35 s, 13 of 13 apps healthy 7 min 7 s after `make gitops`, all 11 destroyed, nothing left over.
+
+### Problems hit
+- In the first Slack take the AI suggested scale-up and the rules said restart, so the engine waited for a click. Rejecting it through the link ran the restart, as designed.
+- The first AWS server ran about 50 min without a usable tunnel and was destroyed. The recording script restarted `make cloud-connect` in a loop, which rewrites the kubeconfig each time. Probable cause, not proven: `kubectl` read a half-written file and waited for input. Fetching the kubeconfig once and checking that it is complete worked at the first try.
+- Credits used: about $0.15 by estimate (two servers, about 60 min together). The Free plan showed $135.81 before the runs.
+
+### Open / next
+- Upload the video and link it in the README.
