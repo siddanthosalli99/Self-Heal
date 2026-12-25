@@ -1,5 +1,5 @@
 # One alert per demo-app fault (app/README.md). Alert names are the contract with the
-# runbook engine (Phase 6): it maps alertname -> runbook, so rename with care.
+# runbook engine: it maps alertname -> runbook, so rename with care.
 # Probe/scrape/fault-switch paths are left out of request maths: they are never faulted
 # and would water down the error ratio. kube-state-metrics alerts copy `container` into
 # `service` (its own `service` label names kube-state-metrics itself), so every alert has one.
@@ -36,7 +36,7 @@ spec:
           # Restarted recently AND (reason OOMKilled OR exit code 137 = SIGKILL). On kind the reason
           # sometimes says "Error" for a real OOM kill. Exit 137 is usually the OOM killer: on a liveness
           # kill the kubelet sends SIGTERM first and uvicorn exits cleanly. Known false alarm: a CPU-starved
-          # process misses SIGTERM and gets SIGKILL (137) after 30 s (Phase 8 cpu-stress). Hence the summary.
+          # process misses SIGTERM and gets SIGKILL (137) after 30 s (cpu-stress experiment). Hence the summary.
           # (A "memory was near the limit" check was tried: 15 s scrapes made it miss real kills.)
           expr: |
             label_replace(
@@ -70,9 +70,9 @@ spec:
           annotations:
             summary: "Postgres connections at {{ $value | humanizePercentage }} of max_connections"
 
-        - alert: DemoPostgresDown           # chaos: database down (Phase 8)
+        - alert: DemoPostgresDown           # chaos: database down
           # absent(): the exporter shares the pod with Postgres, so when the whole pod is down pg_up
-          # disappears instead of turning 0 (found by the Phase 8 db-down experiment).
+          # disappears instead of turning 0 (found by the db-down experiment).
           expr: pg_up{namespace="demo"} == 0 or absent(pg_up{namespace="demo"})
           for: 1m
           labels: { severity: critical, service: postgres }

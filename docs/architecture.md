@@ -1,6 +1,6 @@
 # Architecture
 
-A self-healing Kubernetes platform: it deploys code, watches it, diagnoses failures and fixes them safely. A small demo app is the test patient. Everything is free / open source (see `CLAUDE.md` §0).
+A self-healing Kubernetes platform: it deploys code, watches it, diagnoses failures and fixes them safely. A small demo app is the test patient. Everything is free / open source.
 
 ## Diagram
 
@@ -33,8 +33,8 @@ flowchart LR
   ghcr --> app
   agent -->|OpenAI-compatible API| llm[Groq / Gemini free tier<br/>→ Ollama → rules]
   engine -->|diagnosis + approval link| slack[Slack webhook]
-  slack --> me[Me: approval page]
-  me -->|approve / reject| engine
+  slack --> human[Approval page]
+  human -->|approve / reject| engine
 ```
 
 ## The four stories it demonstrates
@@ -57,9 +57,9 @@ flowchart LR
 | `logging` | Loki, Alloy |
 | `kube-system` | Sealed Secrets controller (its default) |
 | `remediation` | runbook engine, triage agent, approval page |
-| `chaos-mesh` | Phase 8 only, removed afterwards |
+| `chaos-mesh` | only during chaos tests, removed afterwards |
 
-## Safety boundaries (the part interviewers ask about)
+## Safety boundaries
 
 1. **The agent can't change anything.** Its ServiceAccount is read-only (`get`/`list`/`watch`), and it only returns JSON: a runbook ID plus parameters.
 2. **The engine trusts nothing the agent says.** It checks that the runbook exists, its preconditions hold, the parameters are within bounds (e.g. scale ≤ N replicas), and its rate limit / cooldown allows it. **If the agent picks a different fix than `rules.yaml`, it always waits for a human**, even a low-risk one; if the agent says "none", fails or answers garbage, `rules.yaml` decides. So the AI can't make the platform do *more* on its own. It can make it *slower*: if it disagrees with the rules, the `rules.yaml` fix waits until a human rejects the suggestion or the link expires (12 min).

@@ -14,7 +14,7 @@ loki:
         schema: v13
         index: { prefix: index_, period: 24h }
   limits_config:
-    retention_period: 48h        # 2 days locally (CLAUDE.md §7)
+    retention_period: 48h        # 2 days locally
   compactor:
     retention_enabled: true      # the compactor is what actually deletes old logs
     delete_request_store: filesystem

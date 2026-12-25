@@ -27,7 +27,7 @@ We starved the API container of CPU. Kubernetes restarted it and users were fine
 
 The alert treats **exit code 137** as an out-of-memory kill. That code only means the process was killed with SIGKILL. Here the starved process could not react to the kubelet's polite stop signal (SIGTERM) in time, so the kubelet followed with SIGKILL, which gives the same 137.
 
-**Contributing factor:** the exit-code match is there for a reason. On kind, a real out-of-memory kill is sometimes labelled `Error` instead of `OOMKilled` (found in Phase 4), so matching only the label would miss real ones.
+**Contributing factor:** the exit-code match is there for a reason. On kind, a real out-of-memory kill is sometimes labelled `Error` instead of `OOMKilled` (found while building the alerts), so matching only the label would miss real ones.
 
 ## What went well
 

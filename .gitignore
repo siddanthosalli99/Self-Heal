@@ -1,4 +1,4 @@
-# Secrets: the repo is PUBLIC (CLAUDE.md §7)
+# Secrets: the repo is PUBLIC
 .env
 .env.*
 !.env.example
@@ -32,9 +32,6 @@ __pycache__/
 .vscode/
 .idea/
 .DS_Store
-
-# Claude Code local settings
-.claude/settings.local.json
 
 # Triage agent eval cache (re-runs cost no LLM quota)
 triage-agent/evals/.cache/

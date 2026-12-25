@@ -1,7 +1,7 @@
 # Lean Argo CD for a 16 GB laptop. Used by `make gitops` (bootstrap) and by
 # apps/argocd.yaml (Argo CD then manages its own upgrades from Git).
 dex: { enabled: false }            # no SSO; log in as admin
-notifications: { enabled: false }  # Slack alerts come from Alertmanager in Phase 6
+notifications: { enabled: false }  # Slack alerts come from the runbook engine
 
 configs:
   params:

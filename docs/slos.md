@@ -13,7 +13,7 @@ Targets for the demo app, defined in `platform/slos/demo-app.yaml`. The Sloth co
 | Frontend | requests not returning 5xx | 99.5% | 7 days | 0.5% |
 | Worker | jobs processed without an error | 99% | 7 days | 1% |
 
-Changed from the Phase 0 draft: latency is 250 ms because that is a histogram bucket boundary (300 ms isn't, so it can't be measured exactly). The worker SLI is job success because the app has no metric for job age; queue backlog is covered by the `DemoWorkerQueueBacklog` alert instead.
+Changed from the first draft: latency is 250 ms because that is a histogram bucket boundary (300 ms isn't, so it can't be measured exactly). The worker SLI is job success because the app has no metric for job age; queue backlog is covered by the `DemoWorkerQueueBacklog` alert instead.
 
 **Why 7 days, not the usual 28–30:** the local kind cluster gets recreated often, so a month of history never exists. A 7-day window still makes the burn-rate maths meaningful.
 
@@ -34,7 +34,7 @@ Sloth only ships windows for 28/30-day SLOs, so `platform/argocd/apps/sloth.yaml
 
 The short window stops an alert firing for a spike that's already over. Verified: the `errors` fault fired `ApiAvailabilityBudgetBurn` and `FrontendAvailabilityBudgetBurn`.
 
-## Platform goals (measured in Phase 8, not SLOs)
+## Platform goals (measured in the chaos tests, not SLOs)
 
 | Metric | Goal |
 |---|---|

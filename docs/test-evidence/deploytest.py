@@ -11,7 +11,6 @@ import time
 import livetest as lt
 
 ROOT, VALUES = lt.HERE.parent.parent, "charts/demo-app/values.yaml"
-TRAILER = "Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>"
 EDIT = {"canary": ('faultsOnStart: "" ', 'faultsOnStart: "errors" '), "crash": ("crashOnStart: false ", "crashOnStart: true ")}
 
 
@@ -50,7 +49,7 @@ def main(kind, tag, watch):
     p.write_text(text.replace(old, new, 1))       # first match = frontend
     reverted = False
     try:
-        git("commit", "-q", "-m", f"test: ship a broken frontend ({tag}, reverted next)\n\n{TRAILER}", "--", VALUES)
+        git("commit", "-q", "-m", f"test: ship a broken frontend ({tag}, reverted next)", "--", VALUES)
         bad = git("rev-parse", "HEAD")
         git("push", "-q", "origin", "main")
         t0 = time.time()
@@ -97,7 +96,7 @@ def main(kind, tag, watch):
             lt.say("   ", e["s"], e["event"], e.get("alert"), e.get("runbook"), e.get("service"), (e.get("reason") or e.get("root_cause") or "")[:140])
         reverted = True
         git("revert", "--no-edit", bad)
-        git("commit", "--amend", "-q", "-m", f"Revert the broken frontend ({tag})\n\n{TRAILER}")
+        git("commit", "--amend", "-q", "-m", f"Revert the broken frontend ({tag})")
         git("push", "-q", "origin", "main")
         refresh()
         lt.say("  reverted and pushed", git("rev-parse", "--short", "HEAD"))

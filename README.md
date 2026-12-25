@@ -115,7 +115,7 @@ kubectl -n monitoring create secret generic grafana-admin --from-literal=admin-u
 
 Slack and the AI model are optional. Without them, messages go to the engine's log and the rules do the diagnosis. To change what is deployed, fork the repo and replace the `repoURL` values under `platform/argocd/`.
 
-**Break something:** follow the [demo script](docs/demo-script.md), or see all the switches in [app/README.md](app/README.md).
+**Break something:** the fault switches, with an example, are in [app/README.md](app/README.md).
 
 | Command | What it does |
 |---|---|
@@ -131,7 +131,7 @@ For the AWS version, read [infra/terraform/README.md](infra/terraform/README.md)
 
 kind and k3s, Terraform, GitHub Actions, Trivy, Argo CD, Argo Rollouts, Sealed Secrets, Prometheus, Alertmanager, Grafana, Loki, Alloy, Sloth, Chaos Mesh, and Python (FastAPI) for the app, the engine and the agent.
 
-## Honest limitations
+## Limitations
 
 - **One node and one replica of each service.** Nothing here is highly available, and every automatic restart costs about 7 s of downtime.
 - **Restarts treat symptoms.** They clear a stuck or leaking process. They don't fix the bug behind it, and a bug that comes back ends with a human.
@@ -145,4 +145,3 @@ kind and k3s, Terraform, GitHub Actions, Trivy, Argo CD, Argo Rollouts, Sealed S
 - [Postmortems](docs/postmortems/) from three game days
 - [Service level objectives](docs/slos.md)
 - [Chaos experiments](platform/chaos/README.md)
-- [Progress log](PROGRESS.md): decisions and problems, day by day

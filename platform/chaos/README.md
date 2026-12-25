@@ -1,4 +1,4 @@
-# Chaos testing (Phase 8)
+# Chaos testing
 
 Chaos Mesh breaks the demo app on purpose; `gameday.py` measures how long it takes to notice (MTTD) and to recover (MTTR).
 Each file in `experiments/` starts with its hypothesis. Numbers: `docs/results.md`. Raw runs: `results.jsonl`.
