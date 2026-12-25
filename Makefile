@@ -36,7 +36,7 @@ lint: ## Same lint CI runs
 	.venv/bin/ruff check --config remediation/engine/ruff.toml remediation/engine/
 	.venv/bin/ruff check --config triage-agent/ruff.toml triage-agent/
 
-# ---- Phase 3: GitOps ----
+# ---- GitOps ----
 # Keep ARGOCD_CHART in step with platform/argocd/apps/argocd.yaml. SEALING_KEY lives outside the repo: never commit it.
 ARGOCD_CHART := 10.20.12
 SEALING_KEY  := $(HOME)/.config/self-heal/sealing-key.json
@@ -65,7 +65,7 @@ seal-backup: ## Save the Sealed Secrets private key so `make reset` can still de
 	  | jq 'del(.items[].metadata.resourceVersion, .items[].metadata.uid, .items[].metadata.creationTimestamp)' > $(SEALING_KEY)
 	chmod 600 $(SEALING_KEY)
 
-# ---- Phase 6: runbook engine ----
+# ---- runbook engine ----
 approvals: ## Approval page for risky fixes: open the link from Slack (or the engine log) while this runs
 	kubectl $(KCTX) -n remediation port-forward svc/runbook-engine 8090:8080
 
@@ -80,7 +80,7 @@ slack-seal: ## Seal your Slack webhook URL into the engine chart (asked for, nev
 	  > charts/runbook-engine/templates/slack-sealed-secret.yaml
 	@echo "Sealed: charts/runbook-engine/templates/slack-sealed-secret.yaml (encrypted, safe to commit)"
 
-# ---- Phase 7: AI triage agent ----
+# ---- AI triage agent ----
 groq-seal: ## Seal your free Groq API key into the agent chart (asked for, never shown or put on a command line)
 	@read -rsp "Paste Groq API key (hidden): " key; echo; \
 	  case "$$key" in gsk_*) ;; *) echo "That doesn't look like a Groq key (gsk_...)"; exit 1;; esac; \
@@ -103,7 +103,7 @@ ollama-up: ## Start the local model (first run downloads ~2 GB)
 ollama-down: ## Stop it and free the RAM (keeps the downloaded model)
 	docker stop ollama
 
-# ---- Phase 9: AWS (free plan credits only). Sign in first: aws login ----
+# ---- AWS (free plan credits only). Sign in first: aws login ----
 TF_BOOT    := terraform -chdir=infra/terraform/bootstrap
 TF_CLOUD   := terraform -chdir=infra/terraform/cluster
 AWS_REGION := ap-south-1

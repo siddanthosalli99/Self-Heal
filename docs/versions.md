@@ -26,7 +26,7 @@ Recorded at install time (2026-12-21). Bump deliberately and note why.
 
 kubectl 1.36 ↔ cluster 1.37 is within the supported ±1 minor skew.
 
-## Images (Phase 1, pinned by digest)
+## Images (pinned by digest)
 
 | Image | Tag | Actual version | Used for |
 |---|---|---|---|
@@ -40,7 +40,7 @@ Full digests live in `app/Dockerfile` and `charts/demo-app/values.yaml`.
 
 fastapi 0.168.4, uvicorn 0.58.0, prometheus-client 0.27.0, psycopg[binary] 3.3.10, redis 8.2.1 (works with Valkey), httpx 0.29.0; dev: pytest 9.2.0, ruff 0.17.8 (rules in `app/ruff.toml`).
 
-## GitHub Actions (Phase 2, pinned by commit SHA)
+## GitHub Actions (pinned by commit SHA)
 
 | Action | Version | SHA |
 |---|---|---|
@@ -52,7 +52,7 @@ fastapi 0.168.4, uvicorn 0.58.0, prometheus-client 0.27.0, psycopg[binary] 3.3.1
 
 Full SHAs are in `.github/workflows/ci.yml`. SHA pinning matters: in 2026 attackers re-pointed trivy-action's tags at malicious code; a SHA can't be moved.
 
-## Platform charts (Phase 3)
+## Platform charts
 
 | Chart | Chart version | App version | Repo |
 |---|---|---|---|
@@ -61,7 +61,7 @@ Full SHAs are in `.github/workflows/ci.yml`. SHA pinning matters: in 2026 attack
 
 Argo CD's version appears twice (Makefile `ARGOCD_CHART` for bootstrap, `platform/argocd/apps/argocd.yaml` for self-management); bump both together.
 
-## Observability (Phase 4)
+## Observability
 
 | Chart | Chart version | App version | Repo |
 |---|---|---|---|
@@ -76,7 +76,7 @@ Argo CD's version appears twice (Makefile `ARGOCD_CHART` for bootstrap, `platfor
 
 Chart versions live in `platform/argocd/apps/{monitoring,loki,alloy,sloth}.yaml`. The Loki chart's default is the multi-pod scalable mode with memcached; `platform/logging/loki-values.yaml` switches it to one pod.
 
-## Canary deploys (Phase 5)
+## Canary deploys
 
 | Chart | Chart version | App version | Repo |
 |---|---|---|---|
@@ -84,7 +84,7 @@ Chart versions live in `platform/argocd/apps/{monitoring,loki,alloy,sloth}.yaml`
 
 Chart version lives in `platform/argocd/apps/argo-rollouts.yaml`.
 
-## Runbook engine (Phase 6)
+## Runbook engine
 
 | Package | Version | Used for |
 |---|---|---|
@@ -94,7 +94,7 @@ Chart version lives in `platform/argocd/apps/argo-rollouts.yaml`.
 
 Pinned in `remediation/engine/requirements.txt`. The image uses the same `python:3.14-slim` digest as the demo app (`remediation/Dockerfile`). CI: `.github/workflows/engine.yml`, image `ghcr.io/siddanthosalli99/runbook-engine:<sha>`.
 
-## AI triage agent (Phase 7)
+## AI triage agent
 
 | Item | Version | Used for |
 |---|---|---|
@@ -103,7 +103,7 @@ Pinned in `remediation/engine/requirements.txt`. The image uses the same `python
 | Groq model | `openai/gpt-oss-120b` (config: `groqModel`) | primary free cloud model. Free tier seen 2026-12-22: 100 requests/day, 8,000 tokens/min |
 | fastapi / uvicorn / httpx / kubernetes | same as the runbook engine | agent API, model calls, read-only cluster access |
 
-## Chaos testing (Phase 8, installed only for game days)
+## Chaos testing (installed only for game days)
 
 | Item | Version | Repo / used for |
 |---|---|---|
@@ -112,7 +112,7 @@ Pinned in `remediation/engine/requirements.txt`. The image uses the same `python
 
 Chart version lives in the `chaos-mesh.yaml` Argo CD app (`platform/chaos/README.md` says how to install and remove it).
 
-## AWS (Phase 9)
+## AWS
 
 | Item | Version | Used for |
 |---|---|---|

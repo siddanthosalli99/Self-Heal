@@ -1,4 +1,4 @@
-# Single-node kind cluster (CLAUDE.md §4). Ports 80/443 are mapped so a
+# Single-node kind cluster. Ports 80/443 are mapped so a
 # future ingress can be reached on localhost without a paid tunnel.
 # 127.0.0.1: without it, everybody on the same Wi-Fi could open them. Takes effect with the next `make up`.
 kind: Cluster

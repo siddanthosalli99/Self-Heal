@@ -27,7 +27,7 @@ We took Postgres down for 4 minutes. Orders and pages failed the whole time. `De
 
 The alert rule was `pg_up == 0`. The exporter that reports `pg_up` runs **in the same pod as Postgres**. When the whole pod went down, the metric did not become 0, it disappeared. A comparison against a missing metric returns nothing, so the alert had nothing to fire on.
 
-**Contributing factor:** we had already noticed in Phase 4 that `pg_up` behaved oddly, wrote it down as something to check, and had never tested this alert against a real outage.
+**Contributing factor:** we had already noticed while building the alerts that `pg_up` behaved oddly, wrote it down as something to check, and had never tested this alert against a real outage.
 
 ## What went well
 

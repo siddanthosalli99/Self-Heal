@@ -28,7 +28,7 @@ Alertmanager webhook ─► rules.yaml ─► safety checks ─► low risk: run
 | DemoCrashLooping | abort-rollout |
 | DemoContainerOOMKilled, DemoPostgresDown | none: reported, a human decides |
 
-`scale-up` has no rule on purpose: more replicas don't clear a per-pod fault. The AI agent (Phase 7) can choose it.
+`scale-up` has no rule on purpose: more replicas don't clear a per-pod fault. The AI agent can choose it.
 
 ## Safety checks (in order, all in `Engine.check`)
 
@@ -76,7 +76,7 @@ ServiceAccount `remediation/runbook-engine`, Role in `demo` only: `get, patch` o
 
 Who may call it: only the namespaces in `allowFrom` (`charts/runbook-engine/values.yaml`), through a NetworkPolicy. `make approvals` is not affected, because a port-forward doesn't cross the pod network.
 
-## The AI triage agent (Phase 7)
+## The AI triage agent
 
 On every firing alert the engine POSTs `{alert, service, runbook catalog, rules.yaml pick}` to `triage-agent` (60 s timeout) and gets back `{summary, root_cause, evidence, confidence, runbook, service}`.
 

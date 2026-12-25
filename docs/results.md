@@ -2,7 +2,7 @@
 
 Measured numbers. Each row says how it was measured.
 
-## Canary auto-rollback (Phase 5, 2026-12-21)
+## Canary auto-rollback (2026-12-21)
 
 Bad release: one Git commit set `services.frontend.faultsOnStart: "errors"` (~50% of requests return 500).
 Canary: 50% of frontend pods for 120 s; analysis every 30 s on the canary's own pods; abort after 2 failed checks.
@@ -21,7 +21,7 @@ Canary: 50% of frontend pods for 120 s; analysis every 30 s on the canary's own 
 - **Second run (2026-12-22):** aborted 99 s after the canary appeared, 104 s after the push. 19 of 208 page loads (9%) failed.
 - **Third run (2026-12-23):** aborted 98 s after the canary appeared, 102 s after the push. 21 of 195 page loads (11%) failed.
 
-## Runbook engine (Phase 6, 2026-12-21)
+## Runbook engine (2026-12-21)
 
 Each fault switched on by hand, everything after it is from the engine's audit log (`make audit`), times UTC.
 "Resolved" = Alertmanager reports the alert resolved; "verified" = the engine saw it stay clear for 60 s.
@@ -36,11 +36,11 @@ Each fault switched on by hand, everything after it is from the engine's audit l
 
 - **Fault → fixed, no human: ~2 min 40 s.** ~100 s is detection (1-min rate windows + `for: 1m`), the action takes under 1 s, and the alert resolves ~60 s later.
 - The crash loop waited 17 min for a human: the first link expired unused (15 min) and Alertmanager's 15-min re-send made a new one. After the click: abort in 0.1 s, alert resolved in 3 min (the alert looks back 2 min).
-- Rule-based limit: the api `errors` fault also pushed the frontend's error rate over 5%, so the frontend was restarted too, for nothing. Finding the real cause is the Phase 7 agent's job.
+- Rule-based limit: the api `errors` fault also pushed the frontend's error rate over 5%, so the frontend was restarted too, for nothing. Finding the real cause is the AI agent's job.
 - The stable frontend kept serving the whole time during the crash loop (canary), so users only lost the canary's share.
-- The first db_exhaustion run (2026-12-21) failed and escalated after 5 min: it found 3 engine bugs (see PROGRESS.md, session 7). The row above is the rerun.
+- The first db_exhaustion run (2026-12-21) failed and escalated after 5 min: it found 3 engine bugs. The row above is the rerun.
 - Slack: every engine message from the rerun went to `#incidents` through the sealed webhook.
-- With and without automation: see the Phase 8 game days below.
+- With and without automation: see the chaos game days below.
 
 ### Restart downtime (1 replica)
 
@@ -49,7 +49,7 @@ Probe: `GET /healthz` on the frontend Service 10×/s from inside the cluster (ne
 - **12 of 271 probes failed, 17:31:51–17:31:58: ~7 s of downtime per restart.** With one replica, Argo Rollouts stops the old pod before the new one is Ready.
 - So every auto-restart costs ~7 s of full outage for that service. Fix if needed: 2 replicas (+~64 MiB RAM each). Not done yet, to keep the laptop lean.
 
-## AI triage agent (Phase 7, 2026-12-22)
+## AI triage agent (2026-12-22)
 
 **How it was measured.** 9 scenarios, each recorded from a real fault in the cluster (`triage-agent/evals/capture.py`): switch the fault on, wait for the alert, save exactly what the in-cluster agent sees (`evals/evidence/`). Every approach then gets the same recorded evidence (`evals/run.py`). The two models had 3 runs per scenario (27 answers each), rules 1 (they give the same answer every time).
 "Right fix" = runbook + service in the scenario's accepted list. "Right root cause" = the answer names a key word (e.g. "connection" for DB exhaustion): crude, but automatic and the same for everyone. An answer the agent threw out (not on the allowlist, bad JSON, HTTP error) counts as wrong for the model. Raw answers: `evals/results/2026-12-22-prompt-v*.jsonl`.
@@ -95,9 +95,9 @@ Right fix per scenario (prompt v2):
 - **Cost: zero.** About 2,000 tokens per incident; the whole eval used 54 of Groq's 100 free requests/day. Repeat runs are cached.
 - Not covered: a crash-looping or bad-canary release (needs a bad commit + revert).
 
-### Leaving out stale evidence (2026-12-22, after Phase 10)
+### Leaving out stale evidence (2026-12-22)
 
-Old, already resolved warnings had misled the AI in Phases 7, 8 and 9. The agent now leaves out warnings that stopped more than 3 minutes ago if their pod is ready again or gone, lifetime restart counts, and exit codes older than 15 minutes.
+Old, already resolved warnings had misled the AI in the first eval, the game days and the AWS run. The agent now leaves out warnings that stopped more than 3 minutes ago if their pod is ready again or gone, lifetime restart counts, and exit codes older than 15 minutes.
 Measured by removing exactly those lines from the same nine recordings (`evals/evidence-no-stale/`), same model and prompt. Only 2 runs per scenario, because the day's free quota was nearly used up.
 
 | Groq, prompt v2 | With stale lines (27 answers) | Without (18 answers) |
@@ -136,14 +136,14 @@ api `errors` fault on at 09:12:44 (IST). From the engine's audit log:
 
 | Time | Event |
 |---|---|
-| 09:14:13 | frontend error alert → Groq (7 s): restart **api**. Differs from `rules.yaml` (frontend), so an approval was requested; the useless frontend restart of Phase 6 didn't happen |
+| 09:14:13 | frontend error alert → Groq (7 s): restart **api**. Differs from `rules.yaml` (frontend), so an approval was requested; the useless frontend restart seen in the engine test didn't happen |
 | 09:14:28 | api error alert → Groq: "none" (guessed a code bug) → `rules.yaml` restarted api on its own |
 | 09:15:28 / 09:16:13 | api / frontend alerts resolved |
 | 09:16:31 | verified. **Fault → verified: 3 min 47 s, no human** |
 
 The unused approval link stayed harmless: once the alert cleared, `check()` blocks it either way. Groq's root-cause text mentioned an "OOM kill" that hadn't happened: diagnoses are a starting point for a human, not a fact.
 
-### Unanswered approval, tested live (2026-12-22, after Phase 10)
+### Unanswered approval, tested live (2026-12-22)
 
 The api was made slow with its own alert silenced, so the AI suggested the api for the frontend's alert. The fault was then moved to the frontend, and nobody answered the approval.
 
@@ -158,7 +158,7 @@ The api was made slow with its own alert silenced, so the AI suggested the api f
 - **Fix:** approvals now expire after 12 minutes, and a unit test keeps that below the re-send interval.
 - **Proven live the next day:** in the 40-minute test below, a suggestion nobody answered expired and the `rules.yaml` fix ran, 828 s after the fault.
 
-## Chaos game days (Phase 8, 2026-12-22)
+## Chaos game days (2026-12-22)
 
 **How it was measured.** Chaos Mesh breaks the demo app, `platform/chaos/gameday.py` measures. MTTD = chaos applied → first `Demo*` alert firing. MTTR = chaos applied → the frontend page loads in under 1 s again and keeps doing so for 60 s, seen by a probe inside the cluster once a second. "Without automation" = same fault with the alerts silenced, so the engine never hears them. **One run per cell**, so read them as examples, not averages. Raw data: `platform/chaos/results.jsonl`.
 
@@ -186,7 +186,7 @@ Not comparable, kept in the raw data as `excluded`: the first cpu-stress pair (s
 
 Against the goals in `docs/slos.md`: MTTD under 2 min was met in every run where an alert was due, except the database run before the alert fix (other alerts fired, the right one didn't). MTTR under 5 min with automation was met in every run but the one that waited for approval.
 
-## Cloud cluster on AWS (Phase 9, 2026-12-22)
+## Cloud cluster on AWS (2026-12-22)
 
 One run on `m7i-flex.large` (2 vCPU, 8 GB) in Mumbai, k3s v1.37.4.
 
@@ -203,7 +203,7 @@ One run on `m7i-flex.large` (2 vCPU, 8 GB) in Mumbai, k3s v1.37.4.
 - **The AI got this one wrong.** It blamed "secret postgres not found", a startup event from a few minutes earlier that had already resolved, and suggested no fix. The `rules.yaml` fallback restarted the api and frontend. Same weakness as in the game days: old events mislead the model.
 - **Cost:** the cluster ran for about 14 minutes, roughly $0.03 of credits at $0.10075 an hour plus an estimate for the public IP and disk.
 
-## Failure types that recover without a human (summary of the phases above)
+## Failure types that recover without a human (summary of the sections above)
 
 | Failure type | Recovers without a human? | By |
 |---|---|---|
@@ -231,7 +231,7 @@ Three runs per fault, seconds after the fault was switched on. "Usable again" is
 
 - **Three faults at once** (api errors, frontend errors, stuck worker): failed first, the frontend was still broken after 600 s. After the engine fix (`124ac62`) all three healed in 382 s, one run.
 - **Control:** with the alerts silenced, the slow api was still broken after 606 s (297 of 299 page loads bad). With healing on again, the page was good within 52 s.
-- **"Fault → fixed" here is shorter than the 2 min 40 s of Phase 6** because it stops when the page works again, not when the alert resolves.
+- **"Fault → fixed" here is shorter than the 2 min 40 s of the engine test** because it stops when the page works again, not when the alert resolves.
 
 ## The healthy frontend is left alone (2026-12-24)
 

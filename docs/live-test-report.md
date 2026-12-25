@@ -8,17 +8,16 @@ Raw evidence: [`docs/test-evidence/`](test-evidence/), one folder per run (alert
 
 ## Verdict
 
-**Ready to publish as a portfolio project.** Every failure was explained and fixed, and passed when its test was rerun. Two exceptions: the crash loop still waits for a human click, on purpose, and of the 40-minute test only the start was rerun.
+Every failure was explained and fixed, and passed when its test was rerun. Two exceptions: the crash loop still waits for a human click, on purpose, and of the 40-minute test only the start was rerun.
 
 - **It heals itself:** 15 of 15 single faults in the first round, 5 of 5 on the fixed versions, and three faults at once in 382 s. Nobody touched anything. (The memory leak is healed by Kubernetes, the rest by this platform.)
 - **16 bugs found, all fixed.** Nine fixes are proven on the running cluster, seven by unit tests only (section 7).
-- **What you should say yourself before someone else does:** a restart fixes the symptom, not the bug. The free AI model answered only 12 of 31 times, and the fixed rules did the rest.
+- **Main weaknesses:** a restart fixes the symptom, not the bug. The free AI model answered only 12 of 31 times, and the fixed rules did the rest.
 
-What to do next, in this order:
+Still open:
 
-1. Record the demo video. It is the only piece missing from phase 10.
-2. Run two replicas of each service, so a restart costs no downtime (about 64 MiB more per service).
-3. Rebuild once from nothing with `make down` and `make up`. A rebuild from Git worked in phase 3 and on AWS in phase 9, but it wasn't repeated here because it deletes the audit log.
+1. Run two replicas of each service, so a restart costs no downtime (about 64 MiB more per service).
+2. Rebuild once from nothing with `make down` and `make up`. A rebuild from Git worked earlier, locally and on AWS, but it wasn't repeated here because it deletes the audit log.
 
 ## 1. Health check and control
 
@@ -92,8 +91,8 @@ Errors in the API, errors in the frontend and a stuck worker, switched on again 
 - **A blast-radius violation.** It would need a forged alert, which the rules of this test exclude.
 - **The engine while Prometheus is down.** Bugs 5 and 6 are covered by unit tests only.
 - **The 40-minute test, a second time.** Only its start was repeated: the three faults at once in section 9.
-- **AWS (phase 9).** Only the offline Terraform checks were run. The numbers from the earlier AWS run were not repeated.
-- **Chaos experiments (phase 8).** Not repeated.
+- **AWS.** Only the offline Terraform checks were run. The numbers from the earlier AWS run were not repeated.
+- **Chaos experiments.** Not repeated.
 - **`make down` and `make up` from nothing.** Not run, because it would delete the cluster with its audit log.
 
 ## 7. Bugs found, and what was done
@@ -101,7 +100,7 @@ Errors in the API, errors in the frontend and a stuck worker, switched on again 
 | # | Bug | Found by | Fix | Retested live |
 |---|---|---|---|---|
 | 1 | When a safety check blocked the AI's suggestion, the engine dropped the alert, so the API stayed broken | 40-minute test | The `rules.yaml` fix is tried instead (`4013435`) | Yes: in the first three-faults retest the engine blocked the suggestion and restarted the API in the same second |
-| 2 | Argo CD said "synced" but silently kept the old API and worker images, since phase 6 | Deploying the fixes | Removed `RespectIgnoreDifferences` (`10b063a`) | Yes: all three services now run the image named in Git |
+| 2 | Argo CD said "synced" but silently kept the old API and worker images, since the runbook engine was added | Deploying the fixes | Removed `RespectIgnoreDifferences` (`10b063a`) | Yes: all three services now run the image named in Git |
 | 3 | With the AI model unreachable, every fix waited about 60 s longer | No-model test | Give up on connecting after 5 s (`64d8755`) | Yes: 112 s and 132 s, were 152 s and 178 s |
 | 4 | An approval nobody answered expired without a log entry or message | Crash loop | It is logged and sent to Slack (`844302e`) | Yes: logged after 12 min, and Slack accepted the message |
 | 5 | An alert was lost if Prometheus was down at that moment | Reading the code | The engine reports it to a human (`844302e`) | Unit test only |
@@ -162,18 +161,18 @@ In the passing three-faults run the AI blamed another service twice, as in the f
 
 The broken release was tested while the engine had used all 6 actions of that hour. It refused a seventh, as it should. The rollback still worked, because Argo Rollouts does it, not the engine.
 
-## 10. Every phase checked again (2026-12-23)
+## 10. Every part checked again (2026-12-23)
 
-| Phase | Checked | Result |
+| Part | Checked | Result |
 |---|---|---|
-| 0 Setup | kubectl, kind, Helm, Terraform and kubeseal match `docs/versions.md`; cluster node ready | OK. `make down` / `make up` not run (section 6) |
-| 1 Demo app | All endpoints of the 3 services, page, limits, non-root, read-only disk; Valkey taken away | Bug 16 found and fixed |
-| 2 CI | All three pipelines green, lint clean, 67 unit tests pass, the images in the cluster are the ones named in Git | OK |
-| 3 GitOps | 13 of 13 apps synced and healthy, 4 sealed secrets decrypt. A manual change was reverted in 1 s. The engine's restarts survive a sync | OK |
-| 4 Observability | 19 of 19 targets up, 299 rules without errors, logs in Loki, Grafana answers | OK. The SLO burn alerts are firing because of these tests, as they should |
-| 5 Canary | Good and bad release, and a canary without traffic | Bug 15 found and fixed |
-| 6 Runbook engine | Three faults at once, permissions, the last 47 h of logs searched for errors | Bugs 13 and 14 found and fixed |
-| 7 AI agent | Model reachable, read-only permissions, no errors in the logs | OK |
-| 8 Chaos | Chaos Mesh is removed. The experiments were not repeated | OK |
-| 9 AWS | `make cloud-test` (offline). Nothing was created on AWS | OK |
-| 10 Docs | No dead links, no secrets, numbers match this report | OK. The demo video is not recorded yet |
+| Setup | kubectl, kind, Helm, Terraform and kubeseal match `docs/versions.md`; cluster node ready | OK. `make down` / `make up` not run (section 6) |
+| Demo app | All endpoints of the 3 services, page, limits, non-root, read-only disk; Valkey taken away | Bug 16 found and fixed |
+| CI | All three pipelines green, lint clean, 67 unit tests pass, the images in the cluster are the ones named in Git | OK |
+| GitOps | 13 of 13 apps synced and healthy, 4 sealed secrets decrypt. A manual change was reverted in 1 s. The engine's restarts survive a sync | OK |
+| Observability | 19 of 19 targets up, 299 rules without errors, logs in Loki, Grafana answers | OK. The SLO burn alerts are firing because of these tests, as they should |
+| Canary | Good and bad release, and a canary without traffic | Bug 15 found and fixed |
+| Runbook engine | Three faults at once, permissions, the last 47 h of logs searched for errors | Bugs 13 and 14 found and fixed |
+| AI agent | Model reachable, read-only permissions, no errors in the logs | OK |
+| Chaos | Chaos Mesh is removed. The experiments were not repeated | OK |
+| AWS | `make cloud-test` (offline). Nothing was created on AWS | OK |
+| Docs | No dead links, no secrets, numbers match this report | OK |

@@ -1,4 +1,4 @@
-# Chaos Mesh (Phase 8 only): breaks the demo app on purpose. Installed only for game days:
+# Chaos Mesh: breaks the demo app on purpose. Installed only for game days:
 # this file lives in platform/chaos/ and is moved into platform/argocd/apps/ while needed (platform/chaos/README.md).
 apiVersion: argoproj.io/v1alpha1
 kind: Application
