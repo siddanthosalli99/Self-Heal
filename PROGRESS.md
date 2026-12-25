@@ -389,5 +389,6 @@
 
 ### Open / next
 - CI put its own tag commit on the branch (`4ac7acf`), so the next merge from `main` can conflict on `image.tag` in `charts/runbook-engine/values.yaml`. Moving Launchpad to `main` would end that.
-- `ServiceErrorBudgetBurn` was already firing for Launchpad's `orders` and `invoices` before the update (6-hour error rate 16% and 8%). Not investigated.
+- ~~`ServiceErrorBudgetBurn` was already firing for Launchpad's `orders` and `invoices` before the update (6-hour error rate 16% and 8%).~~ → cause found the same day, nothing to fix: the `errors` fault was switched on in `orders` while the Launchpad video was recorded (13:48 and 14:03 IST). All 585 failures of `orders` are in those two bursts; `invoices` failed 201 times only because it calls `orders`. The healer repaired `orders` both times and left `invoices` alone.
+- That alert looks back 6 hours and 3 days, so it stays on for about 6 hours after a fault test (expected to clear around 20:05 IST), and a short new test within 3 days can set it off again.
 - Upload the video and link it in the README.
