@@ -2,9 +2,15 @@
 
 This platform deploys code, notices when something breaks, works out why, and applies a fix from a short approved list. Risky fixes wait for a human. An AI agent helps with the diagnosis, but it can never run a command.
 
+<a href="https://youtu.be/EfQffGkd3yE"><img src="docs/images/video.png" width="640" alt="Watch the Self-Heal video on YouTube"></a>
+
+**[▶ Watch the video](https://youtu.be/EfQffGkd3yE)**: a real recording of a slow API being repaired, a bad release rolled back, a risky fix waiting for my approval, and the same platform on AWS. No voice, only captions.
+
 It runs on a laptop with [kind](https://kind.sigs.k8s.io/), and the same Git repo rebuilds it on AWS (k3s on one EC2 instance). **It costs nothing to run**: everything is open source or on a free tier that doesn't need payment.
 
 The small shop app inside it (frontend, API, worker) is only a test patient. It has switches that break it on purpose.
+
+My second project, [Launchpad](https://github.com/siddant-launchpad/launchpad) ([video](https://youtu.be/jIGNHfFhl0s)), uses this healer for the services it creates.
 
 ## What it does
 
