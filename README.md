@@ -151,3 +151,7 @@ kind and k3s, Terraform, GitHub Actions, Trivy, Argo CD, Argo Rollouts, Sealed S
 - [Postmortems](docs/postmortems/) from three game days
 - [Service level objectives](docs/slos.md)
 - [Chaos experiments](platform/chaos/README.md)
+
+## License
+
+[MIT](LICENSE)
