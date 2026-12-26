@@ -4,7 +4,7 @@ name: engine
 
 on:
   push:
-    branches: [main, launchpad-healing]
+    branches: [main]
     paths: ["remediation/**", ".github/workflows/engine.yml"]
   pull_request:
     paths: ["remediation/**", ".github/workflows/engine.yml"]
