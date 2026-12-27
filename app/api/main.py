@@ -1,10 +1,11 @@
 """API: stores orders in Postgres and queues a job per order in Valkey."""
 import logging
 import os
+from typing import Annotated
 
 import psycopg
 import redis
-from fastapi import HTTPException, Response
+from fastapi import HTTPException, Query, Response
 
 from app_common import create_app, log_event
 
@@ -56,7 +57,7 @@ def readyz(response: Response):
 
 
 @app.post("/orders")
-def create_order(item: str = "widget"):
+def create_order(item: Annotated[str, Query(pattern=r"^[^\x00]*$")] = "widget"):   # Postgres stores no null byte
     try:
         with db() as conn:
             order_id = conn.execute("INSERT INTO orders (item) VALUES (%s) RETURNING id", (item,)).fetchone()[0]
