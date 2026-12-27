@@ -36,6 +36,16 @@ def test_nothing_without_the_token(site, monkeypatch, method, path):
     assert site.client.request(method, path, json=body, headers={"Authorization": "Bearer "}).status_code == 404
 
 
+def test_the_read_token_only_reads_incidents(site, monkeypatch):
+    monkeypatch.setenv("READ_TOKEN", "reader")
+    reader = {"Authorization": "Bearer reader"}
+    for api_token, refused in (("test", 401), ("", 404)):  # with and without the website's own token
+        monkeypatch.setenv("API_TOKEN", api_token)
+        assert site.client.get("/api/incidents", headers=reader).status_code == 200
+        assert site.client.get("/api/protection/svc-orders/orders", headers=reader).status_code == refused
+        assert site.client.post("/api/approvals/x", json={"approve": True, "by": "me"}, headers=reader).status_code == refused
+
+
 def test_a_repair_as_a_story(site):
     fire(site, site.eng, ORDERS)
     (story,) = site.client.get("/api/incidents", headers=SIGNED).json()

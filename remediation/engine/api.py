@@ -1,6 +1,7 @@
 """The engine's small API for a website: incidents, protection, and answers to open requests.
 
 It only exists when API_TOKEN is set. It never returns approval links or their tokens.
+READ_TOKEN opens the incidents only: it is for the public demo page, which must not be able to approve anything.
 """
 
 import os
@@ -8,7 +9,7 @@ import re
 import secrets
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Header, HTTPException
+from fastapi import APIRouter, Depends, Header, HTTPException, Request
 from pydantic import BaseModel, Field
 
 SHOWN = 100  # incidents in one answer
@@ -73,11 +74,12 @@ def incidents(events, open_approvals, service=None):
     return sorted(stories, key=lambda i: -i["started"])[:SHOWN]
 
 
-def signed(authorization: Annotated[str, Header()] = ""):
-    token = os.getenv("API_TOKEN", "")
-    if not token:
+def signed(request: Request, authorization: Annotated[str, Header()] = ""):
+    names = ("API_TOKEN", "READ_TOKEN") if request.url.path == "/api/incidents" else ("API_TOKEN",)
+    tokens = [token for name in names if (token := os.getenv(name, ""))]
+    if not tokens:
         raise HTTPException(404)
-    if not secrets.compare_digest(authorization.encode(), f"Bearer {token}".encode()):
+    if not any(secrets.compare_digest(authorization.encode(), f"Bearer {token}".encode()) for token in tokens):
         raise HTTPException(401)
 
 

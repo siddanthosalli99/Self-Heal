@@ -1,4 +1,4 @@
-# One Dockerfile for all three services. Build from app/:
+# One Dockerfile for the three services and the public page. Build from app/:
 #   docker build --build-arg SERVICE=api -t demo-api app/
 ARG PYTHON_IMAGE=python:3.14-slim@sha256:f184ac0582d6fbb935f7398493e0e2dc0a378afb0ee0ce9fe9cf42529e419f76
 
@@ -12,7 +12,7 @@ ARG SERVICE
 ENV SERVICE_NAME=${SERVICE} PYTHONUNBUFFERED=1 PATH=/venv/bin:$PATH \
     PROMETHEUS_DISABLE_CREATED_SERIES=true
 COPY --from=build /venv /venv
-COPY common/app_common.py ${SERVICE}/main.py /srv/
+COPY common/app_common.py ${SERVICE}/ /srv/
 WORKDIR /srv
 USER 10001:10001
 EXPOSE 8000

@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Self-Heal: break it, watch it repair itself</title>
+<style>
+:root { color-scheme: light dark; --bg: #f6f7f4; --card: #fff; --ink: #1b211d; --soft: #59645d; --line: #d9ded8;
+  --ok: #1f7a4a; --bad: #b3341f; --wait: #8a5a00; }
+@media (prefers-color-scheme: dark) { :root { --bg: #121613; --card: #1b211d; --ink: #e9eeea; --soft: #a2aea6;
+  --line: #333c36; --ok: #5cc48c; --bad: #f08a75; --wait: #e2b250; } }
+* { box-sizing: border-box }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 system-ui, sans-serif }
+main { max-width: 60rem; margin: auto; padding: 2rem 1rem 4rem }
+h1 { font-size: clamp(1.6rem, 5vw, 2.4rem); line-height: 1.15; margin: 0 0 .5rem; text-wrap: balance }
+h2 { font-size: 1.1rem; margin: 2.25rem 0 .75rem }
+p { margin: .25rem 0; max-width: 42rem }
+.soft { color: var(--soft) } .ok { color: var(--ok) } .bad { color: var(--bad) } .wait { color: var(--wait) }
+#shop { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 1rem; margin-top: 1.5rem }
+#status { font-size: 1.25rem; font-weight: 650 }
+#bars { display: flex; align-items: flex-end; gap: 2px; height: 56px; margin: .75rem 0 .25rem }
+#bars i { flex: 1; min-width: 1px; background: var(--ok); border-radius: 2px 2px 0 0 }
+#bars i.slow { background: var(--wait) } #bars i.bad { background: var(--bad) }
+#buttons { display: grid; gap: .75rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)) }
+button { font: inherit; color: inherit; text-align: left; background: var(--card); border: 1px solid var(--line);
+  border-radius: 10px; padding: .85rem 1rem; cursor: pointer }
+button:hover:not(:disabled) { border-color: var(--bad) }
+button:focus-visible, a:focus-visible { outline: 3px solid var(--ok); outline-offset: 2px }
+button:disabled { cursor: not-allowed; background: transparent }
+button b, button span { display: block } button span { font-size: .9rem; color: var(--soft) }
+#message { min-height: 1.5rem; margin-top: .75rem }
+details { border-top: 1px solid var(--line); padding: .75rem 0 } details:last-child { border-bottom: 1px solid var(--line) }
+summary { cursor: pointer; overflow-wrap: anywhere }
+ol { list-style: none; margin: .5rem 0 0; padding: 0 }
+li { display: grid; grid-template-columns: 5.5rem 1fr; gap: .75rem; padding: .2rem 0; overflow-wrap: anywhere }
+time { color: var(--soft); font-variant-numeric: tabular-nums }
+a { color: var(--ok) }
+</style>
+<main>
+  <h1>Break this shop. It repairs itself.</h1>
+  <p>A real shop runs on a Kubernetes cluster. Press a button to break it. Monitoring notices, an AI looks for the cause,
+    and the engine applies a fix from a short approved list. Noticing takes about 1 to 2 minutes, the repair a few seconds,
+    and the check that it worked another 1 to 2 minutes.</p>
+
+  <section id="shop" aria-live="polite">
+    <div id="status">Loading…</div>
+    <div id="detail" class="soft"></div>
+    <div id="bars" role="img" aria-label="Recent load times of the shop's page"></div>
+    <div class="soft">Load time of the shop's page, checked every few seconds. Taller is slower, red is failed.</div>
+  </section>
+
+  <h2>Break something</h2>
+  <div id="buttons"></div>
+  <p id="message" role="status"></p>
+
+  <h2>What the healer did</h2>
+  <div id="incidents"></div>
+
+  <h2>How it works</h2>
+  <p>Everybody shares this one shop, so only one thing can be broken at a time. The AI only advises: if it disagrees
+    with the fixed rules, a human is asked first. A fault that nothing repairs is switched off after 20 minutes.</p>
+  <p><a href="https://github.com/siddanthosalli99/Self-Heal" rel="noopener">Code, measurements and limits on GitHub</a></p>
+</main>
+<script>
+const $ = id => document.getElementById(id)
+const el = (tag, text, cls) => { const e = document.createElement(tag); e.textContent = text ?? ''; if (cls) e.className = cls; return e }
+const clock = ts => new Date(ts * 1000).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })
+const STATES = { looking: ['Looking for the cause', 'wait'], waiting: ['Waiting', 'wait'], asking: ['Asking a human', 'wait'],
+  repairing: ['Repairing', 'wait'], healed: ['Repaired', 'ok'], over: ['Ended by itself', 'ok'],
+  rejected: ['Rejected', 'bad'], needs_human: ['Needs a human', 'bad'] }
+const open = new Map()   // incidents the visitor opened or closed
+let sending = false
+
+function show(s) {
+  const recent = s.probes.slice(-6), last = recent.at(-1), failed = recent.filter(p => !p[0]).length
+  const slow = last && last[1] > 1000
+  const [text, cls] = !s.fresh ? ['The demo is starting or has a problem of its own', 'wait']
+    : failed ? [`The shop is failing: ${failed} of the last ${recent.length} page loads`, 'bad']
+    : slow ? ['The shop is slow', 'wait']
+    : s.broken.length ? ['The page loads, but something is broken', 'wait'] : ['The shop works', 'ok']
+  $('status').textContent = text; $('status').className = cls
+  $('detail').textContent = [last && `Last load: ${last[1]} ms`, s.queue != null && `Orders waiting: ${s.queue}`,
+    s.last_break && `Last broken at ${clock(s.last_break.at)}: ${s.last_break.title}`].filter(Boolean).join(' · ')
+  $('bars').replaceChildren(...s.probes.map(([ok, ms]) => {
+    const bar = el('i', '', ok ? ms > 1000 ? 'slow' : '' : 'bad')
+    bar.style.height = Math.max(8, Math.min(100, ms / 25)) + '%'; bar.title = `${ok ? 'loaded' : 'failed'}, ${ms} ms`; return bar }))
+
+  if (!$('buttons').children.length) $('buttons').append(...s.buttons.map(b => {
+    const button = el('button'); button.append(el('b', b.title), el('span')); button.onclick = () => breakIt(b.id); return button }))
+  s.buttons.forEach((b, i) => {
+    const button = $('buttons').children[i]
+    button.disabled = sending || !!b.why_not
+    button.lastChild.textContent = !b.why_not ? b.what
+      : b.why_not + (b.wait ? ` Ready in ${Math.ceil(b.wait / 60)} min.` : '') })
+
+  $('incidents').replaceChildren(...(s.incidents.length ? s.incidents.map((i, n) => {
+    const box = el('details'), head = el('summary'), key = i.started + i.alert, [state, cls] = STATES[i.state] ?? [i.state, '']
+    box.open = open.get(key) ?? n === 0
+    head.onclick = () => open.set(key, !box.open)
+    head.append(el('b', state, cls), ` · ${i.alert} on ${i.service} · `, el('time', new Date(i.started * 1000).toLocaleString()))
+    const list = el('ol')
+    list.append(...i.events.map(e => { const li = el('li'); li.append(el('time', clock(e.ts)), el('span', e.text)); return li }))
+    box.append(head, list); return box
+  }) : [el('p', 'Nothing yet. Break something.', 'soft')]))
+}
+
+async function refresh() {
+  try { const r = await fetch('api/state'); if (!r.ok) throw 0; show(await r.json()) }
+  catch { $('status').textContent = "The demo isn't answering"; $('status').className = 'bad' }
+}
+
+async function breakIt(id) {
+  sending = true
+  for (const b of $('buttons').children) b.disabled = true
+  $('message').textContent = 'Breaking it…'
+  try {
+    const r = await fetch('api/break/' + id, { method: 'POST' })
+    $('message').textContent = r.ok ? 'Broken. Now watch: the first alert usually comes after 1 to 2 minutes.' : (await r.json()).detail
+  } catch { $('message').textContent = "The demo isn't answering. Try again." }
+  sending = false
+  refresh()
+}
+
+refresh(); setInterval(() => document.hidden || refresh(), 3000)
+</script>
+</html>
