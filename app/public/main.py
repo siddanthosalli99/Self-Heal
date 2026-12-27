@@ -3,6 +3,7 @@
 The only part of the platform that strangers can reach. It doesn't use create_app: that would publish /faults and
 /metrics. Visitors choose a fault from a fixed list and send nothing else; what they see is picked field by field.
 """
+import logging
 import os
 import re
 import threading
@@ -21,6 +22,7 @@ ENGINE_URL = os.getenv("ENGINE_URL", "http://localhost:8090")
 PAGE = (Path(__file__).parent / "index.html").read_text()
 # Same hosts as in the cluster: http://<service>:8000. Connection: close, like the frontend's own client.
 web = httpx.Client(timeout=6, headers={"Connection": "close"})
+logging.getLogger("httpx").setLevel(logging.WARNING)   # one line per request would be 90,000 a day
 
 FAULTS = {   # id: (service, fault switch, what the visitor reads)
     "api-errors": ("api", "errors", "Make the API fail", "Half of its answers become errors."),
@@ -181,7 +183,7 @@ def state():
         "broken": [f"{service}: {name}" for service, name in news["faults"]],
         "queue": news["queue"],
         "probes": list(probes),
-        "last_break": last_break and {"title": FAULTS[last_break["id"]][2], "at": last_break["at"]},
+        "last_break": {"title": FAULTS[last_break["id"]][2], "at": last_break["at"]} if last_break else None,
         "buttons": buttons,
         "incidents": [{
             "started": i["started"], "alert": i["alert"], "service": i["service"], "state": i["state"],

@@ -48,6 +48,7 @@ def cluster(monkeypatch):
 
 
 def test_one_fault_at_a_time(cluster):
+    assert client.get("/api/state").json()["last_break"] is None
     assert client.post("/api/break/api-slow").status_code == 200
     assert client.post("/api/break/worker-stuck").status_code == 409
     assert cluster.seen == ["api/faults/latency=true"]
