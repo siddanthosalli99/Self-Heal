@@ -48,12 +48,19 @@ def work_loop():
                 continue
             while app.state.faults["stall"]:
                 time.sleep(1)
+            try:
+                order_id = int(job)
+            except ValueError:   # trying it again can't help, and the exception would end this thread for good
+                queue.lrem("processing", 1, job)
+                JOBS_DONE.labels("error").inc()
+                log_event("job dropped: not an order id", logging.ERROR, job=repr(job)[:80])
+                continue
             with psycopg.connect(DB_DSN) as conn:
-                conn.execute("UPDATE orders SET status = 'done' WHERE id = %s", (int(job),))
+                conn.execute("UPDATE orders SET status = 'done' WHERE id = %s", (order_id,))
             queue.lrem("processing", 1, job)
             JOBS_DONE.labels("ok").inc()
             LAST_JOB.set_to_current_time()
-            log_event("job done", order_id=int(job))
+            log_event("job done", order_id=order_id)
         except (redis.RedisError, psycopg.Error) as exc:
             # job (if any) stays in `processing`; the requeue runbook recovers it
             JOBS_DONE.labels("error").inc()
