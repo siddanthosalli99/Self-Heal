@@ -25,3 +25,11 @@ def test_stats_fail_fast_when_valkey_does_not_answer(monkeypatch):
         start = time.time()
         assert TestClient(api.app).get("/orders/stats").status_code == 503
     assert time.time() - start < 5                                 # the frontend's own timeout
+
+
+def test_an_item_that_postgres_cannot_store_is_the_callers_mistake(monkeypatch):
+    # It was a 500, so anybody could raise the error rate, and with it the alert that restarts the api.
+    def refuse(*_):
+        raise api.psycopg.DataError("PostgreSQL text fields cannot contain NUL (0x00) bytes")
+    monkeypatch.setattr(api, "db", lambda: nullcontext(SimpleNamespace(execute=refuse)))
+    assert TestClient(api.app).post("/orders", params={"item": "a\0b"}).status_code == 422
