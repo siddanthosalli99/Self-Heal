@@ -127,7 +127,7 @@ def alert_firing(alert, service):
 
 def notify(text):
     if not SLACK:
-        print(f'{{"event": "notify", "text": {text!r}}}', flush=True)
+        print(json.dumps({"event": "notify", "text": text}), flush=True)
         return
     try:
         slack.post(SLACK, json={"text": text}).raise_for_status()

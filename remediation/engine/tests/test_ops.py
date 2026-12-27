@@ -1,4 +1,5 @@
 """ops.py talks to real services; only the parts that must never leak or crash are tested here."""
+import json
 import socket
 import sys
 from pathlib import Path
@@ -49,3 +50,11 @@ def test_troubles_asks_for_the_right_alerts(monkeypatch):
     ops.troubles("svc-orders/orders")
     assert asked == ['ALERTS{alertname=~"Demo.+", service="api"}',
                      'ALERTS{alertname=~"Service.+", namespace="svc-orders", service="orders"}']
+
+
+def test_without_slack_the_message_is_logged_as_json(monkeypatch, capsys):
+    monkeypatch.setattr(kubernetes.config, "load_incluster_config", lambda: None)
+    import ops
+    monkeypatch.setattr(ops, "SLACK", "")
+    ops.notify("it's \"broken\"")
+    assert json.loads(capsys.readouterr().out) == {"event": "notify", "text": "it's \"broken\""}
