@@ -472,3 +472,9 @@ def test_approved_but_blocked_fix_calls_a_human_while_the_alert_fires(tmp_path, 
         time.sleep(0.05)
         assert len(ops.messages) == sent
     assert ops.calls == []
+
+
+def test_an_alert_without_a_service_is_reported(tmp_path):
+    eng, ops = make(tmp_path)
+    assert eng.handle_alert({"status": "firing", "labels": {"alertname": "DemoHighErrorRate"}}) == "blocked"
+    assert ops.calls == [] and "Needs a human" in ops.messages[-1]

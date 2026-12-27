@@ -148,6 +148,10 @@ class Engine(Outside):
             return "ignored"
         rule = self.rules.get(name)
         service = labels.get("service")
+        if not service:
+            self.audit("blocked", incident=incident, alert=name, reason="the alert names no service")
+            self.ops.notify(f":no_entry: {safe(name, 80)}: the alert names no service. Needs a human.")
+            return "blocked"
         # Only names from our own list go into a query here: the label is still unchecked text
         if service in protect.DEMO and (cause := self.cause_or_look_again(service, protect.DEMO[service].depends_on)) \
                 and (done := self.wait_for(dict(incident=incident, alert=name, service=service), cause[1])):
