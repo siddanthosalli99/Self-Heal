@@ -31,8 +31,8 @@ button b, button span { display: block } button span { font-size: .9rem; color: 
 details { border-top: 1px solid var(--line); padding: .75rem 0 } details:last-child { border-bottom: 1px solid var(--line) }
 summary { cursor: pointer; overflow-wrap: anywhere }
 ol { list-style: none; margin: .5rem 0 0; padding: 0 }
-li { display: grid; grid-template-columns: 5.5rem 1fr; gap: .75rem; padding: .2rem 0; overflow-wrap: anywhere }
-time { color: var(--soft); font-variant-numeric: tabular-nums }
+li { display: grid; grid-template-columns: 6.5rem 1fr; gap: .75rem; padding: .2rem 0; overflow-wrap: anywhere }
+time { white-space: nowrap; color: var(--soft); font-variant-numeric: tabular-nums }
 a { color: var(--ok) }
 </style>
 <main>
@@ -68,7 +68,7 @@ const STATES = { looking: ['Looking for the cause', 'wait'], waiting: ['Waiting'
   repairing: ['Repairing', 'wait'], healed: ['Repaired', 'ok'], over: ['Ended by itself', 'ok'],
   rejected: ['Rejected', 'bad'], needs_human: ['Needs a human', 'bad'] }
 const open = new Map()   // incidents the visitor opened or closed
-let sending = false
+let sending = false, watching = false   // watching: until the fault is gone
 
 function show(s) {
   const recent = s.probes.slice(-6), last = recent.at(-1), failed = recent.filter(p => !p[0]).length
@@ -77,6 +77,7 @@ function show(s) {
     : failed ? [`The shop is failing: ${failed} of the last ${recent.length} page loads`, 'bad']
     : slow ? ['The shop is slow', 'wait']
     : s.broken.length ? ['The page loads, but something is broken', 'wait'] : ['The shop works', 'ok']
+  if (watching && !s.broken.length) { $('message').textContent = ''; watching = false }
   $('status').textContent = text; $('status').className = cls
   $('detail').textContent = [last && `Last load: ${last[1]} ms`, s.queue != null && `Orders waiting: ${s.queue}`,
     s.last_break && `Last broken at ${clock(s.last_break.at)}: ${s.last_break.title}`].filter(Boolean).join(' · ')
@@ -115,6 +116,7 @@ async function breakIt(id) {
   try {
     const r = await fetch('api/break/' + id, { method: 'POST' })
     $('message').textContent = r.ok ? 'Broken. Now watch: the first alert usually comes after 1 to 2 minutes.' : (await r.json()).detail
+    watching = r.ok
   } catch { $('message').textContent = "The demo isn't answering. Try again." }
   sending = false
   refresh()
