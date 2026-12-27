@@ -1,0 +1,54 @@
+# The public page (app/public/main.py): the only pod that takes traffic from outside the cluster.
+# No canary and no part-of label: it is not a patient, so Prometheus, the alerts and the engine leave it alone.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: public
+  labels: { app: public }
+spec:
+  replicas: 1                      # one memory of who broke what
+  strategy: { type: Recreate }
+  selector:
+    matchLabels: { app: public }
+  template:
+    metadata:
+      labels: { app: public }
+    spec:
+      automountServiceAccountToken: false
+      securityContext: { runAsNonRoot: true, runAsUser: 10001, runAsGroup: 10001 }
+      containers:
+        - name: public
+          image: "{{ .Values.image.registry }}demo-public:{{ .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          ports: [{ name: http, containerPort: 8000 }]
+          env:
+            - { name: ENGINE_URL, value: "http://runbook-engine.remediation:8080" }
+            - name: READ_TOKEN     # reads incidents, can't approve anything
+              valueFrom: { secretKeyRef: { name: runbook-engine-read, key: token, optional: true } }
+          livenessProbe: { httpGet: { path: /healthz, port: http }, periodSeconds: 10 }
+          readinessProbe: { httpGet: { path: /healthz, port: http }, periodSeconds: 5 }
+          resources: {{- toYaml .Values.public.resources | nindent 12 }}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: [ALL] }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: public
+  labels: { app: public }
+spec:
+  type: NodePort
+  selector: { app: public }
+  ports: [{ name: http, port: 8000, targetPort: http, nodePort: {{ .Values.public.nodePort }} }]
+---
+# Adds to network-policy.yaml: this one pod may be reached from anywhere.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: public
+spec:
+  podSelector: { matchLabels: { app: public } }
+  policyTypes: [Ingress]
+  ingress: [{ ports: [{ port: 8000 }] }]

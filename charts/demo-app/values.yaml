@@ -46,3 +46,10 @@ canary:
 loadgen:
   enabled: true
   intervalSeconds: 1   # each loop: GET / and POST /order on the frontend (~2 req/s)
+
+# The page where strangers may break the shop (app/public). On AWS, CloudFront is the only thing that can reach the port.
+public:
+  nodePort: 30080
+  resources:
+    requests: { cpu: 25m, memory: 64Mi }
+    limits: { cpu: 250m, memory: 128Mi }

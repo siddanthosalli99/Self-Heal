@@ -74,6 +74,10 @@ spec:
             {{- end }}
             - name: API_TOKEN            # optional: without it, the API for a website doesn't exist
               valueFrom: { secretKeyRef: { name: {{ .Values.name }}-api, key: token, optional: true } }
+            {{- if .Values.demo }}
+            - name: READ_TOKEN           # the public demo page: incidents only, no approvals
+              valueFrom: { secretKeyRef: { name: {{ .Values.name }}-read, key: token, optional: true } }
+            {{- end }}
             - { name: TRIAGE_URL, value: {{ .Values.triageUrl | quote }} }
             {{- if .Values.slack }}
             - name: SLACK_WEBHOOK_URL    # optional: without it, notifications only go to the log
@@ -109,3 +113,9 @@ spec:
   ingress:
     - from: [{ namespaceSelector: { matchExpressions: [{ key: kubernetes.io/metadata.name, operator: In, values: {{ toJson .Values.allowFrom }} }] } }]
       ports: [{ port: 8080 }]
+    {{- if .Values.demo }}
+    - from:                        # the public demo page, and no other pod of the demo
+        - namespaceSelector: { matchLabels: { kubernetes.io/metadata.name: demo } }
+          podSelector: { matchLabels: { app: public } }
+      ports: [{ port: 8080 }]
+    {{- end }}

@@ -1,0 +1,37 @@
+# The fake traffic adds about 86,000 orders a day, and every page load counts them all. After weeks of running
+# that alone would make the shop slow and set off the latency alert, so finished orders go after a day.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: orders-cleanup
+spec:
+  schedule: "17 * * * *"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 1
+  jobTemplate:
+    spec:
+      backoffLimit: 0              # the next hour tries again
+      activeDeadlineSeconds: 300
+      template:
+        spec:
+          restartPolicy: Never
+          automountServiceAccountToken: false
+          securityContext: { runAsNonRoot: true, runAsUser: 70, runAsGroup: 70 }   # postgres user in the alpine image
+          containers:
+            - name: psql
+              image: {{ .Values.postgres.image }}
+              env:
+                - { name: PGHOST, value: postgres }
+                - { name: PGUSER, value: app }
+                - { name: PGDATABASE, value: demo }
+                - name: PGPASSWORD
+                  valueFrom: { secretKeyRef: { name: postgres, key: app-password } }
+              command: [psql, -v, ON_ERROR_STOP=1, -c, "DELETE FROM orders WHERE status = 'done' AND created_at < now() - interval '1 day'"]
+              resources:
+                requests: { cpu: 10m, memory: 16Mi }
+                limits: { cpu: 100m, memory: 64Mi }
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities: { drop: [ALL] }
