@@ -135,7 +135,11 @@ def kubernetes(service):
             out.append(f"pod {p.metadata.name} (started {ago(p.status.start_time)}): ready={c.ready} {waiting}"
                        + (f" last_exit={last.reason}/{last.exit_code} {ago(last.finished_at)}" if recent else ""))
             if waiting == "CrashLoopBackOff" and p.metadata.labels.get("app") == service:
-                tail = core.read_namespaced_pod_log(p.metadata.name, namespace, container=c.name, previous=True, tail_lines=3)
+                try:
+                    tail = core.read_namespaced_pod_log(p.metadata.name, namespace, container=c.name, previous=True,
+                                                        tail_lines=3)
+                except client.ApiException:   # the crashed container is gone: the rest still counts
+                    tail = "(not available)"
                 out += [f"  previous log: {line[:200]}" for line in tail.splitlines()]
     cutoff = now - timedelta(minutes=15)
     events = [e for e in core.list_namespaced_event(namespace, field_selector="type=Warning").items

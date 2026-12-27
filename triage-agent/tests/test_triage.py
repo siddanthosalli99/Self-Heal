@@ -2,6 +2,7 @@
 import json
 import sys
 from pathlib import Path
+from types import SimpleNamespace as NS
 
 import httpx
 import pytest
@@ -9,6 +10,7 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from agent.triage import build_prompt, triage, validate  # noqa: E402
 from providers.llm import LLM  # noqa: E402
+from tools import evidence  # noqa: E402
 from tools.evidence import resolved  # noqa: E402
 
 RUNBOOKS = [{"id": "restart-service", "description": "restart", "risk": "low", "targets": ["frontend", "api", "worker"]},
@@ -140,3 +142,30 @@ def test_odd_log_lines_do_not_hide_the_others(monkeypatch):
     monkeypatch.setattr(evidence, "_get", lambda url, **p: found)
     text = "\n".join(evidence.logs("svc-orders/orders"))
     assert "db gone" in text and "500" in text and "Traceback" in text and "42" in text and "done" not in text
+
+
+def test_a_missing_previous_log_does_not_hide_the_pods(monkeypatch):
+    # Kubernetes answers 400 when the crashed container is already gone. All pods, events and the rollout got lost with it.
+    class ApiException(Exception):
+        pass
+
+    def gone(*_, **__):
+        raise ApiException
+
+    def not_in_cluster():
+        raise ConfigException
+
+    class ConfigException(Exception):
+        pass
+    state = NS(waiting=NS(reason="CrashLoopBackOff"))
+    status = NS(phase="Running", start_time=None, container_statuses=[
+        NS(name="api", ready=False, state=state, last_state=NS(terminated=None))])
+    pod = NS(metadata=NS(name="api-1", labels={"app": "api"}), status=status)
+    core = NS(list_namespaced_pod=lambda ns: NS(items=[pod]), read_namespaced_pod_log=gone,
+              list_namespaced_event=lambda ns, field_selector: NS(items=[]))
+    client = NS(ApiException=ApiException, CoreV1Api=lambda: core,
+                CustomObjectsApi=lambda: NS(get_namespaced_custom_object=gone))
+    config = NS(ConfigException=ConfigException, load_incluster_config=not_in_cluster, load_kube_config=lambda: None)
+    monkeypatch.setitem(sys.modules, "kubernetes", NS(client=client, config=config))
+    lines = evidence.kubernetes("api")
+    assert "CrashLoopBackOff" in lines[0] and "not available" in lines[1]
