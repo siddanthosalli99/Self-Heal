@@ -25,8 +25,9 @@ variable "instance_type" {
 
 # ---- Network: one public subnet. No NAT gateway or load balancer (both are billed hourly). ----
 resource "aws_vpc" "main" {
-  cidr_block = "10.20.0.0/16"
-  tags       = { Name = "self-heal" }
+  cidr_block           = "10.20.0.0/16"
+  enable_dns_hostnames = true # CloudFront finds the node by its public DNS name
+  tags                 = { Name = "self-heal" }
 }
 
 resource "aws_internet_gateway" "main" {
@@ -61,7 +62,7 @@ resource "aws_route_table_association" "public" {
   route_table_id = aws_route_table.public.id
 }
 
-# No ingress rules at all: we get in through SSM, where the instance calls out to AWS.
+# No ingress rules here: we get in through SSM, where the instance calls out to AWS. public.tf may add one.
 resource "aws_security_group" "node" {
   name        = "self-heal-node"
   description = "No inbound, all outbound"
@@ -115,11 +116,12 @@ resource "aws_instance" "node" {
   iam_instance_profile        = aws_iam_instance_profile.node.name
   associate_public_ip_address = true # for outbound traffic; not an Elastic IP, so it goes away with the instance
 
-  user_data                   = file("${path.module}/user-data.sh")
+  # The public demo is stopped every night instead, see public.tf
+  user_data                   = var.public ? replace(file("${path.module}/user-data.sh"), "shutdown -h +480", ": not for the public demo") : file("${path.module}/user-data.sh")
   user_data_replace_on_change = true
 
   # user-data.sh powers the machine off after 8 hours. "terminate" makes that delete it (and its disk).
-  instance_initiated_shutdown_behavior = "terminate"
+  instance_initiated_shutdown_behavior = var.public ? "stop" : "terminate"
 
   root_block_device {
     volume_type           = "gp3"
@@ -138,7 +140,8 @@ resource "aws_instance" "node" {
   volume_tags = { Name = "self-heal", Project = "self-heal" }
 
   lifecycle {
-    ignore_changes = [ami] # a new Ubuntu image shouldn't replace a running node
+    # A new Ubuntu image shouldn't replace a running node. Nor should a stopped one, which has no address of its own.
+    ignore_changes = [ami, associate_public_ip_address]
     precondition {
       condition     = data.aws_ec2_instance_type.node.free_tier_eligible
       error_message = "${var.instance_type} is not free-tier eligible for this account."

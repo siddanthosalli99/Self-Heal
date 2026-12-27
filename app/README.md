@@ -10,6 +10,9 @@ make test         # unit tests
 kubectl -n demo port-forward svc/frontend 8080:8000   # then open http://localhost:8080
 ```
 
+`public/` is a fourth image: the page where strangers may break the shop on AWS ([infra/terraform/README.md](../infra/terraform/README.md)).
+See it locally with `kubectl -n demo port-forward svc/public 8082:8000`. It has no fault switches and no `/metrics`.
+
 ## Fault switches
 
 Runtime faults are per pod, in memory: `POST /faults/<name>?on=true|false`, `GET /faults` to see them.

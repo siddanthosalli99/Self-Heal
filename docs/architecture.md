@@ -50,7 +50,7 @@ flowchart LR
 
 | Namespace | Contents |
 |---|---|
-| `demo` | frontend, api, worker, Postgres, Valkey |
+| `demo` | frontend, api, worker, Postgres, Valkey, the public page |
 | `argocd` | Argo CD |
 | `argo-rollouts` | Rollouts controller |
 | `monitoring` | Prometheus, Alertmanager, Grafana, Sloth |
@@ -69,6 +69,7 @@ flowchart LR
 6. **No AI needed to heal.** The rule-based alert → runbook mapping always works, even if every model is unavailable.
 7. **Git is the only way in.** Argo CD applies what's in Git, and secrets live there only as Sealed Secrets.
 8. **Network policies.** Other apps in the cluster can't reach the engine, the agent or the demo (its fault switches and Valkey have no login). The engine takes calls from `monitoring` (Alertmanager) and `launchpad` (its website, with a token). The agent only takes them from the two engines.
+9. **The public page can't do much.** It is the only pod that strangers reach. They pick one of five faults, one at a time, and only when the engine is able to repair it. Its token reads incidents and can't approve anything.
 
 ## Resource budget (16 GB laptop)
 

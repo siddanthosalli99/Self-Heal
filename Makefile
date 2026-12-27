@@ -4,7 +4,7 @@ CLUSTER    := self-heal
 NODE_IMAGE := kindest/node:v1.37.0@sha256:a1ed56cfb0e7b93589bdf97c8cd566405a265939e3620fc4f5de89adff580ae5
 
 .PHONY: up down reset status build test lint gitops argocd-ui seal-backup approvals audit slack-seal groq-seal ollama-up ollama-down \
-  cloud-test cloud-bootstrap cloud-up cloud-connect cloud-down cloud-leftovers
+  cloud-test cloud-bootstrap cloud-up cloud-public cloud-connect cloud-down cloud-leftovers
 
 up: ## Create the local kind cluster (no-op if it exists)
 	@kind get clusters | grep -qx $(CLUSTER) || \
@@ -124,7 +124,13 @@ cloud-up: ## Create the EC2 + k3s node (shows the plan and asks first). Uses cre
 	  $(TF_CLOUD) init -input=false -reconfigure -backend-config="bucket=self-heal-tfstate-$$acct"
 	$(TF_CLOUD) apply
 
-# The node has no open ports. SSM carries both the kubeconfig and the tunnel to the Kubernetes API.
+# Same node and state as cloud-up: going from one to the other replaces the node.
+cloud-public: ## Like cloud-up, but open to the internet, 12 hours a day. Uses credits until cloud-down
+	acct=$$(aws sts get-caller-identity --query Account --output text) && \
+	  $(TF_CLOUD) init -input=false -reconfigure -backend-config="bucket=self-heal-tfstate-$$acct"
+	$(TF_CLOUD) apply -var public=true
+
+# Kubernetes has no open port. SSM carries both the kubeconfig and the tunnel to the Kubernetes API.
 cloud-connect: ## Fetch the kubeconfig, then hold a tunnel to the cluster open (leave it running)
 	@id=$$($(TF_CLOUD) output -raw instance_id) && mkdir -p $(dir $(CLOUD_KUBECONFIG)) && umask 077 && \
 	  for i in $$(seq 30); do \
