@@ -84,6 +84,7 @@ class Engine(Outside):
         self.busy = set()          # services with an action running right now
         self.approvals = {}        # approval id -> pending request (in memory: a restart expires them all)
         self.failed = {}           # (runbook id, service) -> when it last didn't help
+        self.end_half_written_line()
         self.history = self._load_history()   # (ts, runbook id, service) of every action started
         self.report_lost_approvals()
 
@@ -93,6 +94,12 @@ class Engine(Outside):
         with self.lock, self.audit_path.open("a") as f:   # "a" = append only, never rewrite
             f.write(line + "\n")
         print(line, flush=True)    # also on stdout, so Loki keeps a copy
+
+    def end_half_written_line(self):
+        """After a crash in the middle of a line, the next event would become a part of it and be lost too."""
+        if self.audit_path.exists() and self.audit_path.read_bytes()[-1:] not in (b"", b"\n"):
+            with self.audit_path.open("a") as f:
+                f.write("\n")
 
     def _load_history(self):
         """Rebuild cooldown/rate-limit state from the audit log, so a restart doesn't reset them."""

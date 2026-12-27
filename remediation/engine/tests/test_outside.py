@@ -438,3 +438,9 @@ def test_the_demos_frontend_that_stays_broken_after_the_api_works_again(world):
     threading.Timer(0.05, lambda: world.alerts.pop("api")).start()
     assert demo(world, world.engine(), "frontend") == "done"
     assert world.calls == [("restart", "frontend")]
+
+
+def test_the_event_after_a_half_written_line_is_kept(world):
+    world.audit.write_text('{"ts": 1, "eve')
+    fire(world, world.engine(), ORDERS)
+    assert len(world.engine().history) == 1  # so the cooldown also holds after the next restart
