@@ -193,14 +193,17 @@ class Engine(Outside):
             self.audit("blocked", incident=incident, alert=alert, runbook=runbook_id, service=service, reason=reason)
             if fallback:     # only the AI's pick is blocked: do what rules.yaml would have done without the AI
                 return self.propose(incident, alert, *fallback, alert_service=alert_service)
-            then = "No action needed yet." if reason == BUSY else "Needs a human."
-            self.ops.notify(f":no_entry: {alert}: {runbook_id} on {service} blocked ({reason}). {then}")
+            self.tell_blocked(alert, runbook_id, service, reason)
             return "blocked"
         if rb.risk == "low" and not force_approval:
             self.run(incident, alert, rb, service, alert_service)
             return "done"
         self.request_approval(incident, alert, rb, service, alert_service, ai=force_approval, fallback=fallback)
         return "pending"
+
+    def tell_blocked(self, alert, runbook_id, service, reason):
+        then = "No action needed yet." if reason == BUSY else "Needs a human."
+        self.ops.notify(f":no_entry: {alert}: {runbook_id} on {service} blocked ({reason}). {then}")
 
     # ---- safety checks ----
     def check(self, rb, service, alert, alert_service):
@@ -383,6 +386,15 @@ class Engine(Outside):
             self.ops.notify(f":hourglass: {a['alert']}: nobody answered the approval for {a['runbook']} on "
                             f"{a['service']}, so nothing was done. Needs a human.")
 
+    def on_blocked(self, a, reason):
+        """Approved, but the safety checks refused it. The alert must not end there: run the rules.yaml fix, or say so."""
+        if not self.maybe_firing(a["alert"], a["alert_service"]):
+            return
+        if a["fallback"]:
+            self.propose(a["incident"], a["alert"], *a["fallback"], alert_service=a["alert_service"])
+        else:
+            self.tell_blocked(a["alert"], a["runbook"], a["service"], reason)
+
     def decide(self, aid, token, approve, by=None):
         """Approve or reject. Single use: the request is removed whatever the outcome.
         `by` = somebody the website signed in: main.py has checked the website's own token instead."""
@@ -410,6 +422,7 @@ class Engine(Outside):
         reason = self.check(rb, a["service"], a["alert"], a["alert_service"])   # the world may have changed while we waited
         if reason:
             self.audit("blocked", reason=reason, **ids)
+            threading.Thread(target=self.on_blocked, args=(a, reason), daemon=True).start()
             return f"blocked: {reason}"
         args = (a["incident"], a["alert"], rb, a["service"], a["alert_service"], True)
         threading.Thread(target=self.run, args=args, daemon=True).start()

@@ -447,3 +447,28 @@ def test_approvals_expire_before_alertmanager_resends():
     repeat = values["alertmanager"]["config"]["route"]["repeat_interval"]
     ttl = inspect.signature(Engine).parameters["approval_ttl_seconds"].default
     assert repeat.endswith("m") and ttl + 120 <= int(repeat[:-1]) * 60     # room for the fix to clear the alert
+
+
+def test_approved_but_blocked_ai_suggestion_runs_the_rules_fix(tmp_path):
+    eng = suggest_api_for_frontend(tmp_path, ops := FakeOps())
+    aid, token = approval_link(ops)
+    eng.busy.add("api")
+    assert eng.decide(aid, token, True).startswith("blocked")
+    wait_for(lambda: "verified" in events(tmp_path))
+    assert ops.calls == [("restart", "frontend")]
+
+
+@pytest.mark.parametrize("firing", [True, False])
+def test_approved_but_blocked_fix_calls_a_human_while_the_alert_fires(tmp_path, firing):
+    eng, ops = make(tmp_path)
+    eng.handle_alert(alert("DemoCrashLooping", "frontend"))
+    aid, token = approval_link(ops)
+    ops.in_progress, ops.firing, sent = False, firing, len(ops.messages)
+    assert eng.decide(aid, token, True).startswith("blocked")
+    if firing:
+        wait_for(lambda: len(ops.messages) > sent)
+        assert "no canary in progress" in ops.messages[-1] and "Needs a human" in ops.messages[-1]
+    else:
+        time.sleep(0.05)
+        assert len(ops.messages) == sent
+    assert ops.calls == []
