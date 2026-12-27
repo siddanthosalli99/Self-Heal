@@ -227,6 +227,7 @@ def test_rate_limit_holds_when_alerts_race(tmp_path):
     eng.run("a", "DemoHighErrorRate", rb, "frontend")
     eng.run("b", "DemoHighErrorRate", rb, "api")
     assert ops.calls == [("restart", "frontend")]
+    assert "rate limit" in ops.messages[-1] and "Needs a human" in ops.messages[-1]   # its alert must not end silently
 
 
 # ---- the AI triage agent (Phase 7): advice only ----
