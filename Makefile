@@ -76,8 +76,11 @@ endif
 gitops: ## Bootstrap Argo CD once; after this, Git is the only way to change the cluster
 	@if [ -f $(SEALING_KEY) ]; then kubectl $(KCTX) apply -f $(SEALING_KEY); \
 	  else echo "No sealing key backup: this cluster makes its own key, and \`make setup\` or \`make secrets\` makes the passwords"; fi
-	helm upgrade --install argocd argo-cd --repo https://argoproj.github.io/argo-helm --version $(ARGOCD_CHART) \
-	  --kube-context $(CTX) -n argocd --create-namespace -f platform/argocd/values.yaml --wait --timeout 15m   # slow connections
+	@for i in 1 2 3; do \
+	  helm upgrade --install argocd argo-cd --repo https://argoproj.github.io/argo-helm --version $(ARGOCD_CHART) \
+	    --kube-context $(CTX) -n argocd --create-namespace -f platform/argocd/values.yaml --wait --timeout 15m >/dev/null && break; \
+	  [ $$i = 3 ] && exit 1; echo "That failed, often because a download broke off. Trying again"; sleep 10; \
+	done; echo "Argo CD: installed"
 ifeq ($(REPO) $(REF),$(GIT_REPO) main)
 	kubectl $(KCTX) apply -f platform/argocd/root.yaml
 else   # root.yaml would put every app back on main, so the apps go in without it
