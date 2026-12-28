@@ -35,7 +35,7 @@ jobs:
           fetch-depth: 0      # the next step compares with main
           persist-credentials: false
       - name: Refuse a branch whose images don't exist yet
-        run: git diff --exit-code --stat origin/main...HEAD -- app remediation triage-agent
+        run: git diff --exit-code --stat origin/main...HEAD -- app remediation triage-agent ':!*.md'
       - name: Install kind (the runner has the other tools)
         run: |
           mkdir kind-download && cd kind-download
@@ -43,6 +43,7 @@ jobs:
           curl -fsSL "https://github.com/kubernetes-sigs/kind/releases/download/$KIND_VERSION/kind-linux-amd64.sha256sum" | sha256sum -c
           sudo install kind-linux-amd64 /usr/local/bin/kind
       - name: make setup, then make demo
+        id: run
         run: |
           mkdir -p out
           {
@@ -52,7 +53,7 @@ jobs:
             echo '$ make demo';  time make demo
           } 2>&1 | tee out/demo.txt
       - name: What was deployed, and what it used
-        if: always()
+        if: always() && steps.run.outcome != 'skipped'
         run: |
           {
             echo '$ applications (sync, health, commit)'
