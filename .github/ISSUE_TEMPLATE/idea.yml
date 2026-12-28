@@ -1,0 +1,13 @@
+name: Idea or question
+description: A new runbook, a new fault, or something that isn't clear
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem would it solve?
+      description: For a new runbook, say which alert starts it, what could go wrong, and how to tell that it worked.
+    validations: { required: true }
+  - type: textarea
+    id: idea
+    attributes:
+      label: Your idea, if you have one

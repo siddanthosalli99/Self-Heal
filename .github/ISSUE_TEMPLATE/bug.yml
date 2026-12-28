@@ -1,0 +1,30 @@
+name: Something doesn't work
+description: Setup fails, the demo fails, or the platform did the wrong thing
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations: { required: true }
+  - type: textarea
+    id: output
+    attributes:
+      label: Output
+      description: The command you ran and what it printed. For a failed repair, add the output of `make audit`.
+      render: text
+    validations: { required: true }
+  - type: input
+    id: machine
+    attributes:
+      label: Your machine
+      description: Operating system, memory, and the versions of Docker and kind
+      placeholder: Ubuntu 24.04, 16 GB, Docker 29.1, kind 0.33.0
+    validations: { required: true }
+  - type: checkboxes
+    id: secrets
+    attributes:
+      label: Secrets
+      options:
+        - label: I removed passwords, tokens, webhook addresses and approval links from the output
+          required: true

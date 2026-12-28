@@ -197,17 +197,20 @@ class Screen:
         self.live = sys.stdout.isatty()
         self.quiet_since = time.time()
 
+    def clock(self, at=None):
+        return f"+{(at or time.time()) - self.t0:.0f}s".rjust(5)
+
     def line(self, what, text, at=None):
         color = {"BREAK": 31, "ALERT": 33, "DECISION": 36, "FIX": 35, "VERIFIED": 32, "FAILED": 31, "BLOCKED": 33}.get(what, 0)
         label = f"\033[1;{color}m{what:<9}\033[0m" if self.live else f"{what:<9}"
         clear = "\r\033[K" if self.live else ""
-        print(f"{clear}  +{(at or time.time()) - self.t0:3.0f}s  {label} {text}", flush=True)
+        print(f"{clear}  {self.clock(at)}  {label} {text}", flush=True)
         self.quiet_since = time.time()
 
     def waiting(self, text):
         """A clock that moves in a terminal, and a line now and then in a log file."""
         if self.live:
-            print(f"\r\033[K  +{time.time() - self.t0:3.0f}s  \033[2m{text}\033[0m", end="", flush=True)
+            print(f"\r\033[K  {self.clock()}  \033[2m{text}\033[0m", end="", flush=True)
         elif time.time() - self.quiet_since > 20:
             self.line("...", text)
 

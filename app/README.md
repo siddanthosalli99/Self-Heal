@@ -5,13 +5,14 @@ All three are FastAPI on port 8000, built from one `Dockerfile` (`--build-arg SE
 `/healthz` (liveness), `/readyz` (readiness), `/metrics` (Prometheus), JSON logs on stdout.
 
 ```bash
-make up gitops    # cluster + Argo CD; Argo CD deploys this chart from Git (namespace demo)
+make setup        # cluster + Argo CD; Argo CD deploys this chart from Git (namespace demo)
 make test         # unit tests
 kubectl -n demo port-forward svc/frontend 8080:8000   # then open http://localhost:8080
 ```
 
 `public/` is a fourth image: the page where strangers may break the shop on AWS ([infra/terraform/README.md](../infra/terraform/README.md)).
 See it locally with `kubectl -n demo port-forward svc/public 8082:8000`. It has no fault switches and no `/metrics`.
+Outside my own clusters it only refuses to break anything: its token for the engine is sealed for them. Use `make demo` there.
 
 ## Fault switches
 

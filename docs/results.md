@@ -2,6 +2,57 @@
 
 Measured numbers. Each row says how it was measured.
 
+## Summary
+
+Measured on real injected failures. How each number was measured, and what went wrong, is in the sections below and in the [live test report](live-test-report.md).
+
+**Does it heal itself?** Three runs per fault, counted in seconds from the moment it is switched on. "Usable" = the page loads in under 1 s and stays that way (for the worker: the queue drains).
+
+| Fault | Alert fires | Usable again | Healed without a human | By |
+|---|---|---|---|---|
+| API errors | 102–110 s | 110–119 s | 3 of 3 | Runbook engine |
+| API slow | 98–111 s | 107–118 s | 3 of 3 | Runbook engine |
+| Database connections used up | 83–95 s | 101–102 s | 3 of 3 | Runbook engine |
+| Worker stuck | 90–102 s | 103–111 s | 3 of 3 | Runbook engine |
+| Memory leak | 69–77 s | 47–53 s | 3 of 3 | Kubernetes, before the alert |
+| Release that crashes at startup | 110–135 s | users weren't affected | **0 of 3**: needs one approval click | A human, then the engine |
+
+As a control, the slow API was still broken after 10 minutes with the alerts silenced. With healing switched back on, the page was good again within 52 s.
+
+**Recovery time with and without the automation** (chaos experiments, one run each, seen by a user probe):
+
+| Failure | Time to detect | Recovery without automation | Recovery with automation | Fixed by |
+|---|---|---|---|---|
+| Slow network path to the API | 70–90 s | not recovered (stopped after 6 min) | **85 s** with rules, **110 s** with AI + rules* | Runbook engine |
+| API pod killed | no alert needed | 11 s | 12 s | Kubernetes |
+| API starved of CPU | 75–80 s | 66 s | 64 s | Kubernetes |
+| Database down for 4 min | 75–85 s | 243 s | 244 s | Nobody: it ends with the outage |
+
+\* In another run the AI disagreed with the rules and nobody clicked the approval link, so the app was still broken after 10 minutes. The [postmortem](postmortems/2026-12-22-slow-network-unanswered-approval.md) covers what changed.
+
+The automation made a difference in one of these four. Kubernetes already handles dead pods well. The engine matters when every health check is green and users still suffer.
+
+**Other numbers**
+
+| What | Result |
+|---|---|
+| Failure types that recover without a human | 9 of 11 (82%): 5 by the engine, 3 by Kubernetes, 1 by canary rollback |
+| Bad release rolled back | 90–99 s after the canary started (3 runs). In the last two, 9% and 11% of page loads failed meanwhile |
+| Full platform rebuilt from Git on AWS | 13 of 13 apps healthy in 4 min 6 s |
+
+**Is the AI any good?** Nine recorded failures, same evidence for everyone:
+
+| Approach | Right fix | Right root cause | Time per answer | Wrong fixes the platform would run on its own |
+|---|---|---|---|---|
+| Rules only | **78%** | no diagnosis | 0 s | 6 of 27 |
+| Free cloud model (Groq, `gpt-oss-120b`) | 56% | **93%*** | 1.2 s | **0 of 27**, combined with rules |
+| Local 3B model (Ollama)† | 26% | 44% | 13 s | 6 of 27, combined with rules |
+
+\* A keyword check. At least two of these answers name the wrong cause and still pass.
+† Measured on the first recordings, where Groq scored 67% and 89%. Those contained old events and, in 3 of 9 cases, the name of the fault.
+
+The rules alone beat the AI at picking a fix. The AI is worth having because it catches the cases the rules get wrong, such as a frontend that only fails because the API is broken. When the two disagree, a human decides, which costs time. When the AI doesn't answer, the rules decide alone, mistakes included. In the live test the free tier answered only 12 of 31 times.
+
 ## Canary auto-rollback (2026-12-21)
 
 Bad release: one Git commit set `services.frontend.faultsOnStart: "errors"` (~50% of requests return 500).

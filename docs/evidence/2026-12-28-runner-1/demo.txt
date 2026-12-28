@@ -1,0 +1,115 @@
+# commit 5a7ab665261caeab018d535242a71501c5f70410, run https://github.com/siddanthosalli99/Self-Heal/actions/runs/52248284409
+# 4 CPUs, 15701 MB memory, 2026-12-28T07:30:06Z
+$ make setup
+Tools: OK. Memory available: 14816 MB.
+No kind clusters found.
+Creating cluster "self-heal" ...
+ • Ensuring node image (kindest/node:v1.37.0) 🖼️  ...
+ ✓ Ensuring node image (kindest/node:v1.37.0) 🖼️
+ • Preparing nodes 📦   ...
+ ✓ Preparing nodes 📦 
+ • Writing configuration 📜  ...
+ ✓ Writing configuration 📜
+ • Starting control-plane 🕹️  ...
+ ✓ Starting control-plane 🕹️
+ • Installing CNI 🔌  ...
+ ✓ Installing CNI 🔌
+ • Installing StorageClass 💾  ...
+ ✓ Installing StorageClass 💾
+ • Waiting ≤ 2m0s for control-plane = Ready ⏳  ...
+ ✓ Waiting ≤ 2m0s for control-plane = Ready ⏳
+ • Ready after 18s 💚
+Set kubectl context to "kind-self-heal"
+You can now use your cluster with:
+
+kubectl cluster-info --context kind-self-heal
+
+Have a nice day! 👋
+kubectl --context kind-self-heal get nodes
+NAME                      STATUS   ROLES           AGE   VERSION
+self-heal-control-plane   Ready    control-plane   24s   v1.37.0
+No sealing key backup: a new key will be made and sealed secrets in Git must be re-sealed
+helm upgrade --install argocd argo-cd --repo https://argoproj.github.io/argo-helm --version 10.20.12 \
+  --kube-context kind-self-heal -n argocd --create-namespace -f platform/argocd/values.yaml --wait --timeout 5m
+Release "argocd" does not exist. Installing it now.
+NAME: argocd
+LAST DEPLOYED: Mon Dec 28 07:30:52 2026
+NAMESPACE: argocd
+STATUS: deployed
+REVISION: 1
+TEST SUITE: None
+NOTES:
+In order to access the server UI you have the following options:
+
+1. kubectl port-forward service/argocd-server -n argocd 8080:443
+
+    and then open the browser on http://localhost:8080 and accept the certificate
+
+2. enable ingress in the values file `server.ingress.enabled` and either
+      - Add the annotation for ssl passthrough: https://argo-cd.readthedocs.io/en/stable/operator-manual/ingress/#option-1-ssl-passthrough
+      - Set the `configs.params."server.insecure"` in the values file and terminate SSL at your ingress: https://argo-cd.readthedocs.io/en/stable/operator-manual/ingress/#option-2-multiple-ingress-objects-and-hosts
+
+
+After reaching the UI the first time you can login with username: admin and the random password generated during the installation. You can find the password by running:
+
+kubectl -n argocd get secret argocd-initial-admin-secret -o jsonpath="{.data.password}" | base64 -d
+
+(You should delete the initial secret afterwards as suggested by the Getting Started Guide: https://argo-cd.readthedocs.io/en/stable/getting_started/#4-login-using-the-cli)
+application.argoproj.io/alloy created
+application.argoproj.io/argo-rollouts created
+application.argoproj.io/argocd created
+application.argoproj.io/demo-app created
+application.argoproj.io/loki created
+application.argoproj.io/monitoring-config created
+application.argoproj.io/monitoring created
+application.argoproj.io/runbook-engine created
+application.argoproj.io/sealed-secrets created
+application.argoproj.io/slos created
+application.argoproj.io/sloth created
+application.argoproj.io/triage-agent created
+Secret demo/postgres: made with random passwords, for this cluster only
+Secret monitoring/grafana-admin: made with random passwords, for this cluster only
+     0s  waiting: demo/frontend is not there yet
+    66s  waiting: demo/frontend is starting
+    71s  waiting: monitoring/prometheus-kube-prometheus-stack-prometheus-0 is not there yet
+   123s  waiting: monitoring/prometheus-kube-prometheus-stack-prometheus-0 is starting
+   139s  waiting: monitoring/alertmanager-kube-prometheus-stack-alertmanager-0 is starting
+   144s  waiting: Prometheus has no traffic data of the api yet
+Platform healthy: shop, monitoring and engine are up, no alert is active.
+Ready. Next: make demo
+
+real	4m20.184s
+user	0m11.943s
+sys	0m4.224s
+$ make demo
+Self-Heal demo: one real failure, repaired without a human
+
+  Platform healthy: shop, monitoring and engine are up, no alert is active.
+  The shop's page loads in 0.01 s.
+
+  +  1s  BREAK     the api gets 2 s slower on every request (fault switch `latency`)
+  +  4s  USERS     feel it: the page takes 2.0 s, and Kubernetes still calls every pod healthy
+  + 25s  ...       page: 2.02 s   Prometheus sees it and waits a minute to be sure
+  + 45s  ...       page: 2.02 s   Prometheus sees it and waits a minute to be sure
+  + 65s  ...       page: 2.02 s   Prometheus sees it and waits a minute to be sure
+  + 81s  ALERT     DemoHighLatency on frontend reached the engine
+  + 81s  DECISION  leave frontend alone: it is only slow because of api
+  + 96s  ALERT     DemoHighLatency on api reached the engine
+  + 98s  DECISION  fixed rules: restart-service on api
+  + 98s  FIX       restart-service on api
+  +105s  USERS     the page is fast again: 0.01 s
+  +132s  ...       page: 0.01 s   checking that the alert stays away
+  +153s  ...       page: 0.01 s   checking that the alert stays away
+  +156s  VERIFIED  frontend is fine again without a restart: api works again
+  +178s  ...       page: 0.01 s   checking that the alert stays away
+  +198s  ...       page: 0.01 s   checking that the alert stays away
+  +218s  ...       page: 0.02 s   checking that the alert stays away
+  +219s  VERIFIED  the alert on api stayed clear for 60 s
+
+Repaired. Fault to alert: 96 s. Fault to usable page: 105 s. Fault to verified fix: 219 s.
+Total time: 219 s, 0 human clicks.
+Fault switch: off (checked).
+
+real	3m51.124s
+user	0m15.586s
+sys	0m5.292s

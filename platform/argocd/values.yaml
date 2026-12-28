@@ -8,6 +8,22 @@ configs:
     server.insecure: true          # plain HTTP behind `kubectl port-forward`; no TLS needed locally
   cm:
     timeout.reconciliation: 60s    # poll Git every minute (no webhook: nothing is exposed publicly)
+    # On anybody else's cluster the secrets in Git can't be opened, and `make setup` makes local ones. Without this,
+    # Argo CD calls that a failed deployment and tries again and again. Every other problem is still Degraded, and if
+    # a needed secret is missing, the pod that needs it says so.
+    resource.customizations.health.bitnami.com_SealedSecret: |
+      local hs = { status = "Healthy", message = "" }
+      for _, c in ipairs((obj.status or {}).conditions or {}) do
+        if c.type == "Synced" and c.status == "False" then
+          hs.message = c.message or ""
+          if string.find(hs.message, "no key could decrypt secret", 1, true) then
+            hs.message = "Sealed for another cluster: not used here"
+          else
+            hs.status = "Degraded"
+          end
+        end
+      end
+      return hs
 
 controller:
   resources: { requests: { cpu: 100m, memory: 256Mi }, limits: { memory: 768Mi } }

@@ -49,6 +49,7 @@ fastapi 0.168.4, uvicorn 0.58.0, prometheus-client 0.27.0, psycopg[binary] 3.3.1
 | docker/setup-buildx-action | v4.4.1 | `f87e5991…` |
 | docker/build-push-action | v7.4.0 | `c3c9e263…` |
 | aquasecurity/trivy-action | v0.36.0 | `ed142fd0…` |
+| actions/upload-artifact | v7.0.2 | `cf430e03…` |
 
 Full SHAs are in `.github/workflows/ci.yml`. SHA pinning matters: in 2026 attackers re-pointed trivy-action's tags at malicious code; a SHA can't be moved.
 
