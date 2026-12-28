@@ -6,9 +6,6 @@ name: demo
 
 on:
   workflow_dispatch:
-  push:                       # temporary, until this file is on main
-    branches: [easy-start]
-    paths: [".github/workflows/demo.yml", "scripts/**", "Makefile", "charts/**", "platform/**"]
 
 permissions:
   contents: read

@@ -1,0 +1,77 @@
+$ applications (sync, health, commit)
+NAME                SYNC     HEALTH    COMMIT                                     COMMITS
+alloy               Synced   Healthy   <none>                                     [1.17.0 4f511a3c89df0b1c9d7a60be8adc06d0753c9586]
+argo-rollouts       Synced   Healthy   2.44.2                                     <none>
+argocd              Synced   Healthy   <none>                                     [10.20.12 4f511a3c89df0b1c9d7a60be8adc06d0753c9586]
+demo-app            Synced   Healthy   4f511a3c89df0b1c9d7a60be8adc06d0753c9586   <none>
+loki                Synced   Healthy   <none>                                     [7.7.0 4f511a3c89df0b1c9d7a60be8adc06d0753c9586]
+monitoring          Synced   Healthy   <none>                                     [96.9.1 4f511a3c89df0b1c9d7a60be8adc06d0753c9586]
+monitoring-config   Synced   Healthy   4f511a3c89df0b1c9d7a60be8adc06d0753c9586   <none>
+runbook-engine      Synced   Healthy   4f511a3c89df0b1c9d7a60be8adc06d0753c9586   <none>
+sealed-secrets      Synced   Healthy   2.22.0                                     <none>
+slos                Synced   Healthy   4f511a3c89df0b1c9d7a60be8adc06d0753c9586   <none>
+sloth               Synced   Healthy   0.16.0                                     <none>
+triage-agent        Synced   Healthy   4f511a3c89df0b1c9d7a60be8adc06d0753c9586   <none>
+
+$ pods
+NAMESPACE            NAME                                                        READY   STATUS      RESTARTS   AGE
+argo-rollouts        argo-rollouts-576bbf6f47-6mcvr                              1/1     Running     0          6m41s
+argocd               argocd-application-controller-0                             1/1     Running     0          7m5s
+argocd               argocd-applicationset-controller-6ccf999fc9-djn5g           1/1     Running     0          7m5s
+argocd               argocd-redis-7444f544-qz4f7                                 1/1     Running     0          7m5s
+argocd               argocd-repo-server-55d4b4f465-d5dxt                         1/1     Running     0          7m5s
+argocd               argocd-server-9498d8cb-ds88f                                1/1     Running     0          7m5s
+demo                 api-8595759fcf-pcgsc                                        1/1     Running     0          2m3s
+demo                 frontend-b66d46d69-gdrpc                                    1/1     Running     0          5m42s
+demo                 loadgen-6b476b9bf6-lqw29                                    1/1     Running     0          6m46s
+demo                 postgres-0                                                  2/2     Running     0          6m46s
+demo                 postgres-app-role-n772x                                     0/1     Completed   0          5m42s
+demo                 public-b55c76b4f-5vlrm                                      1/1     Running     0          6m46s
+demo                 valkey-8568f6c656-xl54t                                     1/1     Running     0          6m46s
+demo                 worker-66cc489699-fcl6s                                     1/1     Running     0          5m41s
+kube-system          coredns-559f6c778d-56wll                                    1/1     Running     0          7m39s
+kube-system          coredns-559f6c778d-f7qtf                                    1/1     Running     0          7m39s
+kube-system          etcd-self-heal-control-plane                                1/1     Running     0          7m47s
+kube-system          kindnet-6g9r9                                               1/1     Running     0          7m39s
+kube-system          kube-apiserver-self-heal-control-plane                      1/1     Running     0          7m47s
+kube-system          kube-controller-manager-self-heal-control-plane             1/1     Running     0          7m47s
+kube-system          kube-proxy-grvh5                                            1/1     Running     0          7m39s
+kube-system          kube-scheduler-self-heal-control-plane                      1/1     Running     0          7m47s
+kube-system          sealed-secrets-controller-6885746f44-v9vdc                  1/1     Running     0          6m46s
+local-path-storage   local-path-provisioner-75f7fc7dc5-j4xlc                     1/1     Running     0          7m39s
+logging              alloy-586d47fb5-7nkf9                                       2/2     Running     0          6m44s
+logging              loki-0                                                      1/1     Running     0          6m44s
+monitoring           alertmanager-kube-prometheus-stack-alertmanager-0           2/2     Running     0          6m
+monitoring           kube-prometheus-stack-grafana-7d66bd4c46-5j85x              3/3     Running     0          6m6s
+monitoring           kube-prometheus-stack-kube-state-metrics-8548564d86-xjdlc   1/1     Running     0          6m6s
+monitoring           kube-prometheus-stack-operator-659ff48ff7-g8kvq             1/1     Running     0          6m6s
+monitoring           kube-prometheus-stack-prometheus-node-exporter-rhl2z        1/1     Running     0          6m6s
+monitoring           prometheus-kube-prometheus-stack-prometheus-0               2/2     Running     0          6m
+monitoring           sloth-856d8f8b65-t4l7k                                      1/1     Running     0          5m49s
+remediation          runbook-engine-cd96ff9fb-j74x5                              1/1     Running     0          6m28s
+remediation          triage-agent-d84774b96-sq85v                                1/1     Running     0          6m28s
+
+$ audit log
+{"ts": 1798445384.262, "event": "alert_received", "incident": "8ebed8ed", "alert": "DemoPostgresDown", "service": "postgres", "status": "firing"}
+{"ts": 1798445386.64, "event": "triage", "incident": "8ebed8ed", "alert": "DemoPostgresDown", "provider": "rules", "runbook": "none", "service": "postgres", "confidence": 0.5, "root_cause": "unknown (rule-based, no diagnosis)", "tokens": 0, "seconds": 0.0, "fallbacks": ["groq: no API key"]}
+{"ts": 1798445386.64, "event": "no_runbook", "incident": "8ebed8ed", "alert": "DemoPostgresDown"}
+{"ts": 1798445444.262, "event": "alert_received", "incident": "6f0efc55", "alert": "DemoPostgresDown", "service": "postgres", "status": "resolved"}
+{"ts": 1798445519.262, "event": "alert_received", "incident": "bef58c69", "alert": "DemoHighLatency", "service": "frontend", "status": "firing"}
+{"ts": 1798445519.262, "event": "alert_received", "incident": "da08b4ea", "alert": "DemoHighLatency", "service": "api", "status": "firing"}
+{"ts": 1798445519.309, "event": "waiting_for", "cause": "api", "incident": "bef58c69", "alert": "DemoHighLatency", "service": "frontend"}
+{"ts": 1798445519.596, "event": "triage", "incident": "da08b4ea", "alert": "DemoHighLatency", "provider": "rules", "runbook": "restart-service", "service": "api", "confidence": 0.5, "root_cause": "unknown (rule-based, no diagnosis)", "tokens": 0, "seconds": 0.0, "fallbacks": ["groq: no API key"]}
+{"ts": 1798445519.603, "event": "action_started", "dry_run": false, "incident": "da08b4ea", "alert": "DemoHighLatency", "runbook": "restart-service", "service": "api"}
+{"ts": 1798445519.623, "event": "action_done", "incident": "da08b4ea", "alert": "DemoHighLatency", "runbook": "restart-service", "service": "api"}
+{"ts": 1798445579.262, "event": "alert_received", "incident": "9dac9384", "alert": "DemoHighLatency", "service": "api", "status": "resolved"}
+{"ts": 1798445594.421, "event": "resolved", "by": "api works again", "incident": "bef58c69", "alert": "DemoHighLatency", "service": "frontend"}
+{"ts": 1798445639.263, "event": "alert_received", "incident": "81188a30", "alert": "DemoHighLatency", "service": "frontend", "status": "resolved"}
+{"ts": 1798445639.694, "event": "verified", "incident": "da08b4ea", "alert": "DemoHighLatency", "runbook": "restart-service", "service": "api"}
+
+$ memory and disk
+               total        used        free      shared  buff/cache   available
+Mem:           15701        4816        2637          81        8666       10885
+Swap:           3071           0        3071
+Filesystem            Size  Used Avail Use% Mounted on
+/dev/mapper/cow-root  145G   64G   81G  45% /
+CONTAINER ID   NAME                      CPU %     MEM USAGE / LIMIT     MEM %     NET I/O           BLOCK I/O        PIDS
+b780c485b075   self-heal-control-plane   25.24%    3.987GiB / 15.33GiB   26.00%    1.77GB / 25.5MB   549kB / 11.3GB   907

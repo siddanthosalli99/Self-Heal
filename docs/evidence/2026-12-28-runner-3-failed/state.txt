@@ -1,0 +1,53 @@
+$ applications (sync, health, commit)
+NAME                SYNC        HEALTH    COMMIT                                     COMMITS
+alloy               Synced      Healthy   <none>                                     [1.17.0 cfb974930933e72fdfb19fb813d73067dfedb1bc]
+argo-rollouts       Synced      Healthy   2.44.2                                     <none>
+argocd              Synced      Healthy   <none>                                     [10.20.12 cfb974930933e72fdfb19fb813d73067dfedb1bc]
+demo-app            OutOfSync   Unknown   cfb974930933e72fdfb19fb813d73067dfedb1bc   <none>
+loki                Synced      Healthy   <none>                                     [7.7.0 cfb974930933e72fdfb19fb813d73067dfedb1bc]
+monitoring          Synced      Healthy   <none>                                     [96.9.1 cfb974930933e72fdfb19fb813d73067dfedb1bc]
+monitoring-config   OutOfSync   Unknown   cfb974930933e72fdfb19fb813d73067dfedb1bc   <none>
+runbook-engine      Synced      Unknown   cfb974930933e72fdfb19fb813d73067dfedb1bc   <none>
+sealed-secrets      Synced      Healthy   2.22.0                                     <none>
+slos                Synced      Healthy   cfb974930933e72fdfb19fb813d73067dfedb1bc   <none>
+sloth               Synced      Healthy   0.16.0                                     <none>
+triage-agent        Synced      Unknown   cfb974930933e72fdfb19fb813d73067dfedb1bc   <none>
+
+$ pods
+NAMESPACE            NAME                                                        READY   STATUS      RESTARTS   AGE
+argo-rollouts        argo-rollouts-576bbf6f47-2v5mm                              1/1     Running     0          20m
+argocd               argocd-application-controller-0                             1/1     Running     0          20m
+argocd               argocd-applicationset-controller-6ccf999fc9-jpc6d           1/1     Running     0          20m
+argocd               argocd-redis-7444f544-6bvxj                                 1/1     Running     0          20m
+argocd               argocd-repo-server-7b44bb4855-g8rzj                         1/1     Running     0          20m
+argocd               argocd-server-df9cb8b66-4wf77                               1/1     Running     0          20m
+demo                 loadgen-6b476b9bf6-fwqgp                                    1/1     Running     0          20m
+demo                 postgres-0                                                  2/2     Running     0          20m
+demo                 postgres-app-role-9cxxt                                     0/1     Completed   0          20m
+demo                 public-b55c76b4f-jj98r                                      1/1     Running     0          20m
+demo                 valkey-8568f6c656-rmrh6                                     1/1     Running     0          20m
+kube-system          coredns-559f6c778d-fw24z                                    1/1     Running     0          20m
+kube-system          coredns-559f6c778d-pvxmf                                    1/1     Running     0          20m
+kube-system          etcd-self-heal-control-plane                                1/1     Running     0          21m
+kube-system          kindnet-gj2lw                                               1/1     Running     0          20m
+kube-system          kube-apiserver-self-heal-control-plane                      1/1     Running     0          21m
+kube-system          kube-controller-manager-self-heal-control-plane             1/1     Running     0          21m
+kube-system          kube-proxy-gmwn2                                            1/1     Running     0          20m
+kube-system          kube-scheduler-self-heal-control-plane                      1/1     Running     0          21m
+kube-system          sealed-secrets-controller-6885746f44-86fl2                  1/1     Running     0          20m
+local-path-storage   local-path-provisioner-75f7fc7dc5-v5w65                     1/1     Running     0          20m
+logging              alloy-586d47fb5-7cggx                                       2/2     Running     0          20m
+logging              loki-0                                                      1/1     Running     0          20m
+monitoring           alertmanager-kube-prometheus-stack-alertmanager-0           2/2     Running     0          19m
+monitoring           kube-prometheus-stack-grafana-7d66bd4c46-v2x88              3/3     Running     0          19m
+monitoring           kube-prometheus-stack-kube-state-metrics-8548564d86-pjg8n   1/1     Running     0          19m
+monitoring           kube-prometheus-stack-operator-659ff48ff7-7znwq             1/1     Running     0          19m
+monitoring           kube-prometheus-stack-prometheus-node-exporter-xnndb        1/1     Running     0          19m
+monitoring           prometheus-kube-prometheus-stack-prometheus-0               2/2     Running     0          19m
+monitoring           sloth-856d8f8b65-nsz9n                                      1/1     Running     0          19m
+remediation          runbook-engine-cd96ff9fb-zblbc                              1/1     Running     0          19m
+remediation          triage-agent-d84774b96-jl629                                1/1     Running     0          20m
+
+$ audit log
+cat: /data/audit.jsonl: No such file or directory
+command terminated with exit code 1
