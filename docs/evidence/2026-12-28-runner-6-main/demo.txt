@@ -1,0 +1,77 @@
+# commit 00f8b023b02bab3694d81306c985a87eedfa1192, run https://github.com/siddanthosalli99/Self-Heal/actions/runs/52301812077
+# 4 CPUs, 15983 MB memory, 2026-12-28T13:10:12Z
+$ make setup
+Tools: OK. Memory available: 15084 MB.
+No kind clusters found.
+Creating cluster "self-heal" ...
+ • Ensuring node image (kindest/node:v1.37.0) 🖼️  ...
+ ✓ Ensuring node image (kindest/node:v1.37.0) 🖼️
+ • Preparing nodes 📦   ...
+ ✓ Preparing nodes 📦 
+ • Writing configuration 📜  ...
+ ✓ Writing configuration 📜
+ • Starting control-plane 🕹️  ...
+ ✓ Starting control-plane 🕹️
+ • Installing CNI 🔌  ...
+ ✓ Installing CNI 🔌
+ • Installing StorageClass 💾  ...
+ ✓ Installing StorageClass 💾
+ • Waiting ≤ 2m0s for control-plane = Ready ⏳  ...
+ ✓ Waiting ≤ 2m0s for control-plane = Ready ⏳
+ • Ready after 18s 💚
+Set kubectl context to "kind-self-heal"
+You can now use your cluster with:
+
+kubectl cluster-info --context kind-self-heal
+
+Have a question, bug, or feature request? Let us know! https://kind.sigs.k8s.io/#community 🙂
+kubectl --context kind-self-heal get nodes
+NAME                      STATUS   ROLES           AGE   VERSION
+self-heal-control-plane   Ready    control-plane   24s   v1.37.0
+No sealing key backup: this cluster makes its own key, and `make setup` or `make secrets` makes the passwords
+Argo CD: installed
+kubectl --context kind-self-heal apply -f platform/argocd/root.yaml
+application.argoproj.io/root created
+Secret demo/postgres: made with random passwords, for this cluster only
+Secret monitoring/grafana-admin: made with random passwords, for this cluster only
+     0s  waiting: demo/frontend is not there yet
+    62s  waiting: demo/frontend is starting
+    78s  waiting: demo/api is starting
+    83s  waiting: Prometheus has no traffic data of the api yet
+Platform healthy: shop, monitoring and engine are up, no alert is active.
+Ready. Next: make demo
+
+real	3m25.688s
+user	0m12.119s
+sys	0m5.440s
+$ make demo
+Self-Heal demo: one real failure, repaired without a human
+
+  Platform healthy: shop, monitoring and engine are up, no alert is active.
+  The shop's page loads in 0.02 s.
+
+    +2s  BREAK     the api gets 2 s slower on every request (fault switch `latency`)
+    +6s  USERS     feel it: the page takes 2.0 s, and Kubernetes still calls every pod healthy
+   +27s  ...       page: 2.02 s   Prometheus sees it and waits a minute to be sure
+   +47s  ...       page: 2.03 s   Prometheus sees it and waits a minute to be sure
+   +68s  ...       page: 2.02 s   Prometheus sees it and waits a minute to be sure
+   +89s  ALERT     DemoHighLatency on frontend reached the engine
+   +89s  ALERT     DemoHighLatency on api reached the engine
+   +89s  DECISION  leave frontend alone: it is only slow because of api
+   +93s  DECISION  fixed rules: restart-service on api
+   +93s  FIX       restart-service on api
+  +100s  USERS     the page is fast again: 0.02 s
+  +126s  ...       page: 0.02 s   checking that the alert stays away
+  +148s  ...       page: 0.03 s   checking that the alert stays away
+  +164s  VERIFIED  frontend is fine again without a restart: api works again
+  +186s  ...       page: 0.02 s   checking that the alert stays away
+  +207s  ...       page: 0.02 s   checking that the alert stays away
+  +213s  VERIFIED  the alert on api stayed clear for 60 s
+
+Repaired. Fault to alert: 89 s. Fault to usable page: 100 s. Fault to verified fix: 213 s.
+Total time: 214 s, 0 human clicks.
+Fault switch: off (checked).
+
+real	3m47.516s
+user	0m20.081s
+sys	0m8.497s
