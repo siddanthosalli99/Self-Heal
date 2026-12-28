@@ -11,6 +11,7 @@ configs:
     # On anybody else's cluster the secrets in Git can't be opened, and `make setup` makes local ones. Without this,
     # Argo CD calls that a failed deployment and tries again and again. Every other problem is still Degraded, and if
     # a needed secret is missing, the pod that needs it says so.
+    resource.customizations.useOpenLibs.bitnami.com_SealedSecret: "true"   # string.find below needs it
     resource.customizations.health.bitnami.com_SealedSecret: |
       local hs = { status = "Healthy", message = "" }
       for _, c in ipairs((obj.status or {}).conditions or {}) do
