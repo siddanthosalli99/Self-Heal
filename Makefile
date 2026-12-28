@@ -3,12 +3,31 @@ CLUSTER    := self-heal
 # Pinned: default node image for kind v0.33.0 (see docs/versions.md)
 NODE_IMAGE := kindest/node:v1.37.0@sha256:a1ed56cfb0e7b93589bdf97c8cd566405a265939e3620fc4f5de89adff580ae5
 
-.PHONY: up down reset status build test lint gitops argocd-ui seal-backup approvals audit slack-seal groq-seal ollama-up ollama-down \
+.PHONY: setup demo check secrets up down reset status build test lint gitops argocd-ui seal-backup approvals audit slack-seal groq-seal ollama-up ollama-down \
   cloud-test cloud-bootstrap cloud-up cloud-public cloud-connect cloud-down cloud-leftovers
 
+setup: ## Everything from nothing: check the tools, cluster, platform, passwords, then wait until it is healthy
+	@CLUSTER=$(CLUSTER) scripts/setup.sh check
+	@$(MAKE) --no-print-directory up gitops secrets
+	@python3 scripts/demo.py --context $(CTX) --check --wait 1200
+	@echo "Ready. Next: make demo"
+
+demo: ## Break the shop on purpose and watch the platform repair it (about 4 minutes)
+	@python3 scripts/demo.py --context $(CTX)
+
+check: ## Is the platform healthy and ready for a demo?
+	@python3 scripts/demo.py --context $(CTX) --check
+
+secrets: ## Random passwords for a cluster that can't open the sealed ones in Git (never overwrites a secret)
+	@scripts/setup.sh secrets $(CTX)
+
+# Nothing needs ports 80 and 443 yet, so a web server that already uses them is no reason to stop.
 up: ## Create the local kind cluster (no-op if it exists)
-	@kind get clusters | grep -qx $(CLUSTER) || \
-	  kind create cluster --name $(CLUSTER) --image $(NODE_IMAGE) --config scripts/kind-config.yaml --wait 120s
+	@kind get clusters | grep -qx $(CLUSTER) || { \
+	  cfg=$$(cat scripts/kind-config.yaml); \
+	  if (: < /dev/tcp/127.0.0.1/80) 2>/dev/null || (: < /dev/tcp/127.0.0.1/443) 2>/dev/null; then \
+	    echo "Port 80 or 443 is in use, so the cluster won't get them"; cfg=$$(sed '/extraPortMappings/,$$d' scripts/kind-config.yaml); fi; \
+	  echo "$$cfg" | kind create cluster --name $(CLUSTER) --image $(NODE_IMAGE) --config - --wait 120s; }
 	kubectl --context kind-$(CLUSTER) get nodes
 
 down: ## Delete the cluster and everything in it
@@ -30,16 +49,22 @@ test: ## Unit tests (needs: python3 -m venv .venv && .venv/bin/pip install -r ap
 	.venv/bin/pytest -q app/tests
 	.venv/bin/pytest -q remediation/engine/tests
 	.venv/bin/pytest -q triage-agent/tests
+	.venv/bin/pytest -q scripts
 
 lint: ## Same lint CI runs
 	.venv/bin/ruff check app/
 	.venv/bin/ruff check --config remediation/engine/ruff.toml remediation/engine/
 	.venv/bin/ruff check --config triage-agent/ruff.toml triage-agent/
+	.venv/bin/ruff check --config remediation/engine/ruff.toml scripts/
 
 # ---- GitOps ----
 # Keep ARGOCD_CHART in step with platform/argocd/apps/argocd.yaml. SEALING_KEY lives outside the repo: never commit it.
 ARGOCD_CHART := 10.20.12
 SEALING_KEY  := $(HOME)/.config/self-heal/sealing-key.json
+# Another branch or a fork: `make setup REF=my-branch REPO=https://github.com/me/Self-Heal.git`. Push it first, Argo CD reads GitHub.
+GIT_REPO     := https://github.com/siddanthosalli99/Self-Heal.git
+REPO         ?= $(GIT_REPO)
+REF          ?= main
 # Which cluster to talk to. For the AWS one, add CTX=self-heal-cloud to any target below (needs `make cloud-connect`).
 CTX          ?= kind-$(CLUSTER)
 KCTX         := --context $(CTX)
@@ -53,10 +78,15 @@ gitops: ## Bootstrap Argo CD once; after this, Git is the only way to change the
 	  else echo "No sealing key backup: a new key will be made and sealed secrets in Git must be re-sealed"; fi
 	helm upgrade --install argocd argo-cd --repo https://argoproj.github.io/argo-helm --version $(ARGOCD_CHART) \
 	  --kube-context $(CTX) -n argocd --create-namespace -f platform/argocd/values.yaml --wait --timeout 5m
+ifeq ($(REPO) $(REF),$(GIT_REPO) main)
 	kubectl $(KCTX) apply -f platform/argocd/root.yaml
-	@echo "Admin password: $$(kubectl $(KCTX) -n argocd get secret argocd-initial-admin-secret -o jsonpath='{.data.password}' | base64 -d)"
+else   # root.yaml would put every app back on main, so the apps go in without it
+	@! kubectl $(KCTX) -n argocd get application root >/dev/null 2>&1 || { echo "This cluster follows main (application root). Use another one: CLUSTER=self-heal-test"; exit 1; }
+	@for f in platform/argocd/apps/*.yaml; do echo ---; sed 's#$(GIT_REPO)#$(REPO)#; s#targetRevision: main$$#targetRevision: $(REF)#' $$f; done | kubectl $(KCTX) apply -f -
+endif
 
-argocd-ui: ## Argo CD UI on http://localhost:8080 (user: admin)
+argocd-ui: ## Argo CD UI on http://localhost:8080 (shows the password)
+	@echo "User admin, password $$(kubectl $(KCTX) -n argocd get secret argocd-initial-admin-secret -o jsonpath='{.data.password}' | base64 -d)"
 	kubectl $(KCTX) -n argocd port-forward svc/argocd-server 8080:80
 
 seal-backup: ## Save the Sealed Secrets private key so `make reset` can still decrypt Git secrets
